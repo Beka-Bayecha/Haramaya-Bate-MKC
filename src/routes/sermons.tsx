@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
+import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import {
   PageHeader,
@@ -12,16 +13,7 @@ import {
 import { Users, HeartHandshake, Images, Mic, CalendarDays } from "lucide-react";
 
 export const Route = createFileRoute("/sermons")({
-  head: () => ({
-    meta: [
-      { title: "Sermons | Harayama Bate MKC Church" },
-      { name: "description", content: "Sermons from Harayama Bate MKC Church." },
-      { property: "og:title", content: "Sermons | Harayama Bate MKC Church" },
-      { property: "og:description", content: "Sermons from Harayama Bate MKC Church." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => pageMeta("sermons.title", "sermons.subtitle"),
   component: Page,
 });
 

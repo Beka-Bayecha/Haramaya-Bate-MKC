@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
+import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import {
   PageHeader,
@@ -13,19 +14,7 @@ import { Users, HeartHandshake, Images, Mic, CalendarDays } from "lucide-react";
 import { resolveChurchImageUrl } from "@/lib/content";
 
 export const Route = createFileRoute("/leadership")({
-  head: () => ({
-    meta: [
-      { title: "Church Leadership | Harayama Bate MKC Church" },
-      { name: "description", content: "The people who serve and lead Harayama Bate MKC Church." },
-      { property: "og:title", content: "Church Leadership | Harayama Bate MKC Church" },
-      {
-        property: "og:description",
-        content: "The people who serve and lead Harayama Bate MKC Church.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => pageMeta("leadership.title", "leadership.subtitle"),
   component: Page,
 });
 

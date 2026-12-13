@@ -2,19 +2,18 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { en, type TKey } from "./en";
 import { om } from "./om";
 import { am } from "./am";
+import { selectLocalizedValue, type Localized } from "./helpers";
 import { saveLang, type Lang } from "@/lib/prefs";
 import { dateParts } from "@/lib/content";
 
 const dictionaries = { en, om, am } as const;
-
-type Localized = { en: string; om: string; am: string };
 
 interface I18nValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   /** Interface text. */
   t: (key: TKey) => string;
-  /** Picks the visitor's language from a `{ en, om, am }` value; falls back to any filled language. */
+  /** Picks only the visitor's language from a `{ en, om, am }` value. */
   pick: (value: Localized | undefined) => string;
   /** Picks `<field>_<lang>` from a database row. */
   field: (row: object, name: string) => string;
@@ -40,11 +39,11 @@ export function I18nProvider({
 
   const value = useMemo<I18nValue>(() => {
     const dict = dictionaries[lang];
-    const pick = (v: Localized | undefined) => (v ? v[lang] || v.en || v.om || v.am : "").trim();
+    const pick = (v: Localized | undefined) => selectLocalizedValue(v, lang);
     return {
       lang,
       setLang,
-      t: (key) => dict[key] ?? en[key],
+      t: (key) => dict[key],
       pick,
       field: (row, name) => {
         const r = row as Record<string, unknown>;
@@ -52,7 +51,10 @@ export function I18nProvider({
           const x = r[`${name}_${l}`];
           return typeof x === "string" ? x : "";
         };
-        return pick({ en: read("en"), om: read("om"), am: read("am") });
+        return (
+          pick({ en: read("en"), om: read("om"), am: read("am") }) ||
+          dict["common.translationUnavailable"]
+        );
       },
       formatDate: (v) => {
         const p = dateParts(v);

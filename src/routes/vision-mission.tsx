@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
+import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import {
   PageHeader,
@@ -11,22 +12,7 @@ import {
 } from "@/components/site/primitives";
 
 export const Route = createFileRoute("/vision-mission")({
-  head: () => ({
-    meta: [
-      { title: "Vision and Mission | Harayama Bate MKC Church" },
-      {
-        name: "description",
-        content: "The vision, mission and values of Harayama Bate MKC Church.",
-      },
-      { property: "og:title", content: "Vision and Mission | Harayama Bate MKC Church" },
-      {
-        property: "og:description",
-        content: "The vision, mission and values of Harayama Bate MKC Church.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => pageMeta("vision.title", "vision.subtitle"),
   component: Page,
 });
 

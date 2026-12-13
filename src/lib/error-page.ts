@@ -1,12 +1,23 @@
-export function renderErrorPage(): string {
+import { am } from "@/i18n/am";
+import { en, type TKey } from "@/i18n/en";
+import { om } from "@/i18n/om";
+import type { Lang } from "@/lib/prefs";
+
+export function renderErrorPage(lang: Lang): string {
+  const dict = { en, om, am }[lang];
+  const t = (key: TKey) => dict[key];
+  const title = t("common.errorTitle");
+  const description = t("common.errorText");
+  const tryAgain = t("common.tryAgain");
+  const backHome = t("common.backHome");
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>${title}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
+      body { font: 15px/1.5 "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
       .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
       h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
       p { color: #4b5563; margin: 0 0 1.5rem; }
@@ -18,11 +29,11 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1>${title}</h1>
+      <p>${description}</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" onclick="location.reload()">${tryAgain}</button>
+        <a class="secondary" href="/">${backHome}</a>
       </div>
     </div>
   </body>

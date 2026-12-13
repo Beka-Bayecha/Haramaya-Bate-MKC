@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
+import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import {
   PageHeader,
@@ -12,19 +13,7 @@ import {
 import { toEmbedUrl } from "@/lib/content";
 
 export const Route = createFileRoute("/live")({
-  head: () => ({
-    meta: [
-      { title: "Live Streaming | Harayama Bate MKC Church" },
-      { name: "description", content: "Join the services of Harayama Bate MKC Church online." },
-      { property: "og:title", content: "Live Streaming | Harayama Bate MKC Church" },
-      {
-        property: "og:description",
-        content: "Join the services of Harayama Bate MKC Church online.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => pageMeta("live.title", "live.subtitle"),
   component: Page,
 });
 

@@ -10,29 +10,14 @@ import {
   Mic,
 } from "lucide-react";
 import { useI18n } from "@/i18n";
+import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import { dateParts, resolveChurchImageUrl } from "@/lib/content";
 import { EmptyState, Lines, Reveal, RichText, SectionHeading } from "@/components/site/primitives";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Harayama Bate MKC Church | Masarata Kristoos Church" },
-      {
-        name: "description",
-        content:
-          "Welcome to Harayama Bate MKC Church: worship, sermons, live stream, events, ministries and giving.",
-      },
-      { property: "og:title", content: "Harayama Bate MKC Church" },
-      {
-        property: "og:description",
-        content: "Worship, sermons, live stream, events, ministries and giving.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => pageMeta("home.heroTitle", "home.heroSubtitle", "summary_large_image"),
   component: Index,
 });
 

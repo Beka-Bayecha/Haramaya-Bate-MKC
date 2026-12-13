@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import {
   ChevronDown,
   Facebook,
@@ -105,6 +105,7 @@ export function ThemeToggle() {
 
 export function LanguageSelect() {
   const { lang, setLang, t } = useI18n();
+  const router = useRouter();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -120,7 +121,10 @@ export function LanguageSelect() {
           <DropdownMenuItem
             key={l}
             lang={l}
-            onSelect={() => setLang(l)}
+            onSelect={() => {
+              setLang(l);
+              void router.invalidate();
+            }}
             className={cn("justify-between", l === lang && "font-semibold text-brand")}
           >
             {t(`lang.${l}`)}
@@ -282,6 +286,11 @@ function Footer() {
             <li>
               <Link to="/ministries" className={footerLink}>
                 {t("nav.ministries")}
+              </Link>
+            </li>
+            <li>
+              <Link to="/admin" className={footerLink}>
+                {t("footer.admin")}
               </Link>
             </li>
           </ul>

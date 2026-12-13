@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
+import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import {
   PageHeader,
@@ -11,16 +12,7 @@ import {
 } from "@/components/site/primitives";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "About the Church | Harayama Bate MKC Church" },
-      { name: "description", content: "Get to know Harayama Bate MKC Church." },
-      { property: "og:title", content: "About the Church | Harayama Bate MKC Church" },
-      { property: "og:description", content: "Get to know Harayama Bate MKC Church." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => pageMeta("about.title", "about.subtitle"),
   component: Page,
 });
 
