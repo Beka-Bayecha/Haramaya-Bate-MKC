@@ -10,6 +10,7 @@ import {
   Reveal,
 } from "@/components/site/primitives";
 import { Users, HeartHandshake, Images, Mic, CalendarDays } from "lucide-react";
+import { resolveChurchImageUrl } from "@/lib/content";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -40,7 +41,7 @@ function Page() {
             {photos.map((g) => (
               <figure key={g.id} className="group relative overflow-hidden rounded-2xl">
                 <img
-                  src={g.image_url ?? ""}
+                  src={resolveChurchImageUrl(g.image_url) ?? ""}
                   alt={field(g, "title")}
                   loading="lazy"
                   className="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105"

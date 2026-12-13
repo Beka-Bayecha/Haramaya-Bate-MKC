@@ -9,7 +9,6 @@ import {
   Pending,
   Reveal,
 } from "@/components/site/primitives";
-import fellowship from "@/assets/fellowship.jpg.asset.json";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -46,7 +45,7 @@ function Page() {
           </div>
         </div>
         <img
-          src={fellowship.url}
+          src="/images/fellowship.jpg"
           alt=""
           width={1472}
           height={1104}

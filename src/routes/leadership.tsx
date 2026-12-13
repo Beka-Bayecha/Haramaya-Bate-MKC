@@ -10,6 +10,7 @@ import {
   Reveal,
 } from "@/components/site/primitives";
 import { Users, HeartHandshake, Images, Mic, CalendarDays } from "lucide-react";
+import { resolveChurchImageUrl } from "@/lib/content";
 
 export const Route = createFileRoute("/leadership")({
   head: () => ({
@@ -50,7 +51,7 @@ function Page() {
               >
                 {l.image_url ? (
                   <img
-                    src={l.image_url}
+                    src={resolveChurchImageUrl(l.image_url) ?? ""}
                     alt=""
                     loading="lazy"
                     className="aspect-square w-full object-cover"

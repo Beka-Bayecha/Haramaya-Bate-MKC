@@ -9,11 +9,9 @@ import {
   Megaphone,
   Mic,
 } from "lucide-react";
-import hero from "@/assets/hero-worship.jpg.asset.json";
-import choir from "@/assets/choir.jpg.asset.json";
 import { useI18n } from "@/i18n";
 import { useSite } from "@/hooks/use-site";
-import { dateParts } from "@/lib/content";
+import { dateParts, resolveChurchImageUrl } from "@/lib/content";
 import { EmptyState, Lines, Reveal, RichText, SectionHeading } from "@/components/site/primitives";
 import { Button } from "@/components/ui/button";
 
@@ -57,7 +55,7 @@ function Index() {
     <>
       <section className="relative isolate overflow-hidden bg-navy text-navy-foreground">
         <img
-          src={hero.url}
+          src="/images/hero-worship.jpg"
           alt=""
           width={1792}
           height={1008}
@@ -114,7 +112,7 @@ function Index() {
         </Reveal>
         <Reveal delay={120}>
           <img
-            src={choir.url}
+            src="/images/choir.jpg"
             alt=""
             width={1472}
             height={1104}
@@ -146,7 +144,7 @@ function Index() {
                   >
                     {m.image_url && (
                       <img
-                        src={m.image_url}
+                        src={resolveChurchImageUrl(m.image_url) ?? ""}
                         alt=""
                         loading="lazy"
                         className="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105"

@@ -10,7 +10,6 @@ import {
   Reveal,
 } from "@/components/site/primitives";
 import { MessageForm } from "@/components/site/MessageForm";
-import prayerImg from "@/assets/prayer.jpg.asset.json";
 
 export const Route = createFileRoute("/prayer")({
   head: () => ({
@@ -37,7 +36,7 @@ function Page() {
           <MessageForm kind="prayer" />
         </div>
         <img
-          src={prayerImg.url}
+          src="/images/prayer.jpg"
           alt=""
           width={1472}
           height={1104}

@@ -14,7 +14,6 @@ import {
   Sun,
   Youtube,
 } from "lucide-react";
-import logo from "@/assets/mkc-logo.png.asset.json";
 import { useI18n } from "@/i18n";
 import type { TKey } from "@/i18n/en";
 import { LANGS, type Lang } from "@/lib/prefs";
@@ -50,7 +49,7 @@ export function Logo({ onDark }: { onDark?: boolean }) {
   return (
     <Link to="/" className="group flex min-w-0 items-center gap-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-full bg-plate shadow-soft ring-1 ring-border transition-transform group-hover:scale-105">
-        <img src={logo.url} alt="" width={36} height={36} className="size-9 object-contain" />
+        <img src="/favicon.png" alt="" width={36} height={36} className="size-9 object-contain" />
       </span>
       <span className="min-w-0 leading-tight">
         <span
