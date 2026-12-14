@@ -1,16 +1,4 @@
-# Screenshot Perfect
-
-Implement exactly the screenshot and nothing else
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6e0e10c2-7135-4134-b894-7d4265b005d9).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+# Haramaya Bate MKC
 
 ## Development
 
@@ -25,7 +13,7 @@ npm run dev
 
 ## Bundled photos
 
-The site keeps its photos in `public/images` so they work outside the Lovable preview too.
+The site keeps its photos in `public/images` for reliable local and production delivery.
 These Unsplash photos are used under the Unsplash License:
 
 - Hero worship — [Terren Hurst](https://unsplash.com/@terrenhurst), [photo](https://unsplash.com/photos/KU66acygwIY)

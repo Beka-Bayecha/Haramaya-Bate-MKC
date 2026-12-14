@@ -185,7 +185,6 @@ export const om: Dict = {
   "auth.toSignIn": "Herrega qabduu? Seenaa",
   "auth.forgot": "Jecha icciitii irraanfattanii?",
   "auth.google": "Google waliin itti fufaa",
-  "auth.lovable": "Lovable waliin itti fufaa",
   "auth.or": "ykn",
   "auth.checkEmail":
     "Herrega keessan uumuu xumuruuf imeelii keessan ilaalaatii geessituu mirkaneessaa banaa.",

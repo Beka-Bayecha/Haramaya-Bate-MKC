@@ -182,7 +182,6 @@ export const en = {
   "auth.toSignIn": "Already have an account? Sign in",
   "auth.forgot": "Forgot your password?",
   "auth.google": "Continue with Google",
-  "auth.lovable": "Continue with Lovable",
   "auth.or": "or",
   "auth.checkEmail":
     "Check your email and open the confirmation link to finish creating your account.",

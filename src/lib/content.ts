@@ -1,18 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getPublicData } from "./content.functions";
 
-const LOCAL_CHURCH_IMAGES: Record<string, string> = {
-  "bible-study.jpg": "/images/bible-study.jpg",
-  "children.jpg": "/images/children.jpg",
-  "choir.jpg": "/images/choir.jpg",
-  "fellowship.jpg": "/images/fellowship.jpg",
-  "hero-worship.jpg": "/images/hero-worship.jpg",
-  "mkc-logo.png": "/favicon.png",
-  "outreach.jpg": "/images/outreach.jpg",
-  "prayer.jpg": "/images/prayer.jpg",
-  "youth.jpg": "/images/youth.jpg",
-};
-
 export const publicDataQuery = queryOptions({
   queryKey: ["public-data"],
   queryFn: () => getPublicData(),
@@ -22,11 +10,7 @@ export const publicDataQuery = queryOptions({
 export type PublicData = Awaited<ReturnType<typeof getPublicData>>;
 
 export function resolveChurchImageUrl(url: string | null): string | null {
-  if (!url) return null;
-  const assetPath = url.startsWith("/__l5e/assets-v1/") ? url.split(/[?#]/, 1)[0] : null;
-  if (!assetPath) return url;
-  const filename = assetPath.slice(assetPath.lastIndexOf("/") + 1);
-  return LOCAL_CHURCH_IMAGES[filename] ?? url;
+  return url;
 }
 
 /** Turns a YouTube or Facebook video link into an embeddable player link. */

@@ -182,7 +182,6 @@ export const am: Dict = {
   "auth.toSignIn": "መለያ አለዎት? ይግቡ",
   "auth.forgot": "የይለፍ ቃልዎን ረሱ?",
   "auth.google": "በGoogle ይቀጥሉ",
-  "auth.lovable": "በLovable ይቀጥሉ",
   "auth.or": "ወይም",
   "auth.checkEmail": "መለያዎን መፍጠር ለመጨረስ ኢሜይልዎን ይመልከቱና የማረጋገጫ ማስፈንጠሪያውን ይክፈቱ።",
   "auth.resetTitle": "የይለፍ ቃልዎን ይቀይሩ",
