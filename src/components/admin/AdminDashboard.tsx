@@ -34,6 +34,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TranslationManager } from "@/components/admin/TranslationManager";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveChurchImageUrl } from "@/lib/content";
 import { getAdminTeam, manageAdminTeam } from "@/lib/admin.functions";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -1646,7 +1647,7 @@ function ContentManager({
                       <div className="flex min-w-0 items-center gap-3">
                         {image ? (
                           <img
-                            src={image}
+                            src={resolveChurchImageUrl(image) ?? ""}
                             alt=""
                             className="size-11 shrink-0 rounded-lg bg-muted object-cover"
                           />

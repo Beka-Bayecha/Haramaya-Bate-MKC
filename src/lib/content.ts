@@ -9,7 +9,23 @@ export const publicDataQuery = queryOptions({
 
 export type PublicData = Awaited<ReturnType<typeof getPublicData>>;
 
+const LOCAL_CHURCH_IMAGES = new Set([
+  "bible-study.jpg",
+  "children.jpg",
+  "choir.jpg",
+  "fellowship.jpg",
+  "hero-worship.jpg",
+  "outreach.jpg",
+  "prayer.jpg",
+  "youth.jpg",
+]);
+
 export function resolveChurchImageUrl(url: string | null): string | null {
+  if (!url) return null;
+  const legacyImage = url.match(/\/__l5e\/assets-v1\/[^/]+\/([^/?#]+)$/);
+  if (legacyImage && LOCAL_CHURCH_IMAGES.has(legacyImage[1])) {
+    return `/images/${legacyImage[1]}`;
+  }
   return url;
 }
 

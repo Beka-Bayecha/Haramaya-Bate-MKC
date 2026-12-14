@@ -193,19 +193,19 @@ insert into public.site_content (key, section, label, kind, translatable, sort_o
 
 -- Seed: sample ministries and gallery photos (replace from the admin area)
 insert into public.ministries (title_en, title_om, title_am, image_url, sort_order) values
-  ('Worship & Choir', 'Waaqeffannaa fi Faarfannaa', 'አምልኮና መዘምራን', '/__l5e/assets-v1/c6515aed-6df4-4302-ac27-13b69e9a174b/choir.jpg', 1),
-  ('Children', 'Tajaajila Daa''immanii', 'የልጆች አገልግሎት', '/__l5e/assets-v1/927882e1-d5c2-439d-a704-9d50b5d1f5f7/children.jpg', 2),
-  ('Youth', 'Tajaajila Dargaggootaa', 'የወጣቶች አገልግሎት', '/__l5e/assets-v1/50c9ec9d-a438-401e-8869-78428c3585d9/youth.jpg', 3),
-  ('Prayer', 'Tajaajila Kadhannaa', 'የጸሎት አገልግሎት', '/__l5e/assets-v1/b1640bf5-76f2-476e-996d-1599819539e1/prayer.jpg', 4),
-  ('Bible Study', 'Qo''annoo Macaafa Qulqulluu', 'የመጽሐፍ ቅዱስ ጥናት', '/__l5e/assets-v1/eccd0fb9-52d0-4aef-984f-fb3ccb003ef7/bible-study.jpg', 5),
-  ('Community Outreach', 'Tajaajila Hawaasaa', 'የማኅበረሰብ አገልግሎት', '/__l5e/assets-v1/b702ef36-4b91-4c94-8f98-f567774d5c6e/outreach.jpg', 6);
+  ('Worship & Choir', 'Waaqeffannaa fi Faarfannaa', 'አምልኮና መዘምራን', '/images/choir.jpg', 1),
+  ('Children', 'Tajaajila Daa''immanii', 'የልጆች አገልግሎት', '/images/children.jpg', 2),
+  ('Youth', 'Tajaajila Dargaggootaa', 'የወጣቶች አገልግሎት', '/images/youth.jpg', 3),
+  ('Prayer', 'Tajaajila Kadhannaa', 'የጸሎት አገልግሎት', '/images/prayer.jpg', 4),
+  ('Bible Study', 'Qo''annoo Macaafa Qulqulluu', 'የመጽሐፍ ቅዱስ ጥናት', '/images/bible-study.jpg', 5),
+  ('Community Outreach', 'Tajaajila Hawaasaa', 'የማኅበረሰብ አገልግሎት', '/images/outreach.jpg', 6);
 
 insert into public.gallery_images (title_en, title_om, title_am, image_url, sort_order) values
-  ('Worship', 'Waaqeffannaa', 'አምልኮ', '/__l5e/assets-v1/5ea62091-30cb-414a-a1c6-306adf26798c/hero-worship.jpg', 1),
-  ('Choir', 'Faarfattoota', 'መዘምራን', '/__l5e/assets-v1/c6515aed-6df4-4302-ac27-13b69e9a174b/choir.jpg', 2),
-  ('Fellowship', 'Tokkummaa Obbolummaa', 'ኅብረት', '/__l5e/assets-v1/7c91d6ca-4b36-47cb-a642-4b9699c6aac3/fellowship.jpg', 3),
-  ('Children', 'Daa''imman', 'ልጆች', '/__l5e/assets-v1/927882e1-d5c2-439d-a704-9d50b5d1f5f7/children.jpg', 4),
-  ('Youth', 'Dargaggoota', 'ወጣቶች', '/__l5e/assets-v1/50c9ec9d-a438-401e-8869-78428c3585d9/youth.jpg', 5),
-  ('Prayer', 'Kadhannaa', 'ጸሎት', '/__l5e/assets-v1/b1640bf5-76f2-476e-996d-1599819539e1/prayer.jpg', 6),
-  ('Bible Study', 'Qo''annoo Macaafa Qulqulluu', 'የመጽሐፍ ቅዱስ ጥናት', '/__l5e/assets-v1/eccd0fb9-52d0-4aef-984f-fb3ccb003ef7/bible-study.jpg', 7),
-  ('Serving our community', 'Hawaasa keenya tajaajiluu', 'ማኅበረሰባችንን ማገልገል', '/__l5e/assets-v1/b702ef36-4b91-4c94-8f98-f567774d5c6e/outreach.jpg', 8);
+  ('Worship', 'Waaqeffannaa', 'አምልኮ', '/images/hero-worship.jpg', 1),
+  ('Choir', 'Faarfattoota', 'መዘምራን', '/images/choir.jpg', 2),
+  ('Fellowship', 'Tokkummaa Obbolummaa', 'ኅብረት', '/images/fellowship.jpg', 3),
+  ('Children', 'Daa''imman', 'ልጆች', '/images/children.jpg', 4),
+  ('Youth', 'Dargaggoota', 'ወጣቶች', '/images/youth.jpg', 5),
+  ('Prayer', 'Kadhannaa', 'ጸሎት', '/images/prayer.jpg', 6),
+  ('Bible Study', 'Qo''annoo Macaafa Qulqulluu', 'የመጽሐፍ ቅዱስ ጥናት', '/images/bible-study.jpg', 7),
+  ('Serving our community', 'Hawaasa keenya tajaajiluu', 'ማኅበረሰባችንን ማገልገል', '/images/outreach.jpg', 8);
