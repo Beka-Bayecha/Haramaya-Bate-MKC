@@ -64,6 +64,10 @@ type FieldKind =
   "text" | "textarea" | "url" | "date" | "datetime-local" | "image" | "video" | "audio";
 type Field = { key: string; label: string; kind?: FieldKind; required?: boolean };
 type TeamMember = { id: string; userId: string; role: Role; email: string };
+type CloudinaryUploadResponse = {
+  secure_url?: string;
+  error?: { message?: string };
+};
 
 const SIDEBAR: { id: ModuleId; label: string; icon: LucideIcon; adminOnly?: boolean }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -199,13 +203,6 @@ function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 100);
-}
-
-function cleanFileName(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, "-")
-    .replace(/^-|-$/g, "");
 }
 
 function csvCell(value: string | number | null): string {
@@ -769,21 +766,45 @@ export function AdminDashboard() {
       setRecordError(`Unsupported file type: ${file.type || "unknown"}.`);
       return;
     }
+    const cloudName = import.meta.env["VITE_CLOUDINARY_CLOUD_NAME"]?.trim();
+    const uploadPreset = import.meta.env["VITE_CLOUDINARY_UPLOAD_PRESET"]?.trim();
+    if (!cloudName || !uploadPreset) {
+      setRecordError(
+        "Cloudinary uploads are not configured. Set VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET.",
+      );
+      return;
+    }
+
     setBusy(true);
     setRecordError("");
     try {
-      const path = `${CONTENT_TABLES[section]}/${crypto.randomUUID()}-${cleanFileName(file.name)}`;
-      const { error } = await supabase.storage.from("media").upload(path, file, {
-        contentType: file.type,
-        upsert: false,
-      });
-      if (error) throw error;
-      const { data } = supabase.storage.from("media").getPublicUrl(path);
-      setDraft((current) => ({ ...current, [field.key]: data.publicUrl }));
+      const resourceType = field.kind === "image" ? "image" : "video";
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", uploadPreset);
+
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resourceType}/upload`,
+        { method: "POST", body: formData },
+      );
+      const result = (await response.json()) as CloudinaryUploadResponse;
+      if (!response.ok) {
+        throw new Error(result.error?.message || `Cloudinary returned HTTP ${response.status}`);
+      }
+      const secureUrl = result.secure_url;
+      if (!secureUrl) {
+        throw new Error("Cloudinary response did not include a secure media URL");
+      }
+
+      setDraft((current) => ({ ...current, [field.key]: secureUrl }));
       setNotice(`${field.label} uploaded.`);
     } catch (error) {
-      console.error("Could not upload dashboard media", error);
-      setRecordError("Upload failed. Confirm the media storage migration has been applied.");
+      console.error("Could not upload dashboard media to Cloudinary", error);
+      setRecordError(
+        error instanceof Error
+          ? `Cloudinary upload failed: ${error.message}`
+          : "Cloudinary upload failed.",
+      );
     } finally {
       setBusy(false);
     }
@@ -904,64 +925,143 @@ export function AdminDashboard() {
 
   if (access === "signed-out" || access === "error") {
     return (
-      <main className="grid min-h-screen place-items-center bg-muted/50 px-4 py-12">
-        <Card className="w-full max-w-md border-0 shadow-lift">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-2 grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
-              <Shield className="size-7" />
+      <main className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(26rem,0.95fr)]">
+        <section className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-blue-950 via-blue-900 to-primary px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between xl:px-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-36 -top-32 size-[30rem] rounded-full border border-white/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-48 -left-36 size-[34rem] rounded-full border border-white/10"
+          />
+          <div className="relative flex items-center gap-4">
+            <span className="grid size-14 place-items-center rounded-2xl bg-white p-2 shadow-lg shadow-blue-950/20">
+              <img src="/favicon.png" alt="" className="size-full object-contain" />
+            </span>
+            <div>
+              <p className="font-display text-lg font-bold tracking-tight">Harayama Bate MKC</p>
+              <p className="text-sm text-blue-100/80">Church administration</p>
             </div>
-            <CardTitle className="font-display text-2xl">Church administration</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Sign in with an authorized church account.
+          </div>
+          <div className="relative max-w-xl py-16">
+            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-blue-50 backdrop-blur">
+              <Shield className="size-3.5" />
+              Secure staff portal
+            </span>
+            <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
+              Serve your church
+              <br />
+              from one place.
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-7 text-blue-100/85">
+              Manage the stories, ministries, events, and resources that bring the Harayama Bate MKC
+              community together.
             </p>
-          </CardHeader>
-          <CardContent>
-            {access === "error" && (
-              <p
-                role="alert"
-                className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
-              >
-                Could not verify your account. Check the Supabase connection and try again.
-              </p>
-            )}
-            {loginError && (
-              <p role="alert" className="mb-4 text-sm text-destructive">
-                {loginError}
-              </p>
-            )}
-            <form className="space-y-4" onSubmit={(event) => void signIn(event)}>
-              <label className="block space-y-2 text-sm font-medium">
-                Email
-                <Input
-                  type="email"
-                  autoComplete="username"
-                  required
-                  value={loginEmail}
-                  onChange={(event) => setLoginEmail(event.target.value)}
-                />
-              </label>
-              <label className="block space-y-2 text-sm font-medium">
-                Password
-                <Input
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={loginPassword}
-                  onChange={(event) => setLoginPassword(event.target.value)}
-                />
-              </label>
-              <Button className="w-full" type="submit" disabled={busy}>
-                {busy ? "Signing in…" : "Sign in securely"}
-              </Button>
-            </form>
-            <Link
-              to="/"
-              className="mt-5 block text-center text-sm text-muted-foreground hover:text-foreground"
-            >
-              Return to the public website
-            </Link>
-          </CardContent>
-        </Card>
+          </div>
+          <p className="relative text-xs text-blue-100/70">
+            Harayama Bate MKC Church <span className="px-2">·</span> Administrator access
+          </p>
+        </section>
+
+        <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10 sm:px-8">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-28 -top-32 size-80 rounded-full bg-blue-100/70 blur-3xl lg:hidden"
+          />
+          <div className="relative w-full max-w-md">
+            <div className="mb-9 flex items-center gap-3 lg:hidden">
+              <span className="grid size-12 place-items-center rounded-2xl bg-white p-2 shadow-sm ring-1 ring-border">
+                <img src="/favicon.png" alt="" className="size-full object-contain" />
+              </span>
+              <div>
+                <p className="font-display font-bold">Harayama Bate MKC</p>
+                <p className="text-sm text-muted-foreground">Church administration</p>
+              </div>
+            </div>
+
+            <Card className="border-slate-200/80 bg-white/95 shadow-xl shadow-blue-950/5 backdrop-blur">
+              <CardHeader className="space-y-4 px-6 pb-2 pt-8 sm:px-8 sm:pt-10">
+                <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100">
+                  <Shield className="size-5" />
+                </span>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                    Staff sign in
+                  </p>
+                  <CardTitle className="font-display text-3xl tracking-tight">
+                    Welcome back
+                  </CardTitle>
+                  <p className="text-sm leading-6 text-muted-foreground">
+                    Sign in with your authorized church account to continue.
+                  </p>
+                </div>
+              </CardHeader>
+              <CardContent className="px-6 pb-8 pt-6 sm:px-8 sm:pb-10">
+                {access === "error" && (
+                  <p
+                    role="alert"
+                    className="mb-5 rounded-xl border border-destructive/20 bg-destructive/5 p-3.5 text-sm text-destructive"
+                  >
+                    Could not verify your account. Check the Supabase connection and try again.
+                  </p>
+                )}
+                {loginError && (
+                  <p
+                    role="alert"
+                    className="mb-5 rounded-xl border border-destructive/20 bg-destructive/5 p-3.5 text-sm text-destructive"
+                  >
+                    {loginError}
+                  </p>
+                )}
+                <form className="space-y-5" onSubmit={(event) => void signIn(event)}>
+                  <label className="block space-y-2 text-sm font-medium">
+                    Email address
+                    <Input
+                      type="email"
+                      autoComplete="username"
+                      required
+                      value={loginEmail}
+                      onChange={(event) => setLoginEmail(event.target.value)}
+                      placeholder="you@example.com"
+                      className="h-12 rounded-xl border-slate-200 bg-white px-4"
+                    />
+                  </label>
+                  <label className="block space-y-2 text-sm font-medium">
+                    Password
+                    <Input
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={loginPassword}
+                      onChange={(event) => setLoginPassword(event.target.value)}
+                      placeholder="Enter your password"
+                      className="h-12 rounded-xl border-slate-200 bg-white px-4"
+                    />
+                  </label>
+                  <Button
+                    className="h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-primary/15"
+                    type="submit"
+                    disabled={busy}
+                  >
+                    {busy ? "Signing in…" : "Sign in to dashboard"}
+                  </Button>
+                </form>
+                <div className="mt-7 border-t pt-5">
+                  <Link
+                    to="/"
+                    className="block text-center text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    Return to the public website
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+            <p className="mt-6 text-center text-xs text-muted-foreground">
+              Authorized administrators and editors only
+            </p>
+          </div>
+        </section>
       </main>
     );
   }

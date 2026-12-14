@@ -13,15 +13,23 @@ npm run dev
 
 ## Administration setup
 
-The dashboard is available at `/admin`. Apply the newest SQL migration in
-`supabase/migrations` before using content modules, media uploads, prayer-request
-management, team access, or giving reports. The migration enables RLS, limits
-content changes to authenticated admins/editors, and restricts prayer and
-donation records to admins.
+The dashboard is available at `/admin`. For a new Supabase project, apply
+`drizzle/migrations/0000_church_site_schema.sql` first to create the base tables,
+then apply the newest migration in `supabase/migrations`. Existing projects
+that already have the base schema can apply only the newer migration. These
+migrations are required for content, prayer-request management, team access,
+and giving reports.
 
-The migration removes automatic first-user administrator assignment. After
-creating the first trusted Supabase Auth account, promote it once in the
-Supabase SQL editor:
+Copy `.env.example` to `.env` and configure the matching Supabase project URL,
+publishable key, and server-only service-role key. Set the same URL and
+publishable key in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for
+the browser client. Never expose the service-role key as a `VITE_` variable or
+commit it.
+
+Apply both migrations before creating Auth users; the newer migration removes
+the base schema's automatic first-user administrator assignment. Then create
+the first trusted Supabase Auth account and promote it in the Supabase SQL
+editor:
 
 ```sql
 insert into public.user_roles (user_id, role)
@@ -35,6 +43,12 @@ and manage roles. Editors can manage website content and media. Only
 administrators can read prayer requests, donation records, and change team
 roles. Verified donation reports require a payment provider webhook to write
 verified transactions; no payment provider is configured by this project.
+
+Dashboard media uploads use Cloudinary. Set `VITE_CLOUDINARY_CLOUD_NAME` and
+`VITE_CLOUDINARY_UPLOAD_PRESET` to your Cloudinary cloud name and an unsigned
+upload preset. Configure allowed formats and upload limits in that preset.
+Uploads use the preset directly; do not put a Cloudinary API secret in the
+browser or in a `VITE_` variable.
 
 ## Bundled photos
 
