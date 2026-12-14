@@ -39,14 +39,18 @@ function Index() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy text-navy-foreground">
-        <img
-          src="/images/hero-worship.jpg"
-          alt=""
-          width={1792}
-          height={1008}
-          fetchPriority="high"
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          poster="/images/hero-worship.jpg"
+          aria-hidden="true"
           className="hero-zoom absolute inset-0 -z-10 size-full object-cover"
-        />
+        >
+          <source src="/videos/hero-background.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy via-navy/80 to-navy/20" />
         <div className="container-page py-24 sm:py-32 lg:py-40">
           <p className="eyebrow text-sky">{t("home.eyebrow")}</p>

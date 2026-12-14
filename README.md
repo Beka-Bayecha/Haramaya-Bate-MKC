@@ -24,3 +24,5 @@ These Unsplash photos are used under the Unsplash License:
 - Outreach — [Ismael Paramo](https://unsplash.com/@ismaelparamo), [photo](https://unsplash.com/photos/Cns0h4ypRyA)
 - Youth — [Nicolas Lobos](https://unsplash.com/@lobosnico), [photo](https://unsplash.com/photos/KTfAuP8gtYM)
 - Children — [Elianna Gill](https://unsplash.com/@elianna_gill03), [photo](https://unsplash.com/photos/Ha3hcQ46xFI)
+
+The homepage hero background video is stored in `public/videos/hero-background.mp4`.
