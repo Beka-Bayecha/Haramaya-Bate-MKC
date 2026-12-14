@@ -70,6 +70,29 @@ type CloudinaryUploadResponse = {
   error?: { message?: string };
 };
 
+const OROMO_LOGIN_REFLECTIONS = [
+  {
+    text: "Yeroo humni keenya laafu, Waaqayyo abdii fi jajjabina nuuf ta'a.",
+    reference: "Faarfannaa 46:1 irraa",
+  },
+  {
+    text: "Abdiin Waaqayyoo guyyaa guyyaatti humna haaraa nuuf kenna.",
+    reference: "Isaayaas 40:31 irraa",
+  },
+  {
+    text: "Jaalala fi gara-laafinni karaa Kiristoos nu qajeelchu.",
+    reference: "Qolosaayis 3:12–14 irraa",
+  },
+  {
+    text: "Yeroo kadhannaa gara Waaqayyootti dhihaannu, nagaan isaa garaa keenya eega.",
+    reference: "Filiphisiyus 4:6–7 irraa",
+  },
+  {
+    text: "Waaqayyo hojii gaarii keessatti nu jabeessa; abdii keenya hin gatnu.",
+    reference: "Galaatiyaa 6:9 irraa",
+  },
+];
+
 const SIDEBAR: { id: ModuleId; label: string; icon: LucideIcon; adminOnly?: boolean }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "pages", label: "Pages", icon: FileText },
@@ -212,6 +235,7 @@ function csvCell(value: string | number | null): string {
 
 export function AdminDashboard() {
   const queryClient = useQueryClient();
+  const [reflectionIndex, setReflectionIndex] = useState(0);
   const [session, setSession] =
     useState<Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"]>(null);
   const [access, setAccess] = useState<"checking" | "signed-out" | "denied" | "ready" | "error">(
@@ -246,6 +270,10 @@ export function AdminDashboard() {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Role>("editor");
+
+  useEffect(() => {
+    setReflectionIndex(Math.floor(Math.random() * OROMO_LOGIN_REFLECTIONS.length));
+  }, []);
 
   const checkAccess = useCallback(async (userId: string | null) => {
     if (!userId) {
@@ -926,18 +954,26 @@ export function AdminDashboard() {
 
   if (access === "signed-out" || access === "error") {
     return (
-      <main className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(26rem,0.95fr)]">
-        <section className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-blue-950 via-blue-900 to-primary px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between xl:px-16">
+      <main className="admin-login-page min-h-screen bg-slate-50 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(26rem,0.95fr)]">
+        <section className="admin-login-background relative hidden min-h-screen overflow-hidden px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between xl:px-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-36 -top-32 size-[30rem] rounded-full border border-white/10"
+            className="admin-login-light admin-login-light-one pointer-events-none absolute -left-20 top-1/4 size-80 rounded-full"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-48 -left-36 size-[34rem] rounded-full border border-white/10"
+            className="admin-login-light admin-login-light-two pointer-events-none absolute -bottom-24 right-10 size-96 rounded-full"
           />
-          <div className="relative flex items-center gap-4">
-            <span className="grid size-14 place-items-center rounded-2xl bg-white p-2 shadow-lg shadow-blue-950/20">
+          <div
+            aria-hidden="true"
+            className="admin-login-orbit pointer-events-none absolute -right-36 -top-32 size-[30rem] rounded-full border border-white/10"
+          />
+          <div
+            aria-hidden="true"
+            className="admin-login-orbit admin-login-orbit-delayed pointer-events-none absolute -bottom-48 -left-36 size-[34rem] rounded-full border border-white/10"
+          />
+          <div className="admin-login-enter relative flex items-center gap-4">
+            <span className="admin-login-logo grid size-14 place-items-center rounded-2xl bg-white p-2 shadow-lg shadow-blue-950/20">
               <img src="/favicon.png" alt="" className="size-full object-contain" />
             </span>
             <div>
@@ -945,22 +981,24 @@ export function AdminDashboard() {
               <p className="text-sm text-blue-100/80">Church administration</p>
             </div>
           </div>
-          <div className="relative max-w-xl py-16">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-blue-50 backdrop-blur">
+          <div className="admin-login-enter admin-login-enter-delayed relative z-10 max-w-xl py-16">
+            <span className="admin-login-badge mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-blue-50 backdrop-blur">
               <Shield className="size-3.5" />
-              Secure staff portal
+              Yaadannoo Macaafa Qulqulluu
             </span>
-            <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-              Serve your church
-              <br />
-              from one place.
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-blue-100/85">
-              Manage the stories, ministries, events, and resources that bring the Harayama Bate MKC
-              community together.
-            </p>
+            <div key={reflectionIndex} className="admin-login-verse">
+              <h1 className="max-w-2xl font-display text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
+                “{OROMO_LOGIN_REFLECTIONS[reflectionIndex].text}”
+              </h1>
+              <p className="mt-6 text-sm font-semibold tracking-wide text-sky-200">
+                {OROMO_LOGIN_REFLECTIONS[reflectionIndex].reference}
+              </p>
+              <p className="mt-8 max-w-lg text-xs leading-5 text-blue-100/65">
+                Yaadannoo Afaan Oromootiin qophaa'e; hiika kallattii miti.
+              </p>
+            </div>
           </div>
-          <p className="relative text-xs text-blue-100/70">
+          <p className="admin-login-enter admin-login-enter-late relative text-xs text-blue-100/70">
             Harayama Bate MKC Church <span className="px-2">·</span> Administrator access
           </p>
         </section>
@@ -971,8 +1009,8 @@ export function AdminDashboard() {
             className="pointer-events-none absolute -right-28 -top-32 size-80 rounded-full bg-blue-100/70 blur-3xl lg:hidden"
           />
           <div className="relative w-full max-w-md">
-            <div className="mb-9 flex items-center gap-3 lg:hidden">
-              <span className="grid size-12 place-items-center rounded-2xl bg-white p-2 shadow-sm ring-1 ring-border">
+            <div className="admin-login-enter mb-9 flex items-center gap-3 lg:hidden">
+              <span className="admin-login-logo grid size-12 place-items-center rounded-2xl bg-white p-2 shadow-sm ring-1 ring-border">
                 <img src="/favicon.png" alt="" className="size-full object-contain" />
               </span>
               <div>
@@ -981,9 +1019,9 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            <Card className="border-slate-200/80 bg-white/95 shadow-xl shadow-blue-950/5 backdrop-blur">
+            <Card className="admin-login-card admin-login-enter border-slate-200/80 bg-white/95 shadow-xl shadow-blue-950/5 backdrop-blur">
               <CardHeader className="space-y-4 px-6 pb-2 pt-8 sm:px-8 sm:pt-10">
-                <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100">
+                <span className="admin-login-shield grid size-11 place-items-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100">
                   <Shield className="size-5" />
                 </span>
                 <div className="space-y-2">
@@ -1015,7 +1053,10 @@ export function AdminDashboard() {
                     {loginError}
                   </p>
                 )}
-                <form className="space-y-5" onSubmit={(event) => void signIn(event)}>
+                <form
+                  className="admin-login-form space-y-5"
+                  onSubmit={(event) => void signIn(event)}
+                >
                   <label className="block space-y-2 text-sm font-medium">
                     Email address
                     <Input
@@ -1025,7 +1066,7 @@ export function AdminDashboard() {
                       value={loginEmail}
                       onChange={(event) => setLoginEmail(event.target.value)}
                       placeholder="you@example.com"
-                      className="h-12 rounded-xl border-slate-200 bg-white px-4"
+                      className="admin-login-input h-12 rounded-xl border-slate-200 bg-white px-4"
                     />
                   </label>
                   <label className="block space-y-2 text-sm font-medium">
@@ -1037,11 +1078,11 @@ export function AdminDashboard() {
                       value={loginPassword}
                       onChange={(event) => setLoginPassword(event.target.value)}
                       placeholder="Enter your password"
-                      className="h-12 rounded-xl border-slate-200 bg-white px-4"
+                      className="admin-login-input h-12 rounded-xl border-slate-200 bg-white px-4"
                     />
                   </label>
                   <Button
-                    className="h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-primary/15"
+                    className="admin-login-submit h-12 w-full rounded-xl text-sm font-semibold shadow-md shadow-primary/15"
                     type="submit"
                     disabled={busy}
                   >
@@ -1051,14 +1092,14 @@ export function AdminDashboard() {
                 <div className="mt-7 border-t pt-5">
                   <Link
                     to="/"
-                    className="block text-center text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                    className="admin-login-return block text-center text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
                   >
                     Return to the public website
                   </Link>
                 </div>
               </CardContent>
             </Card>
-            <p className="mt-6 text-center text-xs text-muted-foreground">
+            <p className="admin-login-enter admin-login-enter-late mt-6 text-center text-xs text-muted-foreground">
               Authorized administrators and editors only
             </p>
           </div>
