@@ -1092,22 +1092,22 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40 text-foreground lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
-      <aside className="border-b bg-card lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
-        <div className="flex h-16 items-center gap-3 border-b px-5">
+    <div className="min-h-screen bg-muted/40 text-foreground lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside className="border-b border-navy-foreground/10 bg-navy text-navy-foreground shadow-lg shadow-navy/5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
+        <div className="flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-navy-foreground/10 px-5">
           <img
             src="/favicon.png"
             alt=""
-            className="size-9 rounded-xl bg-white object-contain p-1"
+            className="size-10 rounded-xl bg-white object-contain p-1.5 shadow-sm"
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold">Harayama Bate MKC</p>
-            <p className="text-xs text-muted-foreground">Church admin</p>
+            <p className="truncate text-sm font-bold tracking-tight">Harayama Bate MKC</p>
+            <p className="mt-0.5 text-xs text-navy-muted">Church administration</p>
           </div>
         </div>
         <nav
           aria-label="Dashboard"
-          className="flex gap-1 overflow-x-auto p-3 lg:block lg:space-y-1"
+          className="flex gap-1 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:overflow-y-auto"
         >
           {allowedSidebar.map((item) => {
             const Icon = item.icon;
@@ -1122,10 +1122,10 @@ export function AdminDashboard() {
                   setSearch("");
                 }}
                 aria-current={selected ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors lg:w-full ${
+                className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all lg:w-full ${
                   selected
-                    ? "bg-primary text-primary-foreground shadow-soft"
-                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    ? "bg-navy-foreground text-navy shadow-soft"
+                    : "text-navy-muted hover:bg-navy-foreground/10 hover:text-navy-foreground"
                 }`}
               >
                 <Icon className="size-4 shrink-0" />
@@ -1139,22 +1139,24 @@ export function AdminDashboard() {
             );
           })}
         </nav>
-        <div className="hidden border-t p-4 lg:block">
-          <p className="truncate text-xs text-muted-foreground">{session?.user.email}</p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-brand">{role}</p>
+        <div className="hidden shrink-0 border-t border-navy-foreground/10 p-4 lg:block">
+          <p className="truncate text-xs text-navy-muted">{session?.user.email}</p>
+          <p className="mt-1.5 inline-flex rounded-full bg-navy-foreground/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-navy-foreground">
+            {role}
+          </p>
         </div>
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b bg-background/90 px-4 backdrop-blur-md sm:px-7">
+        <header className="sticky top-0 z-30 flex min-h-[4.5rem] items-center justify-between gap-4 border-b bg-background/85 px-4 shadow-sm shadow-navy/5 backdrop-blur-xl sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-xl bg-secondary text-brand">
+            <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10">
               <ActiveIcon className="size-4" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{activeItem.label}</p>
+              <p className="truncate text-sm font-bold tracking-tight">{activeItem.label}</p>
               <p className="hidden text-xs text-muted-foreground sm:block">
-                Manage the church website and its content
+                Harayama Bate MKC <span className="px-1 text-border">/</span> Admin workspace
               </p>
             </div>
           </div>
@@ -1170,7 +1172,7 @@ export function AdminDashboard() {
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search content"
-                    className="pl-9"
+                    className="h-10 rounded-xl bg-muted/40 pl-9"
                   />
                 </label>
               )}
@@ -1191,6 +1193,14 @@ export function AdminDashboard() {
             <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
               <Link to="/">View website</Link>
             </Button>
+            <div className="hidden items-center gap-2 border-l pl-3 md:flex">
+              <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-sm font-bold uppercase text-primary">
+                {session?.user.email?.slice(0, 1) || "A"}
+              </span>
+              <span className="hidden max-w-36 truncate text-xs font-medium text-muted-foreground xl:block">
+                {session?.user.email}
+              </span>
+            </div>
             <Button
               variant="ghost"
               size="icon"
@@ -1203,11 +1213,11 @@ export function AdminDashboard() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-9">
+        <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-7 sm:py-8">
           {notice && (
             <div
               role="status"
-              className="mb-5 flex items-center justify-between rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 text-sm"
+              className="mb-5 flex items-center justify-between rounded-2xl border border-brand/20 bg-brand/5 px-4 py-3 text-sm shadow-sm"
             >
               <span>{notice}</span>
               <button type="button" onClick={() => setNotice("")} aria-label="Dismiss">
@@ -1218,7 +1228,7 @@ export function AdminDashboard() {
           {recordError && (
             <div
               role="alert"
-              className="mb-5 flex items-center justify-between rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+              className="mb-5 flex items-center justify-between rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive shadow-sm"
             >
               <span>{recordError}</span>
               <button type="button" onClick={() => setRecordError("")} aria-label="Dismiss">
@@ -1371,17 +1381,36 @@ function Overview({
 
   return (
     <div className="space-y-7">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-brand">Church administration</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">Welcome back</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Here’s what’s happening across your website.
-          </p>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-primary p-6 text-white shadow-xl shadow-blue-950/10 sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-32 size-80 rounded-full border border-white/10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-48 right-1/3 size-72 rounded-full border border-white/10"
+        />
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-100/80">
+              Church administration
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              Welcome back
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-blue-100/85">
+              Here’s what’s happening across your church website today.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            onClick={onRefresh}
+            className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+          >
+            <Check className="mr-2 size-4" />
+            Refresh overview
+          </Button>
         </div>
-        <Button variant="outline" onClick={onRefresh}>
-          Refresh overview
-        </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {tiles.map((tile) => {
@@ -1391,15 +1420,17 @@ function Overview({
               type="button"
               key={tile.label}
               onClick={() => onOpen(tile.section)}
-              className="text-left"
+              className="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              <Card className="h-full transition-shadow hover:shadow-lift">
+              <Card className="h-full overflow-hidden rounded-2xl border-border/70 bg-card shadow-sm transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-lift">
                 <CardContent className="p-5">
-                  <div className={`grid size-10 place-items-center rounded-xl ${tile.color}`}>
+                  <div className={`grid size-11 place-items-center rounded-xl ${tile.color}`}>
                     <Icon className="size-5" />
                   </div>
-                  <p className="mt-5 text-3xl font-bold tabular-nums">{tile.value}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{tile.label}</p>
+                  <p className="mt-5 text-3xl font-semibold tracking-tight tabular-nums">
+                    {tile.value}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-muted-foreground">{tile.label}</p>
                 </CardContent>
               </Card>
             </button>
@@ -1407,18 +1438,20 @@ function Overview({
         })}
       </div>
       <div className="grid gap-5 xl:grid-cols-[1.1fr_1fr]">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/20 px-5 py-4">
             <div>
-              <CardTitle className="text-base">Administrative activity</CardTitle>
+              <CardTitle className="text-base font-semibold">Administrative activity</CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
                 Recent content changes, last 7 days
               </p>
             </div>
-            <ChevronRight className="size-4 text-muted-foreground" />
+            <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
+              <ChevronRight className="size-4" />
+            </span>
           </CardHeader>
-          <CardContent>
-            <div className="flex h-44 items-end justify-around gap-3 border-b border-l px-3">
+          <CardContent className="px-5 pb-5 pt-6">
+            <div className="flex h-44 items-end justify-around gap-3 border-b border-l border-border/70 px-3">
               {bars.map((bar) => (
                 <div
                   key={bar.day}
@@ -1426,7 +1459,7 @@ function Overview({
                 >
                   <span className="text-xs text-muted-foreground">{bar.count || ""}</span>
                   <div
-                    className="w-full max-w-10 rounded-t-md bg-primary/80"
+                    className="w-full max-w-10 rounded-t-lg bg-gradient-to-t from-primary/60 to-primary shadow-sm shadow-primary/20"
                     style={{ height: `${Math.max(4, (bar.count / maxActivity) * 112)}px` }}
                   />
                   <span className="mb-2 text-xs text-muted-foreground">{bar.day}</span>
@@ -1435,11 +1468,11 @@ function Overview({
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recent changes</CardTitle>
+        <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+          <CardHeader className="border-b bg-muted/20 px-5 py-4">
+            <CardTitle className="text-base font-semibold">Recent changes</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 px-5 py-5">
             {activity.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 No administrative activity recorded yet.
@@ -1448,9 +1481,9 @@ function Overview({
               activity.slice(0, 6).map((entry) => (
                 <div
                   key={valueAsText(entry, "id")}
-                  className="flex items-start gap-3 border-b pb-3 last:border-0"
+                  className="flex items-start gap-3 border-b border-border/70 pb-3 last:border-0 last:pb-0"
                 >
-                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-brand">
+                  <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                     <Check className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -1535,15 +1568,17 @@ function ContentManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">Website content</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold">{label}</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            Website content
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{label}</h1>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={onRefresh} disabled={loading}>
+          <Button variant="outline" className="rounded-xl" onClick={onRefresh} disabled={loading}>
             <Check className="mr-2 size-4" />
             Refresh
           </Button>
-          <Button onClick={onCreate}>
+          <Button className="rounded-xl shadow-sm" onClick={onCreate}>
             <Plus className="mr-2 size-4" />
             New {label.slice(0, -1) || "item"}
           </Button>
@@ -1555,21 +1590,27 @@ function ContentManager({
           value={search}
           onChange={(event) => onSearch(event.target.value)}
           placeholder={`Search ${label.toLowerCase()}`}
-          className="pl-9"
+          className="h-11 rounded-xl bg-card pl-9 shadow-sm"
         />
       </label>
 
       {isEditing && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="overflow-hidden rounded-2xl border-border/70 shadow-md shadow-navy/5">
+          <CardHeader className="flex flex-row items-center justify-between border-b bg-muted/20 px-5 py-4 sm:px-6">
             <CardTitle>
               {editingId ? `Edit ${label.slice(0, -1)}` : `Create ${label.slice(0, -1)}`}
             </CardTitle>
-            <Button variant="ghost" size="icon" aria-label="Close form" onClick={onClose}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-xl"
+              aria-label="Close form"
+              onClick={onClose}
+            >
               <X className="size-4" />
             </Button>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-5 sm:p-6">
             <form className="space-y-6" onSubmit={onSubmit}>
               <div className="grid gap-4 md:grid-cols-2">
                 {fields.map((field) => (
@@ -1586,7 +1627,7 @@ function ContentManager({
                   />
                 ))}
               </div>
-              <label className="flex items-center gap-3 rounded-xl border p-4 text-sm font-medium">
+              <label className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/20 p-4 text-sm font-medium">
                 <input
                   type="checkbox"
                   className="size-4 accent-primary"
@@ -1608,23 +1649,25 @@ function ContentManager({
         </Card>
       )}
 
-      <Card>
+      <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
         <CardContent className="p-0">
           {loading ? (
             <p role="status" className="p-8 text-center text-sm text-muted-foreground">
               Loading {label.toLowerCase()}…
             </p>
           ) : records.length === 0 ? (
-            <div className="p-10 text-center">
-              <FileText className="mx-auto size-8 text-muted-foreground" />
-              <p className="mt-3 font-medium">No {label.toLowerCase()} found</p>
+            <div className="p-10 text-center sm:p-14">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <FileText className="size-6" />
+              </span>
+              <p className="mt-4 font-semibold">No {label.toLowerCase()} found</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Create an item to add it to the church website.
               </p>
             </div>
           ) : (
             <>
-              <div className="hidden grid-cols-[minmax(0,1.8fr)_minmax(9rem,1fr)_minmax(8rem,0.8fr)_auto] gap-4 border-b px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+              <div className="hidden grid-cols-[minmax(0,1.8fr)_minmax(9rem,1fr)_minmax(8rem,0.8fr)_auto] gap-4 border-b bg-muted/30 px-5 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground md:grid">
                 <span>Title</span>
                 <span>Details</span>
                 <span>Status</span>
@@ -1642,17 +1685,17 @@ function ContentManager({
                   return (
                     <div
                       key={record.id}
-                      className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1.8fr)_minmax(9rem,1fr)_minmax(8rem,0.8fr)_auto] md:items-center md:gap-4"
+                      className="grid gap-3 px-5 py-4 transition-colors hover:bg-muted/25 md:grid-cols-[minmax(0,1.8fr)_minmax(9rem,1fr)_minmax(8rem,0.8fr)_auto] md:items-center md:gap-4"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         {image ? (
                           <img
                             src={resolveChurchImageUrl(image) ?? ""}
                             alt=""
-                            className="size-11 shrink-0 rounded-lg bg-muted object-cover"
+                            className="size-12 shrink-0 rounded-xl bg-muted object-cover ring-1 ring-border/60"
                           />
                         ) : (
-                          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-brand">
+                          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary text-brand">
                             <FileText className="size-5" />
                           </span>
                         )}
@@ -1833,22 +1876,32 @@ function PrayerManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">Private inbox · administrators only</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold">Prayer requests</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            Private inbox · administrators only
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
+            Prayer requests
+          </h1>
         </div>
-        <Button variant="outline" onClick={onRefresh} disabled={busy}>
+        <Button variant="outline" className="rounded-xl" onClick={onRefresh} disabled={busy}>
           Refresh requests
         </Button>
       </div>
-      <Card>
+      <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
         <CardContent className="divide-y p-0">
           {prayers.length === 0 ? (
-            <p className="p-10 text-center text-sm text-muted-foreground">
-              No prayer requests found.
-            </p>
+            <div className="p-10 text-center text-sm text-muted-foreground">
+              <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <HandHeart className="size-6" />
+              </span>
+              <p className="mt-4">No prayer requests found.</p>
+            </div>
           ) : (
             prayers.map((prayer) => (
-              <article key={prayer.id} className="space-y-3 p-5">
+              <article
+                key={prayer.id}
+                className="space-y-3 p-5 transition-colors hover:bg-muted/20 sm:p-6"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="font-semibold">{valueAsText(prayer, "name") || "Anonymous"}</h2>{" "}
@@ -1863,7 +1916,7 @@ function PrayerManager({
                     value={valueAsText(prayer, "status") || "pending"}
                     disabled={busy}
                     onChange={(event) => onChange(prayer.id, event.target.value)}
-                    className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                    className="h-10 rounded-xl border border-input bg-background px-3 text-sm shadow-sm"
                   >
                     <option value="pending">Pending</option>
                     <option value="in_progress">In progress</option>
@@ -1904,25 +1957,29 @@ function GivingManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">Verified payment records only</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold">Giving & reports</h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            Verified payment records only
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
+            Giving & reports
+          </h1>
         </div>
-        <Button onClick={onExport} disabled={busy}>
+        <Button className="rounded-xl shadow-sm" onClick={onExport} disabled={busy}>
           <ArrowDownToLine className="mr-2 size-4" />
           Export verified CSV
         </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card>
+        <Card className="rounded-2xl border-border/70 shadow-sm">
           <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Verified donations</p>
-            <p className="mt-2 text-3xl font-bold">{records.length}</p>
+            <p className="text-sm font-medium text-muted-foreground">Verified donations</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight">{records.length}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="rounded-2xl border-border/70 shadow-sm">
           <CardContent className="p-5">
-            <p className="text-sm text-muted-foreground">Verified total</p>
-            <p className="mt-2 text-3xl font-bold tabular-nums">
+            <p className="text-sm font-medium text-muted-foreground">Verified total</p>
+            <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
               {new Intl.NumberFormat(undefined, {
                 style: "currency",
                 currency: records[0] ? valueAsText(records[0], "currency") || "ETB" : "ETB",
@@ -1931,10 +1988,10 @@ function GivingManager({
           </CardContent>
         </Card>
       </div>
-      <Card>
+      <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
         <CardContent className="overflow-x-auto p-0">
           <table className="w-full min-w-[700px] text-left text-sm">
-            <thead className="border-b bg-muted/50 text-xs uppercase text-muted-foreground">
+            <thead className="border-b bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Verified</th>
                 <th className="px-4 py-3">Provider</th>
@@ -1952,7 +2009,7 @@ function GivingManager({
                 </tr>
               ) : (
                 records.map((record) => (
-                  <tr key={record.id}>
+                  <tr key={record.id} className="transition-colors hover:bg-muted/20">
                     <td className="px-4 py-3">
                       {readableDate(valueAsText(record, "verified_at"))}
                     </td>
@@ -1976,7 +2033,7 @@ function GivingManager({
           </table>
         </CardContent>
       </Card>
-      <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+      <p className="rounded-2xl border border-border/70 bg-card p-4 text-sm text-muted-foreground shadow-sm">
         Donation records are read-only here and appear only after verification by a configured
         payment provider. This dashboard does not mark unverified payments as received.
       </p>
@@ -2008,14 +2065,16 @@ function TeamManager({
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-muted-foreground">Administrator-only settings</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold">Team & access</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          Administrator-only settings
+        </p>
+        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Team & access</h1>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Invite or assign a role</CardTitle>
+      <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+        <CardHeader className="border-b bg-muted/20 px-5 py-4 sm:px-6">
+          <CardTitle className="text-base font-semibold">Invite or assign a role</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-5 sm:p-6">
           <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_180px_auto]">
             <Input
               type="email"
@@ -2031,7 +2090,7 @@ function TeamManager({
                 const value = event.target.value;
                 if (value === "admin" || value === "editor") onRole(value);
               }}
-              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+              className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
             >
               <option value="editor">Editor</option>
               <option value="admin">Administrator</option>
@@ -2048,7 +2107,7 @@ function TeamManager({
           </p>
         </CardContent>
       </Card>
-      <Card>
+      <Card className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
         <CardContent className="divide-y p-0">
           {team.length === 0 ? (
             <p className="p-8 text-center text-sm text-muted-foreground">No team roles loaded.</p>
