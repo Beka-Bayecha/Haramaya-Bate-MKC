@@ -11,6 +11,31 @@ npm i
 npm run dev
 ```
 
+## Administration setup
+
+The dashboard is available at `/admin`. Apply the newest SQL migration in
+`supabase/migrations` before using content modules, media uploads, prayer-request
+management, team access, or giving reports. The migration enables RLS, limits
+content changes to authenticated admins/editors, and restricts prayer and
+donation records to admins.
+
+The migration removes automatic first-user administrator assignment. After
+creating the first trusted Supabase Auth account, promote it once in the
+Supabase SQL editor:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin' from auth.users
+where lower(email) = lower('ADMIN_EMAIL_HERE')
+on conflict (user_id, role) do nothing;
+```
+
+Keep `SUPABASE_SERVICE_ROLE_KEY` server-side only; it is used to invite users
+and manage roles. Editors can manage website content and media. Only
+administrators can read prayer requests, donation records, and change team
+roles. Verified donation reports require a payment provider webhook to write
+verified transactions; no payment provider is configured by this project.
+
 ## Bundled photos
 
 The site keeps its photos in `public/images` for reliable local and production delivery.

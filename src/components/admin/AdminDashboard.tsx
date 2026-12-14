@@ -1,0 +1,1980 @@
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  ArrowDownToLine,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  Check,
+  ChevronRight,
+  CircleDollarSign,
+  FileText,
+  HandHeart,
+  Images,
+  Languages,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Mic2,
+  Pencil,
+  Plus,
+  Search,
+  Shield,
+  Trash2,
+  Upload,
+  Users,
+  X,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { TranslationManager } from "@/components/admin/TranslationManager";
+import { supabase } from "@/integrations/supabase/client";
+import { getAdminTeam, manageAdminTeam } from "@/lib/admin.functions";
+import type { Database } from "@/integrations/supabase/types";
+
+type Role = Database["public"]["Enums"]["app_role"];
+type ModuleId =
+  | "overview"
+  | "pages"
+  | "sermons"
+  | "events"
+  | "ministries"
+  | "gallery"
+  | "announcements"
+  | "prayer"
+  | "leadership"
+  | "translations"
+  | "giving"
+  | "team";
+type CmsTable =
+  | "site_pages"
+  | "sermons"
+  | "events"
+  | "ministries"
+  | "gallery_images"
+  | "announcements"
+  | "leaders";
+type CmsRecord = { id: string; [key: string]: string | number | boolean | null };
+type FieldKind =
+  "text" | "textarea" | "url" | "date" | "datetime-local" | "image" | "video" | "audio";
+type Field = { key: string; label: string; kind?: FieldKind; required?: boolean };
+type TeamMember = { id: string; userId: string; role: Role; email: string };
+
+const SIDEBAR: { id: ModuleId; label: string; icon: LucideIcon; adminOnly?: boolean }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "pages", label: "Pages", icon: FileText },
+  { id: "sermons", label: "Sermons", icon: Mic2 },
+  { id: "events", label: "Events", icon: CalendarDays },
+  { id: "ministries", label: "Ministries", icon: HandHeart },
+  { id: "gallery", label: "Gallery", icon: Images },
+  { id: "announcements", label: "Announcements", icon: Megaphone },
+  { id: "prayer", label: "Prayer requests", icon: BookOpen, adminOnly: true },
+  { id: "leadership", label: "Leadership", icon: Users },
+  { id: "translations", label: "Translations", icon: Languages },
+  { id: "giving", label: "Giving", icon: CircleDollarSign, adminOnly: true },
+  { id: "team", label: "Team & access", icon: Shield, adminOnly: true },
+];
+
+const CONTENT_TABLES: Partial<Record<ModuleId, CmsTable>> = {
+  pages: "site_pages",
+  sermons: "sermons",
+  events: "events",
+  ministries: "ministries",
+  gallery: "gallery_images",
+  announcements: "announcements",
+  leadership: "leaders",
+};
+
+const TRANSLATED_FIELDS: Field[] = [
+  { key: "title_en", label: "English title", required: true },
+  { key: "title_om", label: "Afaan Oromo title" },
+  { key: "title_am", label: "Amharic title" },
+  { key: "description_en", label: "English description", kind: "textarea" },
+  { key: "description_om", label: "Afaan Oromo description", kind: "textarea" },
+  { key: "description_am", label: "Amharic description", kind: "textarea" },
+];
+
+const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
+  pages: [
+    { key: "slug_en", label: "English URL slug", required: true },
+    { key: "slug_om", label: "Afaan Oromo URL slug" },
+    { key: "slug_am", label: "Amharic URL slug" },
+    { key: "title_en", label: "English title", required: true },
+    { key: "title_om", label: "Afaan Oromo title" },
+    { key: "title_am", label: "Amharic title" },
+    { key: "body_en", label: "English page content", kind: "textarea" },
+    { key: "body_om", label: "Afaan Oromo page content", kind: "textarea" },
+    { key: "body_am", label: "Amharic page content", kind: "textarea" },
+  ],
+  sermons: [
+    ...TRANSLATED_FIELDS,
+    { key: "speaker", label: "Preacher" },
+    { key: "bible_reference", label: "Bible reference" },
+    { key: "category", label: "Category" },
+    { key: "sermon_date", label: "Sermon date", kind: "date" },
+    { key: "image_url", label: "Thumbnail", kind: "image" },
+    { key: "audio_url", label: "Audio file", kind: "audio" },
+    { key: "video_url", label: "Video URL or upload", kind: "video" },
+  ],
+  events: [
+    ...TRANSLATED_FIELDS,
+    { key: "location", label: "Location" },
+    { key: "starts_at", label: "Starts", kind: "datetime-local", required: true },
+    { key: "ends_at", label: "Ends", kind: "datetime-local" },
+    { key: "image_url", label: "Event image", kind: "image" },
+  ],
+  ministries: [
+    ...TRANSLATED_FIELDS,
+    { key: "leader_id", label: "Ministry leader" },
+    { key: "image_url", label: "Ministry image", kind: "image" },
+  ],
+  gallery: [
+    ...TRANSLATED_FIELDS,
+    { key: "album", label: "Album" },
+    { key: "media_type", label: "Media type" },
+    { key: "image_url", label: "Photo or video URL", kind: "image" },
+  ],
+  announcements: [
+    ...TRANSLATED_FIELDS,
+    { key: "published_at", label: "Publish from", kind: "datetime-local" },
+    { key: "expires_at", label: "Unpublish after", kind: "datetime-local" },
+    { key: "image_url", label: "Image", kind: "image" },
+  ],
+  leadership: [
+    ...TRANSLATED_FIELDS,
+    { key: "role_en", label: "English position" },
+    { key: "role_om", label: "Afaan Oromo position" },
+    { key: "role_am", label: "Amharic position" },
+    { key: "image_url", label: "Portrait", kind: "image" },
+  ],
+};
+
+function isTextValue(value: unknown): value is string | number | boolean | null {
+  return (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  );
+}
+
+function normalizeRecord(record: object): CmsRecord {
+  const normalized: CmsRecord = { id: "" };
+  for (const [key, value] of Object.entries(record)) {
+    if (isTextValue(value)) normalized[key] = value;
+  }
+  return normalized;
+}
+
+function valueAsText(record: CmsRecord, key: string): string {
+  const value = record[key];
+  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+}
+
+function readableDate(value: string | null | undefined): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf())
+    ? value
+    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+function toLocalDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return "";
+  const offset = date.getTimezoneOffset() * 60_000;
+  return new Date(date.valueOf() - offset).toISOString().slice(0, 16);
+}
+
+function slugify(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 100);
+}
+
+function cleanFileName(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function csvCell(value: string | number | null): string {
+  return `"${String(value ?? "").replaceAll('"', '""')}"`;
+}
+
+export function AdminDashboard() {
+  const queryClient = useQueryClient();
+  const [session, setSession] =
+    useState<Awaited<ReturnType<typeof supabase.auth.getSession>>["data"]["session"]>(null);
+  const [access, setAccess] = useState<"checking" | "signed-out" | "denied" | "ready" | "error">(
+    "checking",
+  );
+  const [role, setRole] = useState<Role | null>(null);
+  const [section, setSection] = useState<ModuleId>("overview");
+  const [search, setSearch] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [records, setRecords] = useState<CmsRecord[]>([]);
+  const [loadingRecords, setLoadingRecords] = useState(false);
+  const [recordError, setRecordError] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [published, setPublished] = useState(false);
+  const [leaders, setLeaders] = useState<CmsRecord[]>([]);
+  const [prayers, setPrayers] = useState<CmsRecord[]>([]);
+  const [verifiedDonations, setVerifiedDonations] = useState<CmsRecord[]>([]);
+  const [activity, setActivity] = useState<CmsRecord[]>([]);
+  const [stats, setStats] = useState({
+    sermons: 0,
+    events: 0,
+    announcements: 0,
+    gallery: 0,
+    prayers: 0,
+  });
+  const [team, setTeam] = useState<TeamMember[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<Role>("editor");
+
+  const checkAccess = useCallback(async (userId: string | null) => {
+    if (!userId) {
+      setRole(null);
+      setAccess("signed-out");
+      return;
+    }
+
+    setAccess("checking");
+    try {
+      const { data, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .in("role", ["admin", "editor"]);
+      if (error) throw error;
+      const roles = data?.map((row) => row.role) ?? [];
+      const assignedRole = roles.includes("admin")
+        ? "admin"
+        : roles.includes("editor")
+          ? "editor"
+          : null;
+      setRole(assignedRole);
+      setAccess(assignedRole ? "ready" : "denied");
+    } catch (error) {
+      console.error("Could not verify dashboard permissions", error);
+      setRole(null);
+      setAccess("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Could not restore dashboard session", error);
+          setAccess("error");
+          return;
+        }
+        setSession(data.session);
+        void checkAccess(data.session?.user.id ?? null);
+      })
+      .catch((error: unknown) => {
+        console.error("Could not restore dashboard session", error);
+        if (active) setAccess("error");
+      });
+
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      window.setTimeout(() => {
+        if (active) void checkAccess(nextSession?.user.id ?? null);
+      }, 0);
+    });
+
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [checkAccess]);
+
+  const refreshRecords = useCallback(async () => {
+    const table = CONTENT_TABLES[section];
+    if (!table || access !== "ready") return;
+    setLoadingRecords(true);
+    setRecordError("");
+    try {
+      const { data, error } = await supabase
+        .from(table)
+        .select("*")
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      setRecords((data ?? []).map(normalizeRecord));
+
+      if (section === "ministries") {
+        const { data: leaderRows, error: leaderError } = await supabase
+          .from("leaders")
+          .select("id,title_en")
+          .order("sort_order");
+        if (leaderError) throw leaderError;
+        setLeaders((leaderRows ?? []).map(normalizeRecord));
+      }
+    } catch (error) {
+      console.error(`Could not load ${section}`, error);
+      setRecordError(
+        "Content could not be loaded. Check your connection and permissions, then try again.",
+      );
+      setRecords([]);
+    } finally {
+      setLoadingRecords(false);
+    }
+  }, [access, section]);
+
+  const refreshOverview = useCallback(async () => {
+    if (access !== "ready") return;
+    try {
+      const now = new Date().toISOString();
+      const [sermons, events, announcements, gallery, prayerRows, activityRows] = await Promise.all(
+        [
+          supabase
+            .from("sermons")
+            .select("id", { count: "exact", head: true })
+            .eq("published", true),
+          supabase
+            .from("events")
+            .select("id", { count: "exact", head: true })
+            .eq("published", true)
+            .gte("starts_at", now),
+          supabase
+            .from("announcements")
+            .select("id", { count: "exact", head: true })
+            .eq("published", true),
+          supabase
+            .from("gallery_images")
+            .select("id", { count: "exact", head: true })
+            .eq("published", true),
+          role === "admin"
+            ? supabase
+                .from("prayer_requests")
+                .select("id", { count: "exact", head: true })
+                .eq("status", "pending")
+            : Promise.resolve({ count: null, error: null }),
+          supabase
+            .from("admin_activity")
+            .select("id,table_name,record_id,action,created_at")
+            .order("created_at", { ascending: false })
+            .limit(10),
+        ],
+      );
+      const failed = [sermons, events, announcements, gallery, prayerRows, activityRows].find(
+        (result) => result.error,
+      );
+      if (failed?.error) throw failed.error;
+      setStats({
+        sermons: sermons.count ?? 0,
+        events: events.count ?? 0,
+        announcements: announcements.count ?? 0,
+        gallery: gallery.count ?? 0,
+        prayers: prayerRows.count ?? 0,
+      });
+      setActivity((activityRows.data ?? []).map(normalizeRecord));
+    } catch (error) {
+      console.error("Could not load dashboard overview", error);
+      setRecordError(
+        "Overview data could not be loaded. Check your database migration and permissions.",
+      );
+    }
+  }, [access, role]);
+
+  const refreshPrivateModules = useCallback(async () => {
+    if (access !== "ready" || role !== "admin") return;
+    try {
+      const { data, error } = await supabase
+        .from("prayer_requests")
+        .select("id,name,email,phone,message,is_confidential,lang,status,created_at")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      setPrayers((data ?? []).map(normalizeRecord));
+    } catch (error) {
+      console.error("Could not load private prayer requests", error);
+      setRecordError("Private prayer requests could not be loaded.");
+      setPrayers([]);
+    }
+  }, [access, role]);
+
+  const refreshTeam = useCallback(async () => {
+    if (access !== "ready" || role !== "admin") return;
+    try {
+      setTeam(await getAdminTeam());
+    } catch (error) {
+      console.error("Could not load dashboard team", error);
+      setRecordError("Team access could not be loaded.");
+    }
+  }, [access, role]);
+
+  useEffect(() => {
+    setNotice("");
+    setRecordError("");
+    if (section === "overview") void refreshOverview();
+    if (CONTENT_TABLES[section]) void refreshRecords();
+    if (section === "prayer") void refreshPrivateModules();
+    if (section === "team") void refreshTeam();
+    if (section === "giving" && access === "ready" && role === "admin") {
+      void supabase
+        .from("donation_transactions")
+        .select(
+          "id,provider,provider_reference,amount,currency,donor_name,status,verified_at,created_at",
+        )
+        .eq("status", "verified")
+        .order("verified_at", { ascending: false })
+        .then(({ data, error }) => {
+          if (error) {
+            console.error("Could not load verified giving records", error);
+            setRecordError("Verified giving records could not be loaded.");
+            return;
+          }
+          setVerifiedDonations((data ?? []).map(normalizeRecord));
+        });
+    }
+  }, [access, role, section, refreshOverview, refreshRecords, refreshPrivateModules, refreshTeam]);
+
+  const filteredRecords = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return records;
+    return records.filter((record) =>
+      Object.values(record).some((value) =>
+        String(value ?? "")
+          .toLowerCase()
+          .includes(query),
+      ),
+    );
+  }, [records, search]);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setLoginError("");
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: loginEmail.trim(),
+        password: loginPassword,
+      });
+      if (error) throw error;
+      setLoginPassword("");
+    } catch (error) {
+      console.error("Dashboard sign-in failed", error);
+      setLoginError("Sign-in failed. Check your email and password.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch (error) {
+      console.error("Dashboard sign-out failed", error);
+      setNotice("Could not sign out. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startCreate() {
+    setEditingId(null);
+    setDraft({});
+    setPublished(false);
+    setFormOpen(true);
+    setRecordError("");
+  }
+
+  function closeForm() {
+    setEditingId(null);
+    setDraft({});
+    setPublished(false);
+    setFormOpen(false);
+  }
+
+  function startEdit(record: CmsRecord) {
+    const values: Record<string, string> = {};
+    for (const field of MODULE_FIELDS[section] ?? []) {
+      const value = record[field.key];
+      values[field.key] =
+        typeof value === "string" && field.kind === "datetime-local"
+          ? toLocalDateTime(value)
+          : value === null || value === undefined
+            ? ""
+            : String(value);
+    }
+    setEditingId(record.id);
+    setDraft(values);
+    setPublished(record["published"] === true);
+    setFormOpen(true);
+    setRecordError("");
+  }
+
+  function textValue(key: string): string {
+    return (draft[key] ?? "").trim();
+  }
+
+  function dateValue(key: string): string | null {
+    const value = textValue(key);
+    return value ? new Date(value).toISOString() : null;
+  }
+
+  async function persistRecord(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const table = CONTENT_TABLES[section];
+    if (!table) return;
+    if (!textValue("title_en")) {
+      setRecordError("Please enter an English title.");
+      return;
+    }
+
+    setBusy(true);
+    setRecordError("");
+    try {
+      switch (table) {
+        case "site_pages": {
+          const englishSlug =
+            slugify(textValue("slug_en") || textValue("title_en")) || `page-${Date.now()}`;
+          const payload: Database["public"]["Tables"]["site_pages"]["Insert"] = {
+            slug_en: englishSlug,
+            slug_om: slugify(textValue("slug_om") || textValue("title_om")) || englishSlug,
+            slug_am: slugify(textValue("slug_am") || textValue("title_am")) || englishSlug,
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            body_en: textValue("body_en"),
+            body_om: textValue("body_om"),
+            body_am: textValue("body_am"),
+            published,
+            published_at: published ? new Date().toISOString() : null,
+          };
+          const result = editingId
+            ? await supabase.from("site_pages").update(payload).eq("id", editingId)
+            : await supabase.from("site_pages").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "sermons": {
+          const payload: Database["public"]["Tables"]["sermons"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            speaker: textValue("speaker"),
+            bible_reference: textValue("bible_reference"),
+            category: textValue("category"),
+            sermon_date: textValue("sermon_date") || null,
+            image_url: textValue("image_url") || null,
+            audio_url: textValue("audio_url") || null,
+            video_url: textValue("video_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("sermons").update(payload).eq("id", editingId)
+            : await supabase.from("sermons").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "events": {
+          const payload: Database["public"]["Tables"]["events"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            location: textValue("location"),
+            starts_at: dateValue("starts_at"),
+            ends_at: dateValue("ends_at"),
+            image_url: textValue("image_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("events").update(payload).eq("id", editingId)
+            : await supabase.from("events").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "ministries": {
+          const payload: Database["public"]["Tables"]["ministries"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            leader_id: textValue("leader_id") || null,
+            image_url: textValue("image_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("ministries").update(payload).eq("id", editingId)
+            : await supabase.from("ministries").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "gallery_images": {
+          const payload: Database["public"]["Tables"]["gallery_images"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            album: textValue("album") || "General",
+            media_type: textValue("media_type") || "image",
+            image_url: textValue("image_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("gallery_images").update(payload).eq("id", editingId)
+            : await supabase.from("gallery_images").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "announcements": {
+          const payload: Database["public"]["Tables"]["announcements"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            published_at: dateValue("published_at"),
+            expires_at: dateValue("expires_at"),
+            image_url: textValue("image_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("announcements").update(payload).eq("id", editingId)
+            : await supabase.from("announcements").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "leaders": {
+          const payload: Database["public"]["Tables"]["leaders"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            role_en: textValue("role_en"),
+            role_om: textValue("role_om"),
+            role_am: textValue("role_am"),
+            image_url: textValue("image_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("leaders").update(payload).eq("id", editingId)
+            : await supabase.from("leaders").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+      }
+      setNotice(editingId ? "Changes saved." : "Content created.");
+      closeForm();
+      await refreshRecords();
+      void queryClient.invalidateQueries({ queryKey: ["public-data"] });
+      void refreshOverview();
+    } catch (error) {
+      console.error("Could not save dashboard content", { table, error });
+      setRecordError(
+        "Could not save this item. Check required fields and database migration status.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteRecord(record: CmsRecord) {
+    const table = CONTENT_TABLES[section];
+    if (!table || !window.confirm("Delete this item? This cannot be undone.")) return;
+    setBusy(true);
+    setRecordError("");
+    try {
+      const { error } = await supabase.from(table).delete().eq("id", record.id);
+      if (error) throw error;
+      setNotice("Item deleted.");
+      await refreshRecords();
+      void queryClient.invalidateQueries({ queryKey: ["public-data"] });
+      void refreshOverview();
+    } catch (error) {
+      console.error("Could not delete dashboard content", { table, id: record.id, error });
+      setRecordError("Could not delete this item. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updatePrayer(id: string, status: string) {
+    setBusy(true);
+    setRecordError("");
+    try {
+      const { error } = await supabase
+        .from("prayer_requests")
+        .update({ status, handled: status === "handled" })
+        .eq("id", id);
+      if (error) throw error;
+      setPrayers((current) =>
+        current.map((request) => (request.id === id ? { ...request, status } : request)),
+      );
+      void refreshOverview();
+      setNotice("Prayer request status updated.");
+    } catch (error) {
+      console.error("Could not update prayer request status", { id, error });
+      setRecordError("Could not update the prayer request.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function uploadMedia(field: Field, event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 100 * 1024 * 1024) {
+      setRecordError("Files must be 100 MB or smaller.");
+      return;
+    }
+    const allowed =
+      field.kind === "audio"
+        ? ["audio/mpeg", "audio/mp4", "audio/wav"]
+        : field.kind === "video"
+          ? ["video/mp4"]
+          : ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowed.includes(file.type)) {
+      setRecordError(`Unsupported file type: ${file.type || "unknown"}.`);
+      return;
+    }
+    setBusy(true);
+    setRecordError("");
+    try {
+      const path = `${CONTENT_TABLES[section]}/${crypto.randomUUID()}-${cleanFileName(file.name)}`;
+      const { error } = await supabase.storage.from("media").upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+      if (error) throw error;
+      const { data } = supabase.storage.from("media").getPublicUrl(path);
+      setDraft((current) => ({ ...current, [field.key]: data.publicUrl }));
+      setNotice(`${field.label} uploaded.`);
+    } catch (error) {
+      console.error("Could not upload dashboard media", error);
+      setRecordError("Upload failed. Confirm the media storage migration has been applied.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadPrayerRecords() {
+    setBusy(true);
+    await refreshPrivateModules();
+    setBusy(false);
+  }
+
+  async function handleTeamSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setRecordError("");
+    try {
+      await manageAdminTeam({
+        data: { action: "assign", email: inviteEmail.trim(), role: inviteRole },
+      });
+      setInviteEmail("");
+      setNotice("Team access assigned. If invited, the user will receive an email.");
+      await refreshTeam();
+    } catch (error) {
+      console.error("Could not assign dashboard access", error);
+      setRecordError("Could not invite or assign that account. Confirm the email and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeTeamMember(member: TeamMember) {
+    if (member.userId === session?.user.id) {
+      setRecordError("You cannot remove your own dashboard role.");
+      return;
+    }
+    if (!window.confirm(`Remove ${member.role} access for ${member.email || member.userId}?`))
+      return;
+    setBusy(true);
+    setRecordError("");
+    try {
+      await manageAdminTeam({
+        data: { action: "remove", userId: member.userId, role: member.role },
+      });
+      setNotice("Role removed.");
+      await refreshTeam();
+    } catch (error) {
+      console.error("Could not remove dashboard role", error);
+      setRecordError("Could not remove that role. The last administrator cannot be removed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportDonations() {
+    setBusy(true);
+    setRecordError("");
+    try {
+      const { data, error } = await supabase
+        .from("donation_transactions")
+        .select(
+          "provider,provider_reference,amount,currency,donor_name,status,verified_at,created_at",
+        )
+        .eq("status", "verified")
+        .order("verified_at", { ascending: false });
+      if (error) throw error;
+      const rows = [
+        [
+          "Provider",
+          "Reference",
+          "Amount",
+          "Currency",
+          "Donor",
+          "Status",
+          "Verified at",
+          "Created at",
+        ],
+        ...(data ?? []).map((row) => [
+          row.provider,
+          row.provider_reference,
+          row.amount,
+          row.currency,
+          row.donor_name ?? "",
+          row.status,
+          row.verified_at ?? "",
+          row.created_at,
+        ]),
+      ];
+      const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `verified-donations-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Could not export verified donations", error);
+      setRecordError("Could not export verified donation records.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const allowedSidebar = SIDEBAR.filter((item) => !item.adminOnly || role === "admin");
+  const activeItem = SIDEBAR.find((item) => item.id === section) ?? {
+    id: "overview" as const,
+    label: "Overview",
+    icon: LayoutDashboard,
+  };
+  const ActiveIcon = activeItem.icon;
+
+  if (access === "checking") {
+    return (
+      <div className="grid min-h-screen place-items-center text-muted-foreground">
+        Checking dashboard access…
+      </div>
+    );
+  }
+
+  if (access === "signed-out" || access === "error") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-muted/50 px-4 py-12">
+        <Card className="w-full max-w-md border-0 shadow-lift">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-2 grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
+              <Shield className="size-7" />
+            </div>
+            <CardTitle className="font-display text-2xl">Church administration</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Sign in with an authorized church account.
+            </p>
+          </CardHeader>
+          <CardContent>
+            {access === "error" && (
+              <p
+                role="alert"
+                className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                Could not verify your account. Check the Supabase connection and try again.
+              </p>
+            )}
+            {loginError && (
+              <p role="alert" className="mb-4 text-sm text-destructive">
+                {loginError}
+              </p>
+            )}
+            <form className="space-y-4" onSubmit={(event) => void signIn(event)}>
+              <label className="block space-y-2 text-sm font-medium">
+                Email
+                <Input
+                  type="email"
+                  autoComplete="username"
+                  required
+                  value={loginEmail}
+                  onChange={(event) => setLoginEmail(event.target.value)}
+                />
+              </label>
+              <label className="block space-y-2 text-sm font-medium">
+                Password
+                <Input
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={loginPassword}
+                  onChange={(event) => setLoginPassword(event.target.value)}
+                />
+              </label>
+              <Button className="w-full" type="submit" disabled={busy}>
+                {busy ? "Signing in…" : "Sign in securely"}
+              </Button>
+            </form>
+            <Link
+              to="/"
+              className="mt-5 block text-center text-sm text-muted-foreground hover:text-foreground"
+            >
+              Return to the public website
+            </Link>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
+  if (access === "denied") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-muted/50 px-4 py-12">
+        <Card className="w-full max-w-lg text-center">
+          <CardHeader>
+            <Shield className="mx-auto size-10 text-destructive" />
+            <CardTitle>Access not granted</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              This account does not have an administrator or editor role.
+            </p>
+          </CardHeader>
+          <CardContent className="flex justify-center gap-3">
+            <Button variant="outline" onClick={() => void signOut()} disabled={busy}>
+              Sign out
+            </Button>
+            <Button asChild>
+              <Link to="/">Return to site</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-muted/40 text-foreground lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
+      <aside className="border-b bg-card lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
+        <div className="flex h-16 items-center gap-3 border-b px-5">
+          <img
+            src="/favicon.png"
+            alt=""
+            className="size-9 rounded-xl bg-white object-contain p-1"
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold">Harayama Bate MKC</p>
+            <p className="text-xs text-muted-foreground">Church admin</p>
+          </div>
+        </div>
+        <nav
+          aria-label="Dashboard"
+          className="flex gap-1 overflow-x-auto p-3 lg:block lg:space-y-1"
+        >
+          {allowedSidebar.map((item) => {
+            const Icon = item.icon;
+            const selected = section === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setSection(item.id);
+                  setEditingId(null);
+                  setSearch("");
+                }}
+                aria-current={selected ? "page" : undefined}
+                className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors lg:w-full ${
+                  selected
+                    ? "bg-primary text-primary-foreground shadow-soft"
+                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                }`}
+              >
+                <Icon className="size-4 shrink-0" />
+                <span>{item.label}</span>
+                {item.id === "prayer" && stats.prayers > 0 && (
+                  <span className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs text-white">
+                    {stats.prayers}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="hidden border-t p-4 lg:block">
+          <p className="truncate text-xs text-muted-foreground">{session?.user.email}</p>
+          <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-brand">{role}</p>
+        </div>
+      </aside>
+
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b bg-background/90 px-4 backdrop-blur-md sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-xl bg-secondary text-brand">
+              <ActiveIcon className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold">{activeItem.label}</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">
+                Manage the church website and its content
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {section !== "overview" &&
+              section !== "translations" &&
+              section !== "team" &&
+              section !== "giving" &&
+              section !== "prayer" && (
+                <label className="relative hidden w-52 md:block">
+                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search content"
+                    className="pl-9"
+                  />
+                </label>
+              )}
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={
+                role === "admin" ? `${stats.prayers} pending prayer requests` : "Notifications"
+              }
+              onClick={() => role === "admin" && setSection("prayer")}
+              className="relative"
+            >
+              <Bell className="size-4" />
+              {role === "admin" && stats.prayers > 0 && (
+                <span className="absolute right-1 top-1 size-2 rounded-full bg-destructive" />
+              )}
+            </Button>
+            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
+              <Link to="/">View website</Link>
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Sign out"
+              onClick={() => void signOut()}
+              disabled={busy}
+            >
+              <LogOut className="size-4" />
+            </Button>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 sm:py-9">
+          {notice && (
+            <div
+              role="status"
+              className="mb-5 flex items-center justify-between rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 text-sm"
+            >
+              <span>{notice}</span>
+              <button type="button" onClick={() => setNotice("")} aria-label="Dismiss">
+                <X className="size-4" />
+              </button>
+            </div>
+          )}
+          {recordError && (
+            <div
+              role="alert"
+              className="mb-5 flex items-center justify-between rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+            >
+              <span>{recordError}</span>
+              <button type="button" onClick={() => setRecordError("")} aria-label="Dismiss">
+                <X className="size-4" />
+              </button>
+            </div>
+          )}
+
+          {section === "overview" && (
+            <Overview
+              stats={stats}
+              activity={activity}
+              role={role}
+              onOpen={setSection}
+              onRefresh={() => void refreshOverview()}
+              error={recordError}
+            />
+          )}
+          {CONTENT_TABLES[section] && (
+            <ContentManager
+              section={section}
+              records={filteredRecords}
+              search={search}
+              formOpen={formOpen}
+              loading={loadingRecords}
+              busy={busy}
+              editingId={editingId}
+              draft={draft}
+              published={published}
+              leaders={leaders}
+              onCreate={startCreate}
+              onEdit={startEdit}
+              onDelete={(record) => void deleteRecord(record)}
+              onSubmit={(event) => void persistRecord(event)}
+              onClose={closeForm}
+              onSearch={setSearch}
+              onDraftChange={(key, value) => setDraft((current) => ({ ...current, [key]: value }))}
+              onPublishedChange={setPublished}
+              onUpload={(field, event) => void uploadMedia(field, event)}
+              onRefresh={() => void refreshRecords()}
+            />
+          )}
+          {section === "prayer" && role === "admin" && (
+            <PrayerManager
+              prayers={prayers}
+              busy={busy}
+              onChange={(id, status) => void updatePrayer(id, status)}
+              onRefresh={() => void loadPrayerRecords()}
+            />
+          )}
+          {section === "translations" && <TranslationManager />}
+          {section === "giving" && role === "admin" && (
+            <GivingManager
+              records={verifiedDonations}
+              busy={busy}
+              onExport={() => void exportDonations()}
+              error={recordError}
+            />
+          )}
+          {section === "team" && role === "admin" && (
+            <TeamManager
+              team={team}
+              email={inviteEmail}
+              role={inviteRole}
+              busy={busy}
+              currentUserId={session?.user.id ?? ""}
+              onEmail={setInviteEmail}
+              onRole={setInviteRole}
+              onSubmit={(event) => void handleTeamSubmit(event)}
+              onRemove={(member) => void removeTeamMember(member)}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function Overview({
+  stats,
+  activity,
+  role,
+  onOpen,
+  onRefresh,
+}: {
+  stats: {
+    sermons: number;
+    events: number;
+    announcements: number;
+    gallery: number;
+    prayers: number;
+  };
+  activity: CmsRecord[];
+  role: Role | null;
+  onOpen: (section: ModuleId) => void;
+  onRefresh: () => void;
+  error: string;
+}) {
+  const tiles = [
+    {
+      label: "Published sermons",
+      value: stats.sermons,
+      icon: Mic2,
+      section: "sermons" as const,
+      color: "bg-blue-50 text-blue-700",
+    },
+    {
+      label: "Upcoming events",
+      value: stats.events,
+      icon: CalendarDays,
+      section: "events" as const,
+      color: "bg-cyan-50 text-cyan-700",
+    },
+    {
+      label: "Announcements",
+      value: stats.announcements,
+      icon: Megaphone,
+      section: "announcements" as const,
+      color: "bg-indigo-50 text-indigo-700",
+    },
+    {
+      label: "Gallery items",
+      value: stats.gallery,
+      icon: Images,
+      section: "gallery" as const,
+      color: "bg-sky-50 text-sky-700",
+    },
+    ...(role === "admin"
+      ? [
+          {
+            label: "Pending prayer requests",
+            value: stats.prayers,
+            icon: HandHeart,
+            section: "prayer" as const,
+            color: "bg-amber-50 text-amber-700",
+          },
+        ]
+      : []),
+  ];
+  const bars = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date();
+    day.setDate(day.getDate() - (6 - index));
+    const key = day.toDateString();
+    const count = activity.filter(
+      (entry) => new Date(valueAsText(entry, "created_at")).toDateString() === key,
+    ).length;
+    return { day: new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(day), count };
+  });
+  const maxActivity = Math.max(1, ...bars.map((bar) => bar.count));
+
+  return (
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-brand">Church administration</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">Welcome back</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Here’s what’s happening across your website.
+          </p>
+        </div>
+        <Button variant="outline" onClick={onRefresh}>
+          Refresh overview
+        </Button>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {tiles.map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <button
+              type="button"
+              key={tile.label}
+              onClick={() => onOpen(tile.section)}
+              className="text-left"
+            >
+              <Card className="h-full transition-shadow hover:shadow-lift">
+                <CardContent className="p-5">
+                  <div className={`grid size-10 place-items-center rounded-xl ${tile.color}`}>
+                    <Icon className="size-5" />
+                  </div>
+                  <p className="mt-5 text-3xl font-bold tabular-nums">{tile.value}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{tile.label}</p>
+                </CardContent>
+              </Card>
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[1.1fr_1fr]">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-base">Administrative activity</CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Recent content changes, last 7 days
+              </p>
+            </div>
+            <ChevronRight className="size-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="flex h-44 items-end justify-around gap-3 border-b border-l px-3">
+              {bars.map((bar) => (
+                <div
+                  key={bar.day}
+                  className="flex h-full flex-1 flex-col items-center justify-end gap-2"
+                >
+                  <span className="text-xs text-muted-foreground">{bar.count || ""}</span>
+                  <div
+                    className="w-full max-w-10 rounded-t-md bg-primary/80"
+                    style={{ height: `${Math.max(4, (bar.count / maxActivity) * 112)}px` }}
+                  />
+                  <span className="mb-2 text-xs text-muted-foreground">{bar.day}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Recent changes</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {activity.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                No administrative activity recorded yet.
+              </p>
+            ) : (
+              activity.slice(0, 6).map((entry) => (
+                <div
+                  key={valueAsText(entry, "id")}
+                  className="flex items-start gap-3 border-b pb-3 last:border-0"
+                >
+                  <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-secondary text-brand">
+                    <Check className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium capitalize">
+                      {valueAsText(entry, "action")}{" "}
+                      {valueAsText(entry, "table_name").replaceAll("_", " ")}
+                    </p>
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
+                      Record {valueAsText(entry, "record_id").slice(0, 8)}
+                    </p>
+                  </div>
+                  <time className="shrink-0 text-xs text-muted-foreground">
+                    {readableDate(valueAsText(entry, "created_at"))}
+                  </time>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </div>
+      {role === "editor" && (
+        <p className="rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+          Prayer requests, verified donations, and team access are restricted to administrators.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ContentManager({
+  section,
+  records,
+  search,
+  formOpen,
+  loading,
+  busy,
+  editingId,
+  draft,
+  published,
+  leaders,
+  onCreate,
+  onSearch,
+  onEdit,
+  onDelete,
+  onSubmit,
+  onClose,
+  onDraftChange,
+  onPublishedChange,
+  onUpload,
+  onRefresh,
+}: {
+  section: ModuleId;
+  records: CmsRecord[];
+  search: string;
+  formOpen: boolean;
+  loading: boolean;
+  busy: boolean;
+  editingId: string | null;
+  draft: Record<string, string>;
+  published: boolean;
+  leaders: CmsRecord[];
+  onCreate: () => void;
+  onSearch: (value: string) => void;
+  onEdit: (record: CmsRecord) => void;
+  onDelete: (record: CmsRecord) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onClose: () => void;
+  onDraftChange: (key: string, value: string) => void;
+  onPublishedChange: (value: boolean) => void;
+  onUpload: (field: Field, event: ChangeEvent<HTMLInputElement>) => void;
+  onRefresh: () => void;
+}) {
+  const fields = MODULE_FIELDS[section] ?? [];
+  const isEditing = formOpen;
+  const label = SIDEBAR.find((item) => item.id === section)?.label ?? "Content";
+
+  function displayTitle(record: CmsRecord): string {
+    return valueAsText(record, "title_en") || valueAsText(record, "name") || "Untitled";
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-muted-foreground">Website content</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold">{label}</h1>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={onRefresh} disabled={loading}>
+            <Check className="mr-2 size-4" />
+            Refresh
+          </Button>
+          <Button onClick={onCreate}>
+            <Plus className="mr-2 size-4" />
+            New {label.slice(0, -1) || "item"}
+          </Button>
+        </div>
+      </div>
+      <label className="relative block md:hidden">
+        <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={search}
+          onChange={(event) => onSearch(event.target.value)}
+          placeholder={`Search ${label.toLowerCase()}`}
+          className="pl-9"
+        />
+      </label>
+
+      {isEditing && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>
+              {editingId ? `Edit ${label.slice(0, -1)}` : `Create ${label.slice(0, -1)}`}
+            </CardTitle>
+            <Button variant="ghost" size="icon" aria-label="Close form" onClick={onClose}>
+              <X className="size-4" />
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <form className="space-y-6" onSubmit={onSubmit}>
+              <div className="grid gap-4 md:grid-cols-2">
+                {fields.map((field) => (
+                  <FieldEditor
+                    key={field.key}
+                    field={field}
+                    value={draft[field.key] ?? ""}
+                    section={section}
+                    mediaType={draft["media_type"] ?? "image"}
+                    leaders={leaders}
+                    busy={busy}
+                    onChange={(value) => onDraftChange(field.key, value)}
+                    onUpload={onUpload}
+                  />
+                ))}
+              </div>
+              <label className="flex items-center gap-3 rounded-xl border p-4 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={published}
+                  onChange={(event) => onPublishedChange(event.target.checked)}
+                />
+                Publish this item
+              </label>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="outline" onClick={onClose}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={busy}>
+                  {busy ? "Saving…" : editingId ? "Save changes" : "Create item"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardContent className="p-0">
+          {loading ? (
+            <p role="status" className="p-8 text-center text-sm text-muted-foreground">
+              Loading {label.toLowerCase()}…
+            </p>
+          ) : records.length === 0 ? (
+            <div className="p-10 text-center">
+              <FileText className="mx-auto size-8 text-muted-foreground" />
+              <p className="mt-3 font-medium">No {label.toLowerCase()} found</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Create an item to add it to the church website.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="hidden grid-cols-[minmax(0,1.8fr)_minmax(9rem,1fr)_minmax(8rem,0.8fr)_auto] gap-4 border-b px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+                <span>Title</span>
+                <span>Details</span>
+                <span>Status</span>
+                <span>Actions</span>
+              </div>
+              <div className="divide-y">
+                {records.map((record) => {
+                  const image = valueAsText(record, "image_url");
+                  const status = record["published"] === true;
+                  const details =
+                    valueAsText(record, "starts_at") ||
+                    valueAsText(record, "sermon_date") ||
+                    valueAsText(record, "album") ||
+                    valueAsText(record, "category");
+                  return (
+                    <div
+                      key={record.id}
+                      className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1.8fr)_minmax(9rem,1fr)_minmax(8rem,0.8fr)_auto] md:items-center md:gap-4"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        {image ? (
+                          <img
+                            src={image}
+                            alt=""
+                            className="size-11 shrink-0 rounded-lg bg-muted object-cover"
+                          />
+                        ) : (
+                          <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-brand">
+                            <FileText className="size-5" />
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold">{displayTitle(record)}</p>
+                          <p className="mt-1 truncate text-xs text-muted-foreground">
+                            {valueAsText(record, "speaker") ||
+                              valueAsText(record, "location") ||
+                              valueAsText(record, "slug_en") ||
+                              valueAsText(record, "description_en")}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {details
+                          ? readableDate(details)
+                          : `Updated ${readableDate(valueAsText(record, "updated_at"))}`}
+                      </span>
+                      <span
+                        className={`w-fit rounded-full px-2.5 py-1 text-xs font-medium ${status ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground"}`}
+                      >
+                        {status ? "Published" : "Draft"}
+                      </span>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Edit ${displayTitle(record)}`}
+                          onClick={() => onEdit(record)}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Delete ${displayTitle(record)}`}
+                          onClick={() => onDelete(record)}
+                          disabled={busy}
+                        >
+                          <Trash2 className="size-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function FieldEditor({
+  field,
+  value,
+  section,
+  mediaType,
+  leaders,
+  busy,
+  onChange,
+  onUpload,
+}: {
+  field: Field;
+  value: string;
+  section: ModuleId;
+  mediaType: string;
+  leaders: CmsRecord[];
+  busy: boolean;
+  onChange: (value: string) => void;
+  onUpload: (field: Field, event: ChangeEvent<HTMLInputElement>) => void;
+}) {
+  const id = `cms-${field.key}`;
+  const uploadField =
+    section === "gallery" && field.key === "image_url" && mediaType === "video"
+      ? { ...field, kind: "video" as const }
+      : field;
+  const fieldKind = uploadField.kind;
+  if (field.key === "leader_id") {
+    return (
+      <label htmlFor={id} className="space-y-2 text-sm font-medium">
+        {field.label}
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="">No assigned leader</option>
+          {leaders.map((leader) => (
+            <option key={leader.id} value={leader.id}>
+              {valueAsText(leader, "title_en") || "Unnamed leader"}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
+  if (field.key === "media_type") {
+    return (
+      <label htmlFor={id} className="space-y-2 text-sm font-medium">
+        {field.label}
+        <select
+          id={id}
+          value={value || "image"}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+        >
+          <option value="image">Photo</option>
+          <option value="video">Video</option>
+        </select>
+      </label>
+    );
+  }
+  const common = {
+    id,
+    required: field.required,
+    value,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onChange(event.target.value),
+  };
+  return (
+    <label
+      htmlFor={id}
+      className={`space-y-2 text-sm font-medium ${field.kind === "textarea" ? "md:col-span-2" : ""}`}
+    >
+      {field.label}
+      {fieldKind === "textarea" ? (
+        <Textarea {...common} rows={4} />
+      ) : (
+        <div className="flex gap-2">
+          <Input
+            {...common}
+            type={
+              fieldKind === "image" || fieldKind === "video" || fieldKind === "audio"
+                ? "url"
+                : (fieldKind ?? "text")
+            }
+          />
+          {["image", "video", "audio"].includes(fieldKind ?? "") && (
+            <label className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-md border px-3 text-xs font-medium hover:bg-secondary">
+              <Upload className="size-4" />
+              <span className="sr-only">Upload {field.label}</span>
+              <input
+                type="file"
+                accept={
+                  fieldKind === "audio"
+                    ? "audio/mpeg,audio/mp4,audio/wav"
+                    : fieldKind === "video"
+                      ? "video/mp4"
+                      : "image/jpeg,image/png,image/webp,image/gif"
+                }
+                className="sr-only"
+                disabled={busy}
+                onChange={(event) => onUpload(uploadField, event)}
+              />
+            </label>
+          )}
+        </div>
+      )}
+    </label>
+  );
+}
+
+function PrayerManager({
+  prayers,
+  busy,
+  onChange,
+  onRefresh,
+}: {
+  prayers: CmsRecord[];
+  busy: boolean;
+  onChange: (id: string, status: string) => void;
+  onRefresh: () => void;
+}) {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-muted-foreground">Private inbox · administrators only</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold">Prayer requests</h1>
+        </div>
+        <Button variant="outline" onClick={onRefresh} disabled={busy}>
+          Refresh requests
+        </Button>
+      </div>
+      <Card>
+        <CardContent className="divide-y p-0">
+          {prayers.length === 0 ? (
+            <p className="p-10 text-center text-sm text-muted-foreground">
+              No prayer requests found.
+            </p>
+          ) : (
+            prayers.map((prayer) => (
+              <article key={prayer.id} className="space-y-3 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="font-semibold">{valueAsText(prayer, "name") || "Anonymous"}</h2>{" "}
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {readableDate(valueAsText(prayer, "created_at"))} ·{" "}
+                      {valueAsText(prayer, "lang").toUpperCase()}
+                      {prayer["is_confidential"] === true ? " · Confidential" : ""}
+                    </p>
+                  </div>
+                  <select
+                    aria-label="Prayer request status"
+                    value={valueAsText(prayer, "status") || "pending"}
+                    disabled={busy}
+                    onChange={(event) => onChange(prayer.id, event.target.value)}
+                    className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="handled">Handled</option>
+                  </select>
+                </div>
+                <p className="whitespace-pre-wrap text-sm leading-6">
+                  {valueAsText(prayer, "message")}
+                </p>
+                {(valueAsText(prayer, "email") || valueAsText(prayer, "phone")) && (
+                  <p className="text-xs text-muted-foreground">
+                    {[valueAsText(prayer, "email"), valueAsText(prayer, "phone")]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
+              </article>
+            ))
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function GivingManager({
+  records,
+  busy,
+  onExport,
+}: {
+  records: CmsRecord[];
+  busy: boolean;
+  onExport: () => void;
+  error: string;
+}) {
+  const total = records.reduce((sum, record) => sum + Number(record["amount"] ?? 0), 0);
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-muted-foreground">Verified payment records only</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold">Giving & reports</h1>
+        </div>
+        <Button onClick={onExport} disabled={busy}>
+          <ArrowDownToLine className="mr-2 size-4" />
+          Export verified CSV
+        </Button>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Card>
+          <CardContent className="p-5">
+            <p className="text-sm text-muted-foreground">Verified donations</p>
+            <p className="mt-2 text-3xl font-bold">{records.length}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5">
+            <p className="text-sm text-muted-foreground">Verified total</p>
+            <p className="mt-2 text-3xl font-bold tabular-nums">
+              {new Intl.NumberFormat(undefined, {
+                style: "currency",
+                currency: records[0] ? valueAsText(records[0], "currency") || "ETB" : "ETB",
+              }).format(total)}
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      <Card>
+        <CardContent className="overflow-x-auto p-0">
+          <table className="w-full min-w-[700px] text-left text-sm">
+            <thead className="border-b bg-muted/50 text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="px-4 py-3">Verified</th>
+                <th className="px-4 py-3">Provider</th>
+                <th className="px-4 py-3">Reference</th>
+                <th className="px-4 py-3">Donor</th>
+                <th className="px-4 py-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {records.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
+                    No verified donations have been recorded.
+                  </td>
+                </tr>
+              ) : (
+                records.map((record) => (
+                  <tr key={record.id}>
+                    <td className="px-4 py-3">
+                      {readableDate(valueAsText(record, "verified_at"))}
+                    </td>
+                    <td className="px-4 py-3">{valueAsText(record, "provider")}</td>
+                    <td className="px-4 py-3 font-mono text-xs">
+                      {valueAsText(record, "provider_reference")}
+                    </td>
+                    <td className="px-4 py-3">
+                      {valueAsText(record, "donor_name") || "Anonymous"}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold">
+                      {new Intl.NumberFormat(undefined, {
+                        style: "currency",
+                        currency: valueAsText(record, "currency") || "ETB",
+                      }).format(Number(record["amount"] ?? 0))}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
+      <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
+        Donation records are read-only here and appear only after verification by a configured
+        payment provider. This dashboard does not mark unverified payments as received.
+      </p>
+    </div>
+  );
+}
+
+function TeamManager({
+  team,
+  email,
+  role,
+  busy,
+  currentUserId,
+  onEmail,
+  onRole,
+  onSubmit,
+  onRemove,
+}: {
+  team: TeamMember[];
+  email: string;
+  role: Role;
+  busy: boolean;
+  currentUserId: string;
+  onEmail: (value: string) => void;
+  onRole: (value: Role) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onRemove: (member: TeamMember) => void;
+}) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-sm text-muted-foreground">Administrator-only settings</p>
+        <h1 className="mt-1 font-display text-3xl font-semibold">Team & access</h1>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Invite or assign a role</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[1fr_180px_auto]">
+            <Input
+              type="email"
+              required
+              maxLength={254}
+              placeholder="team.member@example.com"
+              value={email}
+              onChange={(event) => onEmail(event.target.value)}
+            />
+            <select
+              value={role}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value === "admin" || value === "editor") onRole(value);
+              }}
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="editor">Editor</option>
+              <option value="admin">Administrator</option>
+            </select>
+            <Button type="submit" disabled={busy}>
+              <Plus className="mr-2 size-4" />
+              Assign access
+            </Button>
+          </form>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Existing users are assigned directly; new users receive a Supabase invitation. Editors
+            can manage published site content but cannot access prayer requests, donation records,
+            or roles.
+          </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="divide-y p-0">
+          {team.length === 0 ? (
+            <p className="p-8 text-center text-sm text-muted-foreground">No team roles loaded.</p>
+          ) : (
+            team.map((member) => (
+              <div
+                key={member.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
+              >
+                <div>
+                  <p className="font-medium">{member.email || member.userId}</p>
+                  <p className="mt-1 text-xs uppercase tracking-wide text-brand">{member.role}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busy || member.userId === currentUserId}
+                  onClick={() => onRemove(member)}
+                >
+                  <Trash2 className="mr-2 size-4" />
+                  Remove role
+                </Button>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

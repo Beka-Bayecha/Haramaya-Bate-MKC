@@ -32,12 +32,21 @@ function Page() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {photos.map((g) => (
               <figure key={g.id} className="group relative overflow-hidden rounded-2xl">
-                <img
-                  src={resolveChurchImageUrl(g.image_url) ?? ""}
-                  alt={field(g, "title")}
-                  loading="lazy"
-                  className="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                {g.media_type === "video" ? (
+                  <video
+                    src={g.image_url ?? ""}
+                    controls
+                    preload="metadata"
+                    className="aspect-4/3 w-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={resolveChurchImageUrl(g.image_url) ?? ""}
+                    alt={field(g, "title")}
+                    loading="lazy"
+                    className="aspect-4/3 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
                 <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-navy/85 to-transparent px-4 pb-3 pt-10 text-sm font-medium text-navy-foreground">
                   {field(g, "title")}
                 </figcaption>

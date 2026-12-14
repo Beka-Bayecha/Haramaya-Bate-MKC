@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -140,14 +141,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient, lang } = Route.useRouteContext();
+  const isAdminRoute = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/admin"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider initialLang={lang}>
-        <SiteShell>
+        {isAdminRoute ? (
           <Outlet />
-        </SiteShell>
+        ) : (
+          <SiteShell>
+            <Outlet />
+          </SiteShell>
+        )}
         <Toaster />
       </I18nProvider>
     </QueryClientProvider>

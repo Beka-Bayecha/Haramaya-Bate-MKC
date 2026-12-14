@@ -20,9 +20,11 @@ export type Database = {
           description_am: string
           description_en: string
           description_om: string
+          expires_at: string | null
           id: string
           image_url: string | null
           published: boolean
+          published_at: string | null
           sort_order: number
           title_am: string
           title_en: string
@@ -35,9 +37,11 @@ export type Database = {
           description_am?: string
           description_en?: string
           description_om?: string
+          expires_at?: string | null
           id?: string
           image_url?: string | null
           published?: boolean
+          published_at?: string | null
           sort_order?: number
           title_am?: string
           title_en?: string
@@ -49,9 +53,11 @@ export type Database = {
           description_am?: string
           description_en?: string
           description_om?: string
+          expires_at?: string | null
           id?: string
           image_url?: string | null
           published?: boolean
+          published_at?: string | null
           sort_order?: number
           title_am?: string
           title_en?: string
@@ -154,12 +160,14 @@ export type Database = {
       }
       gallery_images: {
         Row: {
+          album: string
           created_at: string
           description_am: string
           description_en: string
           description_om: string
           id: string
           image_url: string | null
+          media_type: string
           published: boolean
           sort_order: number
           title_am: string
@@ -169,12 +177,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          album?: string
           created_at?: string
           description_am?: string
           description_en?: string
           description_om?: string
           id?: string
           image_url?: string | null
+          media_type?: string
           published?: boolean
           sort_order?: number
           title_am?: string
@@ -183,12 +193,14 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          album?: string
           created_at?: string
           description_am?: string
           description_en?: string
           description_om?: string
           id?: string
           image_url?: string | null
+          media_type?: string
           published?: boolean
           sort_order?: number
           title_am?: string
@@ -261,6 +273,7 @@ export type Database = {
           description_om: string
           id: string
           image_url: string | null
+          leader_id: string | null
           published: boolean
           sort_order: number
           title_am: string
@@ -276,6 +289,7 @@ export type Database = {
           description_om?: string
           id?: string
           image_url?: string | null
+          leader_id?: string | null
           published?: boolean
           sort_order?: number
           title_am?: string
@@ -290,6 +304,7 @@ export type Database = {
           description_om?: string
           id?: string
           image_url?: string | null
+          leader_id?: string | null
           published?: boolean
           sort_order?: number
           title_am?: string
@@ -332,6 +347,7 @@ export type Database = {
           message: string
           name: string
           phone: string
+          status: string
         }
         ComputedFields: never
         Insert: {
@@ -344,6 +360,7 @@ export type Database = {
           message: string
           name?: string
           phone?: string
+          status?: string
         }
         Update: {
           created_at?: string
@@ -355,11 +372,15 @@ export type Database = {
           message?: string
           name?: string
           phone?: string
+          status?: string
         }
         Relationships: []
       }
       sermons: {
         Row: {
+          audio_url: string | null
+          bible_reference: string
+          category: string
           created_at: string
           description_am: string
           description_en: string
@@ -378,6 +399,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audio_url?: string | null
+          bible_reference?: string
+          category?: string
           created_at?: string
           description_am?: string
           description_en?: string
@@ -395,6 +419,9 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          audio_url?: string | null
+          bible_reference?: string
+          category?: string
           created_at?: string
           description_am?: string
           description_en?: string
@@ -469,6 +496,123 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      site_pages: {
+        Row: {
+          body_am: string
+          body_en: string
+          body_om: string
+          created_at: string
+          id: string
+          published: boolean
+          published_at: string | null
+          slug_am: string
+          slug_en: string
+          slug_om: string
+          title_am: string
+          title_en: string
+          title_om: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body_am?: string
+          body_en?: string
+          body_om?: string
+          created_at?: string
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug_am?: string
+          slug_en?: string
+          slug_om?: string
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Update: {
+          body_am?: string
+          body_en?: string
+          body_om?: string
+          created_at?: string
+          id?: string
+          published?: boolean
+          published_at?: string | null
+          slug_am?: string
+          slug_en?: string
+          slug_om?: string
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      admin_activity: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          record_id: string
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          record_id: string
+          table_name: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          record_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
+      donation_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          donor_name: string | null
+          id: string
+          provider: string
+          provider_reference: string
+          status: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          donor_name?: string | null
+          id?: string
+          provider: string
+          provider_reference: string
+          status?: string
+          verified_at?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          donor_name?: string | null
+          id?: string
+          provider?: string
+          provider_reference?: string
+          status?: string
+          verified_at?: string | null
         }
         Relationships: []
       }

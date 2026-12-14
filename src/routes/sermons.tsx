@@ -30,12 +30,28 @@ function Page() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {sermons.map((s) => (
               <article key={s.id} className="rounded-3xl border bg-card p-6 shadow-soft">
+                {s.image_url && (
+                  <img
+                    src={s.image_url}
+                    alt=""
+                    loading="lazy"
+                    className="mb-5 aspect-video w-full rounded-2xl object-cover"
+                  />
+                )}
                 <p className="text-xs font-semibold uppercase tracking-wider text-brand">
                   {formatDate(s.sermon_date)}
                 </p>
                 <h2 className="mt-2 text-xl font-semibold">{field(s, "title")}</h2>
                 {s.speaker && <p className="mt-1 text-sm text-muted-foreground">{s.speaker}</p>}
+                {s.bible_reference && (
+                  <p className="mt-2 text-sm font-medium">{s.bible_reference}</p>
+                )}
                 <p className="mt-3 text-sm text-muted-foreground">{field(s, "description")}</p>
+                {s.audio_url && (
+                  <audio controls preload="none" className="mt-4 w-full">
+                    <source src={s.audio_url} />
+                  </audio>
+                )}
                 {s.video_url && /^https?:\/\//.test(s.video_url) && (
                   <a
                     href={s.video_url}

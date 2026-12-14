@@ -4,6 +4,7 @@ import { createPublicClient } from "./public-client.server";
 /** Everything the public pages show, in one request. Only published rows are readable. */
 export const getPublicData = createServerFn({ method: "GET" }).handler(async () => {
   const sb = createPublicClient();
+  const now = new Date().toISOString();
   const [content, ministries, leaders, sermons, events, gallery, announcements] = await Promise.all(
     [
       sb.from("site_content").select("key,value_en,value_om,value_am"),
@@ -16,7 +17,13 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
         .limit(200),
       sb.from("events").select("*").order("starts_at", { ascending: true }).limit(200),
       sb.from("gallery_images").select("*").order("sort_order").order("created_at").limit(300),
-      sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(50),
+      sb
+        .from("announcements")
+        .select("*")
+        .or(`published_at.is.null,published_at.lte.${now}`)
+        .or(`expires_at.is.null,expires_at.gt.${now}`)
+        .order("created_at", { ascending: false })
+        .limit(50),
     ],
   );
   const failed = [content, ministries, leaders, sermons, events, gallery, announcements].find(

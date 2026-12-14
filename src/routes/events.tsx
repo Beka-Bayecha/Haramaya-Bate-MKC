@@ -30,12 +30,29 @@ function Page() {
           <div className="grid gap-6 md:grid-cols-2">
             {events.map((e) => (
               <article key={e.id} className="rounded-3xl border bg-card p-6 shadow-soft">
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand">
-                  {formatDate(e.starts_at)}
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+                    {formatDate(e.starts_at)}
+                  </p>
+                  {e.starts_at && (
+                    <span className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+                      {(e.ends_at ?? e.starts_at) < new Date().toISOString()
+                        ? "Completed"
+                        : "Upcoming"}
+                    </span>
+                  )}
+                </div>
                 <h2 className="mt-2 text-xl font-semibold">{field(e, "title")}</h2>
                 {e.location && <p className="mt-1 text-sm text-muted-foreground">{e.location}</p>}
                 <p className="mt-3 text-sm text-muted-foreground">{field(e, "description")}</p>
+                {e.image_url && (
+                  <img
+                    src={e.image_url}
+                    alt=""
+                    loading="lazy"
+                    className="mt-4 aspect-video w-full rounded-2xl object-cover"
+                  />
+                )}
               </article>
             ))}
           </div>
