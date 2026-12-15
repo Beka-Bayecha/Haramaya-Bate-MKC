@@ -223,7 +223,12 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
     { key: "image_url", label: "Portrait", kind: "image" },
   ],
   community_posts: [
-    ...TRANSLATED_FIELDS,
+    { key: "title_en", label: "Category / title (English)", required: true },
+    { key: "title_om", label: "Category / title (Afaan Oromo)" },
+    { key: "title_am", label: "Category / title (Amharic)" },
+    { key: "description_en", label: "English description", kind: "textarea" },
+    { key: "description_om", label: "Afaan Oromo description", kind: "textarea" },
+    { key: "description_am", label: "Amharic description", kind: "textarea" },
     { key: "author", label: "Author name" },
     { key: "posted_date", label: "Post date", kind: "date" },
     { key: "image_url", label: "Cover image", kind: "image" },
@@ -245,6 +250,18 @@ function isTextValue(value: unknown): value is string | number | boolean | null 
     typeof value === "boolean"
   );
 }
+
+/** Default category chips offered when creating a community post. */
+const COMMUNITY_CATEGORIES = [
+  { name: "Church Community", hint: "Church announcements and updates" },
+  { name: "Faith & Fellowship", hint: "Spiritual encouragement and unity" },
+  { name: "Life Together", hint: "Everyday church life and activities" },
+  { name: "Prayer Requests", hint: "Prayer needs and support" },
+  { name: "Voices of Faith", hint: "Personal testimonies" },
+  { name: "Moments of Grace", hint: "Inspirational messages and experiences" },
+  { name: "Faith Connect", hint: "Questions and conversations" },
+  { name: "Our Church Family", hint: "Church events, photos and memories" },
+];
 
 function normalizeRecord(record: object): CmsRecord {
   const normalized: CmsRecord = { id: "" };
@@ -1961,6 +1978,41 @@ function FieldEditor({
       ? { ...field, kind: "video" as const }
       : field;
   const fieldKind = uploadField.kind;
+  if (section === "community_posts" && field.key === "title_en") {
+    return (
+      <div className="space-y-2 text-sm font-medium md:col-span-2">
+        <label htmlFor={id}>{field.label}</label>
+        <Input
+          id={id}
+          required={field.required}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder="Pick a category below or type your own title"
+        />
+        <p className="text-xs font-normal text-muted-foreground">Quick pick a category:</p>
+        <div className="flex flex-wrap gap-2">
+          {COMMUNITY_CATEGORIES.map((category) => (
+            <button
+              key={category.name}
+              type="button"
+              title={category.hint}
+              onClick={() => onChange(category.name)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                value === category.name
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border/70 hover:bg-secondary"
+              }`}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs font-normal text-muted-foreground">
+          {COMMUNITY_CATEGORIES.find((category) => category.name === value)?.hint ?? ""}
+        </p>
+      </div>
+    );
+  }
   if (field.key === "leader_id") {
     return (
       <label htmlFor={id} className="space-y-2 text-sm font-medium">
