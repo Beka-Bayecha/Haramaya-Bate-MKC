@@ -12,6 +12,7 @@ import {
   Phone,
   Send,
   Sun,
+  Users,
   Youtube,
 } from "lucide-react";
 import { useI18n } from "@/i18n";
@@ -33,6 +34,13 @@ const ABOUT_LINKS = [
   { to: "/vision-mission", label: "nav.vision" },
   { to: "/statement-of-faith", label: "nav.faith" },
   { to: "/leadership", label: "nav.leadership" },
+] as const satisfies ReadonlyArray<{ to: string; label: TKey }>;
+
+const COMMUNITY_LINKS = [
+  { to: "/community-posts", label: "nav.communityPosts" },
+  { to: "/announcements", label: "nav.announcements" },
+  { to: "/weekly-program", label: "nav.weeklyProgram" },
+  { to: "/leadership", label: "nav.leaders" },
 ] as const satisfies ReadonlyArray<{ to: string; label: TKey }>;
 
 const MAIN_LINKS = [
@@ -175,6 +183,19 @@ function Header() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger className={cn(navLink, "flex items-center gap-1 outline-hidden")}>
+              {t("nav.community")}
+              <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="min-w-60">
+              {COMMUNITY_LINKS.map((item) => (
+                <DropdownMenuItem key={item.to} asChild>
+                  <Link to={item.to}>{t(item.label)}</Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {MAIN_LINKS.map((item) => (
             <Link key={item.to} to={item.to} className={navLink}>
               {t(item.label)}
@@ -201,19 +222,44 @@ function Header() {
                 {t("nav.menu")}
               </SheetTitle>
               <nav className="flex-1 overflow-y-auto px-3 py-4">
-                {[{ to: "/", label: "nav.home" } as const, ...ABOUT_LINKS, ...MAIN_LINKS].map(
-                  (item) => (
-                    <Link
-                      key={item.to}
-                      to={item.to}
-                      onClick={() => setOpen(false)}
-                      activeOptions={{ exact: true }}
-                      className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
-                    >
-                      {t(item.label)}
-                    </Link>
-                  ),
-                )}
+                {/* Mobile menu: group community links under a label */}
+                {[{ to: "/", label: "nav.home" } as const, ...ABOUT_LINKS].map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    activeOptions={{ exact: true }}
+                    className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                  >
+                    {t(item.label)}
+                  </Link>
+                ))}
+                <p className="mt-3 px-3 pb-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  {t("nav.community")}
+                </p>
+                {COMMUNITY_LINKS.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                  >
+                    {t(item.label)}
+                  </Link>
+                ))}
+                <p className="mt-3 px-3 pb-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                  {t("nav.menu")}
+                </p>
+                {MAIN_LINKS.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                  >
+                    {t(item.label)}
+                  </Link>
+                ))}
                 <Link
                   to="/prayer"
                   onClick={() => setOpen(false)}

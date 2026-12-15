@@ -18,6 +18,11 @@ export const om: Dict = {
   "nav.contact": "Nu Quunnamaa",
   "nav.contactFull": "Nu Quunnamaa",
   "nav.live": "Kallattiin Daawwadhaa",
+  "nav.community": "Hawaasa",
+  "nav.communityPosts": "Poosteewwan Hawaasaa",
+  "nav.announcements": "Beeksisa",
+  "nav.weeklyProgram": "Sagantaa Torbanii",
+  "nav.leaders": "Hooggantoota",
   "nav.menu": "Baafata",
   "nav.openMenu": "Baafata bani",
   "nav.language": "Afaan",
@@ -83,6 +88,8 @@ export const om: Dict = {
   "empty.ministries": "Hanga ammaatti tajaajilli maxxanfame hin jiru.",
   "empty.gallery": "Hanga ammaatti suuraan maxxanfame hin jiru.",
   "empty.announcements": "Yeroo ammaa beeksisni hin jiru.",
+  "empty.communityPosts": "Hanga ammaatti poosteewwan hawaasaa maxxanfame hin jiru.",
+  "empty.weeklyPrograms": "Hanga ammaatti sagantaan torbanaa hin galmeeffamne.",
 
   "about.title": "Waa'ee Waldichaa",
   "about.subtitle": "Waldaa Harayama Bate MKC beekaa.",
@@ -101,6 +108,20 @@ export const om: Dict = {
 
   "leadership.title": "Hooggantoota Waldaa",
   "leadership.subtitle": "Warra waldaa keenya tajaajilanii fi hoogganan.",
+
+  "announcements.title": "Beeksisa",
+  "announcements.subtitle": "Oduu haaraa waldaa keenya irraa hordofaa.",
+
+  "communityPosts.title": "Poosteewwan Hawaasaa",
+  "communityPosts.subtitle": "Seenaa, ragaalee fi oduu maatii waldaa keenya irraa.",
+  "communityPosts.by": "Kan",
+  "communityPosts.posted": "Maxxanfame",
+
+  "weeklyProgram.title": "Sagantaa Torbanii",
+  "weeklyProgram.subtitle": "Sagantaa ykn hojii sirrii ta'e keessaniif barbaadaa.",
+  "weeklyProgram.day": "Guyyaa",
+  "weeklyProgram.time": "Sa'aatii",
+  "weeklyProgram.location": "Bakka",
 
   "ministries.title": "Tajaajiloota",
   "ministries.subtitle": "Miseensi hundi bakka itti tajaajilu qaba.",

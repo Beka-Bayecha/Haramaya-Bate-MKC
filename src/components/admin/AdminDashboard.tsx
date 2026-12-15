@@ -15,6 +15,7 @@ import {
   LogOut,
   Megaphone,
   Mic2,
+  Newspaper,
   Pencil,
   Plus,
   Search,
@@ -51,7 +52,9 @@ type ModuleId =
   | "leadership"
   | "translations"
   | "giving"
-  | "team";
+  | "team"
+  | "community_posts"
+  | "weekly_programs";
 type CmsTable =
   | "site_pages"
   | "sermons"
@@ -59,7 +62,9 @@ type CmsTable =
   | "ministries"
   | "gallery_images"
   | "announcements"
-  | "leaders";
+  | "leaders"
+  | "community_posts"
+  | "weekly_programs";
 type CmsRecord = { id: string; [key: string]: string | number | boolean | null };
 type FieldKind =
   "text" | "textarea" | "url" | "date" | "datetime-local" | "image" | "video" | "audio";
@@ -101,6 +106,8 @@ const SIDEBAR: { id: ModuleId; label: string; icon: LucideIcon; adminOnly?: bool
   { id: "ministries", label: "Ministries", icon: HandHeart },
   { id: "gallery", label: "Gallery", icon: Images },
   { id: "announcements", label: "Announcements", icon: Megaphone },
+  { id: "community_posts", label: "Community Posts", icon: Newspaper },
+  { id: "weekly_programs", label: "Weekly Program", icon: Bell },
   { id: "prayer", label: "Prayer requests", icon: BookOpen, adminOnly: true },
   { id: "leadership", label: "Leadership", icon: Users },
   { id: "translations", label: "Translations", icon: Languages },
@@ -116,6 +123,8 @@ const CONTENT_TABLES: Partial<Record<ModuleId, CmsTable>> = {
   gallery: "gallery_images",
   announcements: "announcements",
   leadership: "leaders",
+  community_posts: "community_posts",
+  weekly_programs: "weekly_programs",
 };
 
 const TRANSLATED_FIELDS: Field[] = [
@@ -179,6 +188,19 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
     { key: "role_om", label: "Afaan Oromo position" },
     { key: "role_am", label: "Amharic position" },
     { key: "image_url", label: "Portrait", kind: "image" },
+  ],
+  community_posts: [
+    ...TRANSLATED_FIELDS,
+    { key: "author", label: "Author name" },
+    { key: "posted_date", label: "Post date", kind: "date" },
+    { key: "image_url", label: "Cover image", kind: "image" },
+  ],
+  weekly_programs: [
+    ...TRANSLATED_FIELDS,
+    { key: "day_of_week", label: "Day of week (e.g. Sunday)" },
+    { key: "program_time", label: "Time (e.g. 9:00 AM)" },
+    { key: "location", label: "Location" },
+    { key: "image_url", label: "Image", kind: "image" },
   ],
 };
 
@@ -716,6 +738,45 @@ export function AdminDashboard() {
           const result = editingId
             ? await supabase.from("leaders").update(payload).eq("id", editingId)
             : await supabase.from("leaders").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "community_posts": {
+          const payload: Database["public"]["Tables"]["community_posts"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            author: textValue("author"),
+            posted_date: textValue("posted_date") || null,
+            image_url: textValue("image_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("community_posts").update(payload).eq("id", editingId)
+            : await supabase.from("community_posts").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
+        case "weekly_programs": {
+          const payload: Database["public"]["Tables"]["weekly_programs"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            day_of_week: textValue("day_of_week"),
+            program_time: textValue("program_time"),
+            location: textValue("location"),
+            image_url: textValue("image_url") || null,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("weekly_programs").update(payload).eq("id", editingId)
+            : await supabase.from("weekly_programs").insert(payload);
           if (result.error) throw result.error;
           break;
         }

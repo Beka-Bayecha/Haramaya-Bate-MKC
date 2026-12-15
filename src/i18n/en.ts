@@ -16,6 +16,11 @@ export const en = {
   "nav.contact": "Contact",
   "nav.contactFull": "Contact Us",
   "nav.live": "Live Stream",
+  "nav.community": "Community",
+  "nav.communityPosts": "Community Posts",
+  "nav.announcements": "Announcements",
+  "nav.weeklyProgram": "Weekly Program",
+  "nav.leaders": "Leaders",
   "nav.menu": "Menu",
   "nav.openMenu": "Open menu",
   "nav.language": "Language",
@@ -81,6 +86,8 @@ export const en = {
   "empty.ministries": "No ministries have been published yet.",
   "empty.gallery": "No photos have been published yet.",
   "empty.announcements": "There are no announcements right now.",
+  "empty.communityPosts": "No community posts have been published yet.",
+  "empty.weeklyPrograms": "No weekly programs have been added yet.",
 
   "about.title": "About the Church",
   "about.subtitle": "Get to know Harayama Bate MKC Church.",
@@ -99,6 +106,20 @@ export const en = {
 
   "leadership.title": "Church Leadership",
   "leadership.subtitle": "The people who serve and lead our church.",
+
+  "announcements.title": "Announcements",
+  "announcements.subtitle": "Stay informed with the latest news from our church.",
+
+  "communityPosts.title": "Community Posts",
+  "communityPosts.subtitle": "Stories, testimonies and updates from our church family.",
+  "communityPosts.by": "By",
+  "communityPosts.posted": "Posted",
+
+  "weeklyProgram.title": "Weekly Program",
+  "weeklyProgram.subtitle": "Find a service or activity that fits your schedule.",
+  "weeklyProgram.day": "Day",
+  "weeklyProgram.time": "Time",
+  "weeklyProgram.location": "Location",
 
   "ministries.title": "Ministries",
   "ministries.subtitle": "Every member has a place to serve.",

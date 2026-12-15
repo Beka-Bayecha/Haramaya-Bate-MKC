@@ -18,6 +18,11 @@ export const am: Dict = {
   "nav.contact": "ያግኙን",
   "nav.contactFull": "ያግኙን",
   "nav.live": "ቀጥታ ስርጭት",
+  "nav.community": "ማኅበረሰብ",
+  "nav.communityPosts": "የማኅበረሰብ ልጥፎች",
+  "nav.announcements": "ማስታወቂያዎች",
+  "nav.weeklyProgram": "የሳምንት ፕሮግራም",
+  "nav.leaders": "መሪዎች",
   "nav.menu": "ማውጫ",
   "nav.openMenu": "ማውጫ ክፈት",
   "nav.language": "ቋንቋ",
@@ -82,6 +87,8 @@ export const am: Dict = {
   "empty.ministries": "እስካሁን የታተመ አገልግሎት የለም።",
   "empty.gallery": "እስካሁን የታተመ ፎቶ የለም።",
   "empty.announcements": "በአሁኑ ጊዜ ማስታወቂያ የለም።",
+  "empty.communityPosts": "እስካሁን የታተመ የማኅበረሰብ ልጥፍ የለም።",
+  "empty.weeklyPrograms": "እስካሁን የሳምንት ፕሮግራም አልተጨመረም።",
 
   "about.title": "ስለ ቤተክርስቲያኗ",
   "about.subtitle": "Harayama Bate MKC ቤተክርስቲያንን ይወቁ።",
@@ -100,6 +107,20 @@ export const am: Dict = {
 
   "leadership.title": "የቤተክርስቲያን መሪዎች",
   "leadership.subtitle": "ቤተክርስቲያናችንን የሚያገለግሉና የሚመሩ።",
+
+  "announcements.title": "ማስታወቂያዎች",
+  "announcements.subtitle": "ከቤተክርስቲያናችን የሚወጡ አዳዲስ ዜናዎችን ይከታተሉ።",
+
+  "communityPosts.title": "የማኅበረሰብ ልጥፎች",
+  "communityPosts.subtitle": "ከቤተ ክርስቲያን ቤተሰባችን ታሪኮች፣ ምስክርነቶችና ዜናዎች።",
+  "communityPosts.by": "በ",
+  "communityPosts.posted": "ተለጥፏል",
+
+  "weeklyProgram.title": "የሳምንት ፕሮግራም",
+  "weeklyProgram.subtitle": "ለእርስዎ ተስማሚ አገልግሎት ወይም እንቅስቃሴ ያግኙ።",
+  "weeklyProgram.day": "ቀን",
+  "weeklyProgram.time": "ሰዓት",
+  "weeklyProgram.location": "ቦታ",
 
   "ministries.title": "አገልግሎቶች",
   "ministries.subtitle": "እያንዳንዱ አባል የሚያገለግልበት ስፍራ አለው።",

@@ -551,6 +551,113 @@ export type Database = {
         }
         Relationships: []
       }
+      community_posts: {
+        Row: {
+          author: string
+          created_at: string
+          description_am: string
+          description_en: string
+          description_om: string
+          id: string
+          image_url: string | null
+          posted_date: string | null
+          published: boolean
+          sort_order: number
+          title_am: string
+          title_en: string
+          title_om: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string
+          created_at?: string
+          description_am?: string
+          description_en?: string
+          description_om?: string
+          id?: string
+          image_url?: string | null
+          posted_date?: string | null
+          published?: boolean
+          sort_order?: number
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Update: {
+          author?: string
+          created_at?: string
+          description_am?: string
+          description_en?: string
+          description_om?: string
+          id?: string
+          image_url?: string | null
+          posted_date?: string | null
+          published?: boolean
+          sort_order?: number
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      weekly_programs: {
+        Row: {
+          created_at: string
+          day_of_week: string
+          description_am: string
+          description_en: string
+          description_om: string
+          id: string
+          image_url: string | null
+          location: string
+          program_time: string
+          published: boolean
+          sort_order: number
+          title_am: string
+          title_en: string
+          title_om: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day_of_week?: string
+          description_am?: string
+          description_en?: string
+          description_om?: string
+          id?: string
+          image_url?: string | null
+          location?: string
+          program_time?: string
+          published?: boolean
+          sort_order?: number
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: string
+          description_am?: string
+          description_en?: string
+          description_om?: string
+          id?: string
+          image_url?: string | null
+          location?: string
+          program_time?: string
+          published?: boolean
+          sort_order?: number
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admin_activity: {
         Row: {
           action: string
