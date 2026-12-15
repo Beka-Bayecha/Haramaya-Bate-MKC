@@ -98,22 +98,48 @@ const OROMO_LOGIN_REFLECTIONS = [
   },
 ];
 
-const SIDEBAR: { id: ModuleId; label: string; icon: LucideIcon; adminOnly?: boolean }[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "pages", label: "Pages", icon: FileText },
-  { id: "sermons", label: "Sermons", icon: Mic2 },
-  { id: "events", label: "Events", icon: CalendarDays },
-  { id: "ministries", label: "Ministries", icon: HandHeart },
-  { id: "gallery", label: "Gallery", icon: Images },
-  { id: "announcements", label: "Announcements", icon: Megaphone },
-  { id: "community_posts", label: "Community Posts", icon: Newspaper },
-  { id: "weekly_programs", label: "Weekly Program", icon: Bell },
-  { id: "prayer", label: "Prayer requests", icon: BookOpen, adminOnly: true },
-  { id: "leadership", label: "Leadership", icon: Users },
-  { id: "translations", label: "Translations", icon: Languages },
-  { id: "giving", label: "Giving", icon: CircleDollarSign, adminOnly: true },
-  { id: "team", label: "Team & access", icon: Shield, adminOnly: true },
+const SIDEBAR_GROUPS: {
+  label: string;
+  items: { id: ModuleId; label: string; icon: LucideIcon; adminOnly?: boolean }[];
+}[] = [
+  {
+    label: "Content",
+    items: [
+      { id: "overview", label: "Overview", icon: LayoutDashboard },
+      { id: "pages", label: "Pages", icon: FileText },
+      { id: "sermons", label: "Sermons", icon: Mic2 },
+      { id: "events", label: "Events", icon: CalendarDays },
+      { id: "ministries", label: "Ministries", icon: HandHeart },
+      { id: "gallery", label: "Gallery", icon: Images },
+    ],
+  },
+  {
+    label: "Community",
+    items: [
+      { id: "announcements", label: "Announcements", icon: Megaphone },
+      { id: "community_posts", label: "Community Posts", icon: Newspaper },
+      { id: "weekly_programs", label: "Weekly Program", icon: Bell },
+      { id: "leadership", label: "Leadership", icon: Users },
+    ],
+  },
+  {
+    label: "Engagement",
+    items: [
+      { id: "prayer", label: "Prayer requests", icon: BookOpen, adminOnly: true },
+      { id: "giving", label: "Giving", icon: CircleDollarSign, adminOnly: true },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      { id: "translations", label: "Translations", icon: Languages },
+      { id: "team", label: "Team & access", icon: Shield, adminOnly: true },
+    ],
+  },
 ];
+
+// Flat list kept for allowedSidebar filtering
+const SIDEBAR = SIDEBAR_GROUPS.flatMap((g) => g.items);
 
 const CONTENT_TABLES: Partial<Record<ModuleId, CmsTable>> = {
   pages: "site_pages",
@@ -1211,35 +1237,84 @@ export function AdminDashboard() {
           aria-label="Dashboard"
           className="flex gap-1 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:overflow-y-auto"
         >
-          {allowedSidebar.map((item) => {
-            const Icon = item.icon;
-            const selected = section === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setSection(item.id);
-                  setEditingId(null);
-                  setSearch("");
-                }}
-                aria-current={selected ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all lg:w-full ${
-                  selected
-                    ? "bg-navy-foreground text-navy shadow-soft"
-                    : "text-navy-muted hover:bg-navy-foreground/10 hover:text-navy-foreground"
-                }`}
-              >
-                <Icon className="size-4 shrink-0" />
-                <span>{item.label}</span>
-                {item.id === "prayer" && stats.prayers > 0 && (
-                  <span className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs text-white">
-                    {stats.prayers}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+          {/* Mobile: flat list (horizontal scroll, no headings) */}
+          <div className="contents lg:hidden">
+            {allowedSidebar.map((item) => {
+              const Icon = item.icon;
+              const selected = section === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setSection(item.id);
+                    setEditingId(null);
+                    setSearch("");
+                  }}
+                  aria-current={selected ? "page" : undefined}
+                  className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all ${
+                    selected
+                      ? "bg-navy-foreground text-navy shadow-soft"
+                      : "text-navy-muted hover:bg-navy-foreground/10 hover:text-navy-foreground"
+                  }`}
+                >
+                  <Icon className="size-4 shrink-0" />
+                  <span>{item.label}</span>
+                  {item.id === "prayer" && stats.prayers > 0 && (
+                    <span className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs text-white">
+                      {stats.prayers}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Desktop: grouped with category labels */}
+          <div className="hidden lg:contents">
+            {SIDEBAR_GROUPS.map((group) => {
+              const visibleItems = group.items.filter(
+                (item) => !item.adminOnly || role === "admin",
+              );
+              if (visibleItems.length === 0) return null;
+              return (
+                <div key={group.label} className="mb-1">
+                  <p className="mb-1 mt-3 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-navy-foreground/35 first:mt-0">
+                    {group.label}
+                  </p>
+                  {visibleItems.map((item) => {
+                    const Icon = item.icon;
+                    const selected = section === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setSection(item.id);
+                          setEditingId(null);
+                          setSearch("");
+                        }}
+                        aria-current={selected ? "page" : undefined}
+                        className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all ${
+                          selected
+                            ? "bg-navy-foreground text-navy shadow-soft"
+                            : "text-navy-muted hover:bg-navy-foreground/10 hover:text-navy-foreground"
+                        }`}
+                      >
+                        <Icon className="size-4 shrink-0" />
+                        <span>{item.label}</span>
+                        {item.id === "prayer" && stats.prayers > 0 && (
+                          <span className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs text-white">
+                            {stats.prayers}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         </nav>
         <div className="hidden shrink-0 border-t border-navy-foreground/10 p-4 lg:block">
           <p className="truncate text-xs text-navy-muted">{session?.user.email}</p>
