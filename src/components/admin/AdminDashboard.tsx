@@ -252,15 +252,55 @@ function isTextValue(value: unknown): value is string | number | boolean | null 
 }
 
 /** Default category chips offered when creating a community post. */
-const COMMUNITY_CATEGORIES = [
-  { name: "Church Community", hint: "Church announcements and updates" },
-  { name: "Faith & Fellowship", hint: "Spiritual encouragement and unity" },
-  { name: "Life Together", hint: "Everyday church life and activities" },
-  { name: "Prayer Requests", hint: "Prayer needs and support" },
-  { name: "Voices of Faith", hint: "Personal testimonies" },
-  { name: "Moments of Grace", hint: "Inspirational messages and experiences" },
-  { name: "Faith Connect", hint: "Questions and conversations" },
-  { name: "Our Church Family", hint: "Church events, photos and memories" },
+const COMMUNITY_CATEGORIES: { en: string; om: string; am: string; hint: string }[] = [
+  {
+    en: "Church Community",
+    om: "Hawaasa Waldaa",
+    am: "የቤተ ክርስቲያን ማኅበረሰብ",
+    hint: "Church announcements and updates",
+  },
+  {
+    en: "Faith & Fellowship",
+    om: "Amantii fi Tokkummaa Obbolummaa",
+    am: "እምነትና ኅብረት",
+    hint: "Spiritual encouragement and unity",
+  },
+  {
+    en: "Life Together",
+    om: "Jireenya Waliin",
+    am: "አብረን መኖር",
+    hint: "Everyday church life and activities",
+  },
+  {
+    en: "Prayer Requests",
+    om: "Gaaffii Kadhannaa",
+    am: "የጸሎት ጥያቄ",
+    hint: "Prayer needs and support",
+  },
+  {
+    en: "Voices of Faith",
+    om: "Sagalee Amantii",
+    am: "የእምነት ድምጾች",
+    hint: "Personal testimonies",
+  },
+  {
+    en: "Moments of Grace",
+    om: "Daqiiqaa Garaa-laafaa",
+    am: "የጸጋ ጊዜዎች",
+    hint: "Inspirational messages and experiences",
+  },
+  {
+    en: "Faith Connect",
+    om: "Qunnamsiisa Amantii",
+    am: "እምነት መገናኛ",
+    hint: "Questions and conversations",
+  },
+  {
+    en: "Our Church Family",
+    om: "Maatii Waldaa Keenya",
+    am: "የቤተ ክርስቲያናችን ቤተሰብ",
+    hint: "Church events, photos and memories",
+  },
 ];
 
 function normalizeRecord(record: object): CmsRecord {
@@ -1978,7 +2018,11 @@ function FieldEditor({
       ? { ...field, kind: "video" as const }
       : field;
   const fieldKind = uploadField.kind;
-  if (section === "community_posts" && field.key === "title_en") {
+  if (
+    section === "community_posts" &&
+    (field.key === "title_en" || field.key === "title_om" || field.key === "title_am")
+  ) {
+    const langKey = field.key.slice("title_".length) as "en" | "om" | "am";
     return (
       <div className="space-y-2 text-sm font-medium md:col-span-2">
         <label htmlFor={id}>{field.label}</label>
@@ -1993,22 +2037,22 @@ function FieldEditor({
         <div className="flex flex-wrap gap-2">
           {COMMUNITY_CATEGORIES.map((category) => (
             <button
-              key={category.name}
+              key={category.en}
               type="button"
               title={category.hint}
-              onClick={() => onChange(category.name)}
+              onClick={() => onChange(category[langKey])}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                value === category.name
+                value === category[langKey]
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border/70 hover:bg-secondary"
               }`}
             >
-              {category.name}
+              {category[langKey]}
             </button>
           ))}
         </div>
         <p className="text-xs font-normal text-muted-foreground">
-          {COMMUNITY_CATEGORIES.find((category) => category.name === value)?.hint ?? ""}
+          {COMMUNITY_CATEGORIES.find((category) => category[langKey] === value)?.hint ?? ""}
         </p>
       </div>
     );
