@@ -209,7 +209,12 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
     { key: "image_url", label: "Image", kind: "image" },
   ],
   leadership: [
-    ...TRANSLATED_FIELDS,
+    { key: "title_en", label: "Full name (English)", required: true },
+    { key: "title_om", label: "Full name (Afaan Oromo)" },
+    { key: "title_am", label: "Full name (Amharic)" },
+    { key: "description_en", label: "English description", kind: "textarea" },
+    { key: "description_om", label: "Afaan Oromo description", kind: "textarea" },
+    { key: "description_am", label: "Amharic description", kind: "textarea" },
     { key: "role_en", label: "English position" },
     { key: "role_om", label: "Afaan Oromo position" },
     { key: "role_am", label: "Amharic position" },
