@@ -213,6 +213,8 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
     { key: "role_en", label: "English position" },
     { key: "role_om", label: "Afaan Oromo position" },
     { key: "role_am", label: "Amharic position" },
+    { key: "phone", label: "Phone number" },
+    { key: "email", label: "Email address" },
     { key: "image_url", label: "Portrait", kind: "image" },
   ],
   community_posts: [
@@ -758,6 +760,8 @@ export function AdminDashboard() {
             role_en: textValue("role_en"),
             role_om: textValue("role_om"),
             role_am: textValue("role_am"),
+            phone: textValue("phone"),
+            email: textValue("email"),
             image_url: textValue("image_url") || null,
             published,
           };

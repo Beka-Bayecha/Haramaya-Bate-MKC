@@ -216,8 +216,10 @@ export type Database = {
           description_am: string
           description_en: string
           description_om: string
+          email: string
           id: string
           image_url: string | null
+          phone: string
           published: boolean
           role_am: string
           role_en: string
@@ -234,8 +236,10 @@ export type Database = {
           description_am?: string
           description_en?: string
           description_om?: string
+          email?: string
           id?: string
           image_url?: string | null
+          phone?: string
           published?: boolean
           role_am?: string
           role_en?: string
@@ -251,8 +255,10 @@ export type Database = {
           description_am?: string
           description_en?: string
           description_om?: string
+          email?: string
           id?: string
           image_url?: string | null
+          phone?: string
           published?: boolean
           role_am?: string
           role_en?: string

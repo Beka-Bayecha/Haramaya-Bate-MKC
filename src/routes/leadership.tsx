@@ -4,13 +4,10 @@ import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import {
   PageHeader,
-  RichText,
-  Lines,
   EmptyState,
-  Pending,
   Reveal,
 } from "@/components/site/primitives";
-import { Users, HeartHandshake, Images, Mic, CalendarDays } from "lucide-react";
+import { Users, Mail, Phone } from "lucide-react";
 import { resolveChurchImageUrl } from "@/lib/content";
 
 export const Route = createFileRoute("/leadership")({
@@ -32,30 +29,64 @@ function Page() {
         {leaders.length === 0 ? (
           <EmptyState icon={<Users />} text={t("empty.leaders")} />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {leaders.map((l) => (
-              <article
-                key={l.id}
-                className="overflow-hidden rounded-3xl border bg-card shadow-soft"
-              >
-                {l.image_url ? (
-                  <img
-                    src={resolveChurchImageUrl(l.image_url) ?? ""}
-                    alt=""
-                    loading="lazy"
-                    className="aspect-square w-full object-cover"
-                  />
-                ) : (
-                  <div className="grid aspect-square place-items-center bg-secondary text-brand">
-                    <Users className="size-10" />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {leaders.map((l, i) => (
+              <Reveal key={l.id} delay={i * 50}>
+                <article className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lg">
+                  {/* Portrait */}
+                  {l.image_url ? (
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={resolveChurchImageUrl(l.image_url) ?? ""}
+                        alt=""
+                        loading="lazy"
+                        className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                    </div>
+                  ) : (
+                    <div className="grid aspect-square place-items-center bg-gradient-to-br from-brand/10 to-sky/10 text-brand/40">
+                      <Users className="size-14" />
+                    </div>
+                  )}
+
+                  <div className="flex flex-1 flex-col gap-2 p-5">
+                    <h2 className="text-lg font-semibold leading-snug">{field(l, "title")}</h2>
+                    {field(l, "role") && (
+                      <p className="text-sm font-medium text-brand">{field(l, "role")}</p>
+                    )}
+                    {field(l, "description") && (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {field(l, "description")}
+                      </p>
+                    )}
+
+                    {/* Contact */}
+                    {(l.phone || l.email) && (
+                      <div className="mt-auto space-y-1.5 pt-3 border-t">
+                        {l.phone && (
+                          <a
+                            href={`tel:${l.phone.replace(/\s+/g, "")}`}
+                            className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-brand"
+                          >
+                            <Phone className="size-3.5 shrink-0" aria-hidden="true" />
+                            {l.phone}
+                          </a>
+                        )}
+                        {l.email && (
+                          <a
+                            href={`mailto:${l.email}`}
+                            className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-brand break-all"
+                          >
+                            <Mail className="size-3.5 shrink-0" aria-hidden="true" />
+                            {l.email}
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
-                )}
-                <div className="p-5">
-                  <h2 className="text-lg font-semibold">{field(l, "title")}</h2>
-                  <p className="text-sm font-medium text-brand">{field(l, "role")}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">{field(l, "description")}</p>
-                </div>
-              </article>
+                </article>
+              </Reveal>
             ))}
           </div>
         )}
