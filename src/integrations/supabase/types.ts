@@ -664,6 +664,59 @@ export type Database = {
         }
         Relationships: []
       }
+      post_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          post_id: string
+          visitor_token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          emoji: string
+          id?: string
+          post_id: string
+          visitor_token: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          post_id?: string
+          visitor_token?: string
+        }
+        Relationships: []
+      }
+      post_comments: {
+        Row: {
+          author: string
+          body: string
+          created_at: string
+          id: string
+          lang: string
+          post_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string
+          body: string
+          created_at?: string
+          id?: string
+          lang?: string
+          post_id: string
+        }
+        Update: {
+          author?: string
+          body?: string
+          created_at?: string
+          id?: string
+          lang?: string
+          post_id?: string
+        }
+        Relationships: []
+      }
       admin_activity: {
         Row: {
           action: string

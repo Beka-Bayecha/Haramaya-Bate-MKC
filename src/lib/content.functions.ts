@@ -60,6 +60,36 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
   for (const row of content.data ?? []) {
     siteContent[row.key] = { en: row.value_en, om: row.value_om, am: row.value_am };
   }
+
+  // Engagement data (post reactions + comments). Optional: if the engagement
+  // migration has not been applied yet, the site still renders without them.
+  const [reactionRows, commentRows] = await Promise.all([
+    sb.from("post_reactions").select("post_id,emoji").limit(5000).then(
+      (r) => r,
+      () => ({ data: null, error: null }),
+    ),
+    sb
+      .from("post_comments")
+      .select("id,post_id,author,body,created_at")
+      .order("created_at", { ascending: true })
+      .limit(1000)
+      .then(
+        (r) => r,
+        () => ({ data: null, error: null }),
+      ),
+  ]);
+  if (reactionRows.error) {
+    console.warn("post_reactions unavailable; run the engagement migration", reactionRows.error);
+  }
+  if (commentRows.error) {
+    console.warn("post_comments unavailable; run the engagement migration", commentRows.error);
+  }
+  const reactions: Record<string, Record<string, number>> = {};
+  for (const row of reactionRows.data ?? []) {
+    const perPost = (reactions[row.post_id] ??= {});
+    perPost[row.emoji] = (perPost[row.emoji] ?? 0) + 1;
+  }
+
   return {
     content: siteContent,
     ministries: ministries.data ?? [],
@@ -70,5 +100,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     announcements: announcements.data ?? [],
     communityPosts: communityPosts.data ?? [],
     weeklyPrograms: weeklyPrograms.data ?? [],
+    reactions,
+    comments: commentRows.data ?? [],
   };
 });

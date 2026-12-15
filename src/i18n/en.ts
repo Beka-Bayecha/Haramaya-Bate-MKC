@@ -116,6 +116,17 @@ export const en = {
   "communityPosts.by": "By",
   "communityPosts.posted": "Posted",
 
+  "community.reactions": "Reactions",
+  "community.comments": "Comments",
+  "community.namePlaceholder": "Your name",
+  "community.commentPlaceholder": "Write an encouraging comment…",
+  "community.post": "Post comment",
+  "community.posting": "Posting…",
+  "community.posted": "Your comment was posted.",
+  "community.emptyComments": "No comments yet — be the first to write one.",
+  "community.errComment": "The comment could not be posted. Please try again.",
+  "community.errRequired": "Please write a comment first.",
+
   "weeklyProgram.title": "Weekly Program",
   "weeklyProgram.subtitle": "Find a service or activity that fits your schedule.",
   "weeklyProgram.day": "Day",
