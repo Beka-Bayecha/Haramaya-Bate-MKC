@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useI18n } from "@/i18n";
 import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
@@ -16,6 +17,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { recordMemberEvent } from "@/lib/engagement.functions";
 
 export const Route = createFileRoute("/member")({
   head: () => pageMeta("member.title", "member.subtitle"),
@@ -44,6 +46,7 @@ function memberFromSessionUser(user: unknown): MemberUser | null {
 function Page() {
   const { t } = useI18n();
   const { c } = useSite();
+  const recordEvent = useServerFn(recordMemberEvent);
   const [tab, setTab] = useState<Tab>("signin");
   const [member, setMember] = useState<MemberUser | null>(null);
   const [checking, setChecking] = useState(true);
@@ -79,6 +82,16 @@ function Page() {
     setError("");
     setCheckEmail(false);
   }
+
+  // Notify the admin dashboard when this member signs in or out.
+  useEffect(() => {
+    if (member?.id && member.email) {
+      void recordEvent({ data: { kind: "member_login", email: member.email } }).catch((err) =>
+        console.error("Could not record member login", err),
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [member?.id]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -136,6 +149,9 @@ function Page() {
   async function signOut() {
     setBusy(true);
     try {
+      if (member?.email) {
+        await recordEvent({ data: { kind: "member_logout", email: member.email } });
+      }
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     } catch (err) {

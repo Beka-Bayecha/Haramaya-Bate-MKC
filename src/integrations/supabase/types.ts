@@ -664,6 +664,34 @@ export type Database = {
         }
         Relationships: []
       }
+      member_events: {
+        Row: {
+          created_at: string
+          detail: string
+          id: string
+          kind: string
+          user_email: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: string
+          id?: string
+          kind: string
+          user_email?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: string
+          kind?: string
+          user_email?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       post_reactions: {
         Row: {
           created_at: string

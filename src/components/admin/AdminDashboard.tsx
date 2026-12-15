@@ -32,6 +32,12 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TranslationManager } from "@/components/admin/TranslationManager";
@@ -379,6 +385,38 @@ export function AdminDashboard() {
   const [engagementPosts, setEngagementPosts] = useState<CmsRecord[]>([]);
   const [engagementComments, setEngagementComments] = useState<CmsRecord[]>([]);
   const [engagementCounts, setEngagementCounts] = useState<Record<string, Record<string, number>>>({});
+  const [memberEvents, setMemberEvents] = useState<CmsRecord[]>([]);
+  const [eventsSeenAt, setEventsSeenAt] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      setEventsSeenAt(window.localStorage.getItem("mkc-admin-events-seen"));
+    } catch {
+      setEventsSeenAt(null);
+    }
+  }, []);
+
+  const unseenEvents = useMemo(
+    () =>
+      memberEvents.filter(
+        (event) => !eventsSeenAt || valueAsText(event, "created_at") > eventsSeenAt,
+      ),
+    [memberEvents, eventsSeenAt],
+  );
+
+  function markEventsSeen() {
+    const latest = memberEvents
+      .map((event) => valueAsText(event, "created_at"))
+      .sort()
+      .at(-1);
+    const stamp = latest ?? new Date().toISOString();
+    setEventsSeenAt(stamp);
+    try {
+      window.localStorage.setItem("mkc-admin-events-seen", stamp);
+    } catch {
+      // Private mode: read state resets next visit.
+    }
+  }
   const [stats, setStats] = useState({
     sermons: 0,
     events: 0,
@@ -493,7 +531,8 @@ export function AdminDashboard() {
     if (access !== "ready") return;
     try {
       const now = new Date().toISOString();
-      const [sermons, events, announcements, gallery, prayerRows, activityRows] = await Promise.all(
+      const [sermons, events, announcements, gallery, prayerRows, activityRows, memberEventRows] =
+        await Promise.all(
         [
           supabase
             .from("sermons")
@@ -523,11 +562,22 @@ export function AdminDashboard() {
             .select("id,table_name,record_id,action,created_at")
             .order("created_at", { ascending: false })
             .limit(10),
+          supabase
+            .from("member_events")
+            .select("id,kind,user_email,user_id,detail,created_at")
+            .order("created_at", { ascending: false })
+            .limit(50),
         ],
       );
-      const failed = [sermons, events, announcements, gallery, prayerRows, activityRows].find(
-        (result) => result.error,
-      );
+      const failed = [
+        sermons,
+        events,
+        announcements,
+        gallery,
+        prayerRows,
+        activityRows,
+        memberEventRows,
+      ].find((result) => result.error);
       if (failed?.error) throw failed.error;
       setStats({
         sermons: sermons.count ?? 0,
@@ -537,6 +587,7 @@ export function AdminDashboard() {
         prayers: prayerRows.count ?? 0,
       });
       setActivity((activityRows.data ?? []).map(normalizeRecord));
+      setMemberEvents((memberEventRows.data ?? []).map(normalizeRecord));
     } catch (error) {
       console.error("Could not load dashboard overview", error);
       setRecordError(
@@ -1509,20 +1560,83 @@ export function AdminDashboard() {
                   />
                 </label>
               )}
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={
-                role === "admin" ? `${stats.prayers} pending prayer requests` : "Notifications"
-              }
-              onClick={() => role === "admin" && setSection("prayer")}
-              className="relative"
-            >
-              <Bell className="size-4" />
-              {role === "admin" && stats.prayers > 0 && (
-                <span className="absolute right-1 top-1 size-2 rounded-full bg-destructive" />
-              )}
-            </Button>
+            <DropdownMenu onOpenChange={(open) => open && markEventsSeen()}>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Notifications" className="relative">
+                  <Bell className="size-4" />
+                  {(unseenEvents.length > 0 || (role === "admin" && stats.prayers > 0)) && (
+                    <span className="absolute right-1 top-1 size-2 rounded-full bg-destructive" />
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80 rounded-2xl p-2">
+                <p className="px-2 pb-2 pt-1 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                  Member notifications
+                </p>
+                {memberEvents.length === 0 ? (
+                  <p className="px-2 py-6 text-center text-sm text-muted-foreground">
+                    No member activity recorded yet.
+                  </p>
+                ) : (
+                  memberEvents.slice(0, 10).map((event) => {
+                    const kind = valueAsText(event, "kind");
+                    const label =
+                      kind === "member_signup"
+                        ? "New member signed up"
+                        : kind === "member_login"
+                          ? "Member signed in"
+                          : kind === "member_logout"
+                            ? "Member signed out"
+                            : kind === "member_reaction"
+                              ? "Member reacted"
+                              : kind === "member_comment"
+                                ? "New member comment"
+                                : kind === "staff_reply"
+                                  ? "Staff reply posted"
+                                  : kind;
+                    const email = valueAsText(event, "user_email");
+                    const detail = valueAsText(event, "detail");
+                    const isNew = unseenEvents.some((item) => item.id === event.id);
+                    return (
+                      <DropdownMenuItem key={event.id} className="items-start gap-2 rounded-xl px-2 py-2">
+                        <span
+                          className={`mt-1.5 size-2 shrink-0 rounded-full ${
+                            isNew ? "bg-destructive" : "bg-muted-foreground/30"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-medium">{label}</span>
+                          {email && (
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {email}
+                            </span>
+                          )}
+                          {detail && (
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {detail}
+                            </span>
+                          )}
+                          <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                            {readableDate(valueAsText(event, "created_at"))}
+                          </span>
+                        </span>
+                      </DropdownMenuItem>
+                    );
+                  })
+                )}
+                {role === "admin" && stats.prayers > 0 && (
+                  <DropdownMenuItem
+                    className="rounded-xl px-2 py-2"
+                    onSelect={() => setSection("prayer")}
+                  >
+                    <span className="text-sm font-medium text-brand">
+                      {stats.prayers} pending prayer requests
+                    </span>
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
               <Link to="/">View website</Link>
             </Button>
