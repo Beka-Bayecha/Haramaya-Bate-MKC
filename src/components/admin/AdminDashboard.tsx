@@ -119,7 +119,6 @@ const SIDEBAR_GROUPS: {
       { id: "announcements", label: "Announcements", icon: Megaphone },
       { id: "community_posts", label: "Community Posts", icon: Newspaper },
       { id: "weekly_programs", label: "Weekly Program", icon: Bell },
-      { id: "leadership", label: "Leadership", icon: Users },
     ],
   },
   {

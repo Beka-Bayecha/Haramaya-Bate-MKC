@@ -40,7 +40,6 @@ const COMMUNITY_LINKS = [
   { to: "/community-posts", label: "nav.communityPosts" },
   { to: "/announcements", label: "nav.announcements" },
   { to: "/weekly-program", label: "nav.weeklyProgram" },
-  { to: "/leadership", label: "nav.leaders" },
 ] as const satisfies ReadonlyArray<{ to: string; label: TKey }>;
 
 const MAIN_LINKS = [
