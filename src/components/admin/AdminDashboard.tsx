@@ -111,6 +111,7 @@ const SIDEBAR_GROUPS: {
       { id: "events", label: "Events", icon: CalendarDays },
       { id: "ministries", label: "Ministries", icon: HandHeart },
       { id: "gallery", label: "Gallery", icon: Images },
+      { id: "leadership", label: "Leadership", icon: Users },
     ],
   },
   {

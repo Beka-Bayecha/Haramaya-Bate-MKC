@@ -30,6 +30,8 @@ const COLLECTIONS = [
   "events",
   "gallery_images",
   "announcements",
+  "community_posts",
+  "weekly_programs",
 ] as const;
 
 type CollectionTable = (typeof COLLECTIONS)[number];
@@ -69,6 +71,8 @@ const VIEW_LABELS: Record<TranslationView, TKey> = {
   events: "nav.events",
   gallery_images: "nav.gallery",
   announcements: "admin.announcements",
+  community_posts: "nav.communityPosts",
+  weekly_programs: "nav.weeklyProgram",
 };
 
 const SECTION_LABELS: Record<string, TKey> = {
@@ -197,7 +201,7 @@ export function TranslationManager() {
       }
 
       setAccess("loading");
-      const [content, ministries, leaders, sermons, events, gallery, announcements] =
+      const [content, ministries, leaders, sermons, events, gallery, announcements, communityPosts, weeklyPrograms] =
         await Promise.all([
           supabase
             .from("site_content")
@@ -242,8 +246,20 @@ export function TranslationManager() {
               "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
+          supabase
+            .from("community_posts")
+            .select(
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+            )
+            .order("sort_order"),
+          supabase
+            .from("weekly_programs")
+            .select(
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+            )
+            .order("sort_order"),
         ]);
-      const failed = [content, ministries, leaders, sermons, events, gallery, announcements].find(
+      const failed = [content, ministries, leaders, sermons, events, gallery, announcements, communityPosts, weeklyPrograms].find(
         (result) => result.error,
       );
       if (failed?.error) throw failed.error;
@@ -255,6 +271,8 @@ export function TranslationManager() {
         ...normalizeDynamicRows("events", events.data ?? []),
         ...normalizeDynamicRows("gallery_images", gallery.data ?? []),
         ...normalizeDynamicRows("announcements", announcements.data ?? []),
+        ...normalizeDynamicRows("community_posts", communityPosts.data ?? []),
+        ...normalizeDynamicRows("weekly_programs", weeklyPrograms.data ?? []),
       ]);
       setAccess("admin");
     } catch (error) {
@@ -414,6 +432,22 @@ export function TranslationManager() {
         case "announcements": {
           const { error } = await supabase
             .from("announcements")
+            .update({ ...translation, published: true })
+            .eq("id", row.id);
+          if (error) throw error;
+          break;
+        }
+        case "community_posts": {
+          const { error } = await supabase
+            .from("community_posts")
+            .update({ ...translation, published: true })
+            .eq("id", row.id);
+          if (error) throw error;
+          break;
+        }
+        case "weekly_programs": {
+          const { error } = await supabase
+            .from("weekly_programs")
             .update({ ...translation, published: true })
             .eq("id", row.id);
           if (error) throw error;
