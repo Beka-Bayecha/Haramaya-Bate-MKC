@@ -1,84 +1,51 @@
-import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useI18n } from "@/i18n";
 import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import { PageHeader, EmptyState, Reveal } from "@/components/site/primitives";
-import { Users, CalendarDays, User, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Users, CalendarDays, User, MessageCircle, ShieldCheck, LogIn } from "lucide-react";
 import { resolveChurchImageUrl, dateParts } from "@/lib/content";
-import {
-  REACTION_EMOJIS,
-  togglePostReaction,
-  submitPostComment,
-} from "@/lib/engagement.functions";
+import { REACTION_EMOJIS } from "@/lib/engagement.functions";
+import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
 type CommunityPost = Database["public"]["Tables"]["community_posts"]["Row"];
 type PostComment = Pick<
   Database["public"]["Tables"]["post_comments"]["Row"],
-  "id" | "post_id" | "author" | "body" | "created_at"
+  | "id"
+  | "post_id"
+  | "author"
+  | "body"
+  | "created_at"
+  | "parent_comment_id"
+  | "is_admin_reply"
 >;
+type MemberUser = { id: string; email?: string | null };
 
 export const Route = createFileRoute("/community-posts")({
   head: () => pageMeta("communityPosts.title", "communityPosts.subtitle"),
   component: Page,
 });
 
-const TOKEN_KEY = "mkc-visitor-token";
-const MY_REACTIONS_KEY = "mkc-my-reactions";
-
-function readVisitorToken(): string {
-  try {
-    const existing = window.localStorage.getItem(TOKEN_KEY);
-    if (existing) return existing;
-    const token =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID().replaceAll("-", "")
-        : `t${Date.now()}${Math.random().toString(36).slice(2)}`;
-    window.localStorage.setItem(TOKEN_KEY, token);
-    return token;
-  } catch {
-    return `t${Date.now()}${Math.random().toString(36).slice(2)}`;
-  }
-}
-
-function readMyReactions(): Record<string, string> {
-  try {
-    return JSON.parse(window.localStorage.getItem(MY_REACTIONS_KEY) ?? "{}") as Record<
-      string,
-      string
-    >;
-  } catch {
-    return {};
-  }
-}
-
-function writeMyReactions(map: Record<string, string>) {
-  try {
-    window.localStorage.setItem(MY_REACTIONS_KEY, JSON.stringify(map));
-  } catch {
-    // Private mode: reactions last for this visit only.
-  }
-}
-
-/** Emoji reaction buttons + comment thread for one community post. */
+/** Emoji reaction buttons + comment thread for one community post. Members only. */
 function PostEngagement({
   postId,
+  member,
   initialCounts,
   initialComments,
   initialMyEmoji,
 }: {
   postId: string;
+  member: MemberUser | null;
   initialCounts: Record<string, number>;
   initialComments: PostComment[];
   initialMyEmoji: string | null;
 }) {
   const { t, lang, formatDate } = useI18n();
   const queryClient = useQueryClient();
-  const toggleReaction = useServerFn(togglePostReaction);
-  const sendComment = useServerFn(submitPostComment);
   const [counts, setCounts] = useState<Record<string, number>>(initialCounts);
   const [myEmoji, setMyEmoji] = useState<string | null>(initialMyEmoji);
   const [comments, setComments] = useState<PostComment[]>(initialComments);
@@ -87,12 +54,22 @@ function PostEngagement({
   const [body, setBody] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
 
+  const threads = useMemo(() => {
+    const topLevel = comments.filter((c) => !c.parent_comment_id);
+    const replies = comments.filter((c) => c.parent_comment_id);
+    return topLevel.map((parent) => ({
+      parent,
+      replies: replies.filter((r) => r.parent_comment_id === parent.id),
+    }));
+  }, [comments]);
+
   const totalReactions = useMemo(
     () => Object.values(counts).reduce((sum, count) => sum + count, 0),
     [counts],
   );
 
   async function react(emoji: (typeof REACTION_EMOJIS)[number]) {
+    if (!member) return;
     const nextEmoji = myEmoji === emoji ? null : emoji;
     const before = { counts, myEmoji };
     const nextCounts = { ...counts };
@@ -100,15 +77,21 @@ function PostEngagement({
     if (nextEmoji) nextCounts[nextEmoji] = (nextCounts[nextEmoji] ?? 0) + 1;
     setCounts(nextCounts);
     setMyEmoji(nextEmoji);
-    const myMap = readMyReactions();
-    if (nextEmoji) myMap[postId] = nextEmoji;
-    else delete myMap[postId];
-    writeMyReactions(myMap);
     try {
-      const result = await toggleReaction({
-        data: { postId, emoji: nextEmoji, visitorToken: readVisitorToken() },
-      });
-      if (!result.ok) throw new Error("reaction rejected");
+      const removed = await supabase
+        .from("post_reactions")
+        .delete()
+        .eq("post_id", postId)
+        .eq("user_id", member.id);
+      if (removed.error) throw removed.error;
+      if (nextEmoji) {
+        const inserted = await supabase.from("post_reactions").insert({
+          post_id: postId,
+          user_id: member.id,
+          emoji: nextEmoji,
+        });
+        if (inserted.error) throw inserted.error;
+      }
       void queryClient.invalidateQueries({ queryKey: ["public-data"] });
     } catch (error) {
       console.error("Could not save reaction", error);
@@ -118,6 +101,7 @@ function PostEngagement({
   }
 
   async function postComment() {
+    if (!member) return;
     const trimmed = body.trim();
     if (!trimmed) {
       setStatus("error");
@@ -125,20 +109,21 @@ function PostEngagement({
     }
     setStatus("sending");
     try {
-      const result = await sendComment({
-        data: { postId, name: name.trim(), body: trimmed, lang },
-      });
-      if (!result.ok) throw new Error("comment rejected");
-      setComments((current) => [
-        ...current,
-        {
-          id: `local-${Date.now()}`,
+      const inserted = await supabase
+        .from("post_comments")
+        .insert({
           post_id: postId,
-          author: name.trim(),
+          user_id: member.id,
+          user_email: member.email ?? "",
+          author: name.trim() || (member.email ?? "").split("@")[0] || "Member",
           body: trimmed,
-          created_at: new Date().toISOString(),
-        },
-      ]);
+          lang,
+          is_admin_reply: false,
+        })
+        .select("id,post_id,author,body,created_at,parent_comment_id,is_admin_reply")
+        .single();
+      if (inserted.error || !inserted.data) throw inserted.error ?? new Error("no row");
+      setComments((current) => [...current, inserted.data as PostComment]);
       setBody("");
       setStatus("done");
       void queryClient.invalidateQueries({ queryKey: ["public-data"] });
@@ -150,32 +135,46 @@ function PostEngagement({
 
   return (
     <div className="border-t px-6 py-4">
-      {/* Reactions */}
-      <div className="flex flex-wrap items-center gap-2">
-        {REACTION_EMOJIS.map((emoji) => {
-          const count = counts[emoji] ?? 0;
-          const mine = myEmoji === emoji;
-          return (
-            <button
-              key={emoji}
-              type="button"
-              aria-pressed={mine}
-              onClick={() => void react(emoji)}
-              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
-                mine
-                  ? "border-brand bg-brand/10"
-                  : "border-border/70 hover:bg-secondary"
-              }`}
-            >
-              <span aria-hidden="true">{emoji}</span>
-              {count > 0 && <span className="text-xs font-semibold">{count}</span>}
-            </button>
-          );
-        })}
-        <span className="ml-auto text-xs text-muted-foreground">
-          {totalReactions} · {t("community.reactions")}
-        </span>
-      </div>
+      {member ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {REACTION_EMOJIS.map((emoji) => {
+            const count = counts[emoji] ?? 0;
+            const mine = myEmoji === emoji;
+            return (
+              <button
+                key={emoji}
+                type="button"
+                aria-pressed={mine}
+                onClick={() => void react(emoji)}
+                className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                  mine ? "border-brand bg-brand/10" : "border-border/70 hover:bg-secondary"
+                }`}
+              >
+                <span aria-hidden="true">{emoji}</span>
+                {count > 0 && <span className="text-xs font-semibold">{count}</span>}
+              </button>
+            );
+          })}
+          <span className="ml-auto text-xs text-muted-foreground">
+            {totalReactions} · {t("community.reactions")}
+          </span>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary/60 px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <LogIn className="size-4 text-brand" aria-hidden="true" />
+            {t("member.gate")}
+          </p>
+          <div className="flex gap-2">
+            <Button asChild size="sm" variant="outline" className="rounded-full">
+              <Link to="/member">{t("member.signInTab")}</Link>
+            </Button>
+            <Button asChild size="sm" className="rounded-full">
+              <Link to="/member">{t("member.signUpTab")}</Link>
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Comments toggle */}
       <button
@@ -184,68 +183,89 @@ function PostEngagement({
         className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <MessageCircle className="size-4" aria-hidden="true" />
-        {t("community.comments")} ({comments.length})
+        {t("community.comments")} ({threads.length})
       </button>
 
       {showComments && (
         <div className="mt-3 space-y-4">
-          {comments.length === 0 ? (
+          {threads.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("community.emptyComments")}</p>
           ) : (
             <ul className="space-y-3">
-              {comments.map((comment) => (
-                <li key={comment.id} className="rounded-2xl bg-secondary/60 px-4 py-3">
-                  <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
-                    {comment.author || <span className="text-muted-foreground">—</span>}
-                    <span className="text-xs font-normal text-muted-foreground">
-                      {formatDate(comment.created_at)}
-                    </span>
-                  </p>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">
-                    {comment.body}
-                  </p>
+              {threads.map(({ parent, replies }) => (
+                <li key={parent.id} className="space-y-2">
+                  <div className="rounded-2xl bg-secondary/60 px-4 py-3">
+                    <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
+                      {parent.author || "—"}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {formatDate(parent.created_at)}
+                      </span>
+                    </p>
+                    <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{parent.body}</p>
+                  </div>
+                  {replies.map((reply) => (
+                    <div
+                      key={reply.id}
+                      className="ml-4 rounded-2xl border border-brand/30 bg-brand/5 px-4 py-3"
+                    >
+                      <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-brand">
+                        <ShieldCheck className="size-3.5" aria-hidden="true" />
+                        {reply.author}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {formatDate(reply.created_at)}
+                        </span>
+                      </p>
+                      <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">
+                        {reply.body}
+                      </p>
+                    </div>
+                  ))}
                 </li>
               ))}
             </ul>
           )}
 
-          {/* Comment form */}
-          <div className="space-y-2 rounded-2xl border p-4">
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t("community.namePlaceholder")}
-              maxLength={80}
-              className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-            />
-            <textarea
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              placeholder={t("community.commentPlaceholder")}
-              rows={3}
-              maxLength={1000}
-              className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-            />
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-muted-foreground" role="status">
-                {status === "done"
-                  ? t("community.posted")
-                  : status === "error"
-                    ? body.trim()
-                      ? t("community.errComment")
-                      : t("community.errRequired")
-                    : ""}
-              </span>
-              <button
-                type="button"
-                onClick={() => void postComment()}
-                disabled={status === "sending"}
-                className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-opacity disabled:opacity-60"
-              >
-                {status === "sending" ? t("community.posting") : t("community.post")}
-              </button>
+          {/* Comment form — members only */}
+          {member ? (
+            <div className="space-y-2 rounded-2xl border p-4">
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder={t("community.namePlaceholder")}
+                maxLength={80}
+                className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+              />
+              <textarea
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                placeholder={t("community.commentPlaceholder")}
+                rows={3}
+                maxLength={1000}
+                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+              />
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs text-muted-foreground" role="status">
+                  {status === "done"
+                    ? t("community.posted")
+                    : status === "error"
+                      ? body.trim()
+                        ? t("community.errComment")
+                        : t("community.errRequired")
+                      : ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void postComment()}
+                  disabled={status === "sending"}
+                  className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition-opacity disabled:opacity-60"
+                >
+                  {status === "sending" ? t("community.posting") : t("community.post")}
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t("member.gatePrompt")}</p>
+          )}
         </div>
       )}
     </div>
@@ -255,6 +275,45 @@ function PostEngagement({
 function Page() {
   const { t, field, formatDate } = useI18n();
   const { communityPosts, reactions, comments } = useSite();
+  const [member, setMember] = useState<MemberUser | null>(null);
+  const [myReactions, setMyReactions] = useState<Record<string, string>>({});
+
+  // Track the signed-in member (reactions and comments require an account).
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) setMember(data.session?.user ?? null);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setMember(session?.user ?? null);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Load this member's existing reactions so their choice is highlighted.
+  useEffect(() => {
+    if (!member) {
+      setMyReactions({});
+      return;
+    }
+    void supabase
+      .from("post_reactions")
+      .select("post_id,emoji")
+      .eq("user_id", member.id)
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Could not load member reactions", error);
+          return;
+        }
+        const map: Record<string, string> = {};
+        for (const row of data ?? []) map[row.post_id] = row.emoji;
+        setMyReactions(map);
+      });
+  }, [member]);
+
   const commentsByPost = useMemo(() => {
     const map: Record<string, PostComment[]> = {};
     for (const comment of comments as PostComment[]) {
@@ -262,7 +321,6 @@ function Page() {
     }
     return map;
   }, [comments]);
-  const myReactions = useMemo(() => readMyReactions(), []);
 
   return (
     <>
@@ -326,6 +384,7 @@ function Page() {
 
                     <PostEngagement
                       postId={post.id}
+                      member={member}
                       initialCounts={reactions[post.id] ?? {}}
                       initialComments={commentsByPost[post.id] ?? []}
                       initialMyEmoji={myReactions[post.id] ?? null}

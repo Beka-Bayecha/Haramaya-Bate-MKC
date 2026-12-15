@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
+  MessageCircle,
   Mic2,
   Newspaper,
   Pencil,
@@ -36,6 +37,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { TranslationManager } from "@/components/admin/TranslationManager";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveChurchImageUrl } from "@/lib/content";
+import { ADMIN_REPLY_AUTHOR } from "@/lib/engagement.functions";
 import { getAdminTeam, manageAdminTeam } from "@/lib/admin.functions";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -54,7 +56,8 @@ type ModuleId =
   | "giving"
   | "team"
   | "community_posts"
-  | "weekly_programs";
+  | "weekly_programs"
+  | "engagement";
 type CmsTable =
   | "site_pages"
   | "sermons"
@@ -125,6 +128,7 @@ const SIDEBAR_GROUPS: {
   {
     label: "Engagement",
     items: [
+      { id: "engagement", label: "Post engagement", icon: MessageCircle },
       { id: "prayer", label: "Prayer requests", icon: BookOpen, adminOnly: true },
       { id: "giving", label: "Giving", icon: CircleDollarSign, adminOnly: true },
     ],
@@ -372,6 +376,9 @@ export function AdminDashboard() {
   const [prayers, setPrayers] = useState<CmsRecord[]>([]);
   const [verifiedDonations, setVerifiedDonations] = useState<CmsRecord[]>([]);
   const [activity, setActivity] = useState<CmsRecord[]>([]);
+  const [engagementPosts, setEngagementPosts] = useState<CmsRecord[]>([]);
+  const [engagementComments, setEngagementComments] = useState<CmsRecord[]>([]);
+  const [engagementCounts, setEngagementCounts] = useState<Record<string, Record<string, number>>>({});
   const [stats, setStats] = useState({
     sermons: 0,
     events: 0,
@@ -565,11 +572,49 @@ export function AdminDashboard() {
     }
   }, [access, role]);
 
+  const refreshEngagement = useCallback(async () => {
+    if (access !== "ready") return;
+    setLoadingRecords(true);
+    try {
+      const [posts, comments, reactions] = await Promise.all([
+        supabase
+          .from("community_posts")
+          .select("id,title_en,published,updated_at")
+          .order("updated_at", { ascending: false })
+          .limit(200),
+        supabase
+          .from("post_comments")
+          .select(
+            "id,post_id,parent_comment_id,is_admin_reply,author,user_email,user_id,body,created_at",
+          )
+          .order("created_at", { ascending: false })
+          .limit(500),
+        supabase.from("post_reactions").select("post_id,emoji").limit(5000),
+      ]);
+      const failed = [posts, comments, reactions].find((result) => result.error);
+      if (failed?.error) throw failed.error;
+      setEngagementPosts((posts.data ?? []).map(normalizeRecord));
+      setEngagementComments((comments.data ?? []).map(normalizeRecord));
+      const counts: Record<string, Record<string, number>> = {};
+      for (const row of reactions.data ?? []) {
+        const perPost = (counts[row.post_id] ??= {});
+        perPost[row.emoji] = (perPost[row.emoji] ?? 0) + 1;
+      }
+      setEngagementCounts(counts);
+    } catch (error) {
+      console.error("Could not load post engagement", error);
+      setRecordError("Post engagement could not be loaded. Apply the engagement migrations.");
+    } finally {
+      setLoadingRecords(false);
+    }
+  }, [access]);
+
   useEffect(() => {
     setNotice("");
     setRecordError("");
     if (section === "overview") void refreshOverview();
     if (CONTENT_TABLES[section]) void refreshRecords();
+    if (section === "engagement") void refreshEngagement();
     if (section === "prayer") void refreshPrivateModules();
     if (section === "team") void refreshTeam();
     if (section === "giving" && access === "ready" && role === "admin") {
@@ -589,7 +634,7 @@ export function AdminDashboard() {
           setVerifiedDonations((data ?? []).map(normalizeRecord));
         });
     }
-  }, [access, role, section, refreshOverview, refreshRecords, refreshPrivateModules, refreshTeam]);
+  }, [access, role, section, refreshOverview, refreshRecords, refreshPrivateModules, refreshTeam, refreshEngagement]);
 
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -925,6 +970,50 @@ export function AdminDashboard() {
     } catch (error) {
       console.error("Could not update prayer request status", { id, error });
       setRecordError("Could not update the prayer request.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitEngagementReply(parentCommentId: string, postId: string, body: string) {
+    if (!session?.user) return;
+    setBusy(true);
+    setRecordError("");
+    try {
+      const { error } = await supabase.from("post_comments").insert({
+        post_id: postId,
+        parent_comment_id: parentCommentId,
+        author: ADMIN_REPLY_AUTHOR,
+        user_id: session.user.id,
+        user_email: session.user.email ?? "",
+        body,
+        is_admin_reply: true,
+      });
+      if (error) throw error;
+      setNotice("Reply posted. It is now visible on the community post.");
+      await refreshEngagement();
+      void queryClient.invalidateQueries({ queryKey: ["public-data"] });
+    } catch (error) {
+      console.error("Could not post engagement reply", { parentCommentId, error });
+      setRecordError("The reply could not be posted. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteEngagementComment(id: string) {
+    if (!window.confirm("Delete this comment and its replies? This cannot be undone.")) return;
+    setBusy(true);
+    setRecordError("");
+    try {
+      const { error } = await supabase.from("post_comments").delete().eq("id", id);
+      if (error) throw error;
+      setNotice("Comment deleted.");
+      await refreshEngagement();
+      void queryClient.invalidateQueries({ queryKey: ["public-data"] });
+    } catch (error) {
+      console.error("Could not delete engagement comment", { id, error });
+      setRecordError("The comment could not be deleted. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -1408,7 +1497,8 @@ export function AdminDashboard() {
               section !== "translations" &&
               section !== "team" &&
               section !== "giving" &&
-              section !== "prayer" && (
+              section !== "prayer" &&
+              section !== "engagement" && (
                 <label className="relative hidden w-52 md:block">
                   <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -1512,6 +1602,18 @@ export function AdminDashboard() {
               onPublishedChange={setPublished}
               onUpload={(field, event) => void uploadMedia(field, event)}
               onRefresh={() => void refreshRecords()}
+            />
+          )}
+          {section === "engagement" && (
+            <EngagementManager
+              posts={engagementPosts}
+              comments={engagementComments}
+              counts={engagementCounts}
+              loading={loadingRecords}
+              busy={busy}
+              onReply={(parentId, postId, body) => void submitEngagementReply(parentId, postId, body)}
+              onDelete={(id) => void deleteEngagementComment(id)}
+              onRefresh={() => void refreshEngagement()}
             />
           )}
           {section === "prayer" && role === "admin" && (
@@ -2140,6 +2242,190 @@ function FieldEditor({
         </div>
       )}
     </label>
+  );
+}
+
+function EngagementManager({
+  posts,
+  comments,
+  counts,
+  loading,
+  busy,
+  onReply,
+  onDelete,
+  onRefresh,
+}: {
+  posts: CmsRecord[];
+  comments: CmsRecord[];
+  counts: Record<string, Record<string, number>>;
+  loading: boolean;
+  busy: boolean;
+  onReply: (parentCommentId: string, postId: string, body: string) => void;
+  onDelete: (id: string) => void;
+  onRefresh: () => void;
+}) {
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const postComments = (postId: string) =>
+    comments.filter((row) => valueAsText(row, "post_id") === postId);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            Member engagement
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">
+            Post engagement
+          </h1>
+        </div>
+        <Button variant="outline" className="rounded-xl" onClick={onRefresh} disabled={loading}>
+          <Check className="mr-2 size-4" />
+          Refresh
+        </Button>
+      </div>
+
+      {loading ? (
+        <p role="status" className="rounded-2xl border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+          Loading engagement…
+        </p>
+      ) : posts.length === 0 ? (
+        <p className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+          No community posts yet. Create posts first, then member reactions and comments appear here.
+        </p>
+      ) : (
+        <div className="space-y-6">
+          {posts.map((post) => {
+            const postId = post.id;
+            const postCounts = counts[postId] ?? {};
+            const rows = postComments(postId);
+            const topLevel = rows.filter((row) => !valueAsText(row, "parent_comment_id"));
+            return (
+              <Card key={postId} className="overflow-hidden rounded-2xl border-border/70 shadow-sm">
+                <CardHeader className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/20 px-5 py-4">
+                  <div className="min-w-0">
+                    <CardTitle className="truncate text-base">
+                      {valueAsText(post, "title_en") || "Untitled post"}
+                    </CardTitle>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {rows.length} comments ·{" "}
+                      {Object.values(postCounts).reduce((sum, n) => sum + n, 0)} reactions
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                      post["published"] === true
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {post["published"] === true ? "Published" : "Draft"}
+                  </span>
+                </CardHeader>
+                <CardContent className="space-y-4 px-5 py-5">
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(postCounts).map(([emoji, count]) => (
+                      <span
+                        key={emoji}
+                        className="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+                      >
+                        <span aria-hidden="true">{emoji}</span> {count}
+                      </span>
+                    ))}
+                  </div>
+
+                  {topLevel.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No comments yet.</p>
+                  ) : (
+                    topLevel.map((comment) => {
+                      const commentId = comment.id;
+                      const replies = rows.filter(
+                        (row) => valueAsText(row, "parent_comment_id") === commentId,
+                      );
+                      return (
+                        <div key={commentId} className="space-y-3 border-t pt-4 first:border-0 first:pt-0">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold">
+                                {valueAsText(comment, "author") || "Member"}{" "}
+                                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                  {valueAsText(comment, "user_email") ||
+                                    valueAsText(comment, "user_id").slice(0, 8)}
+                                </span>
+                              </p>
+                              <p className="mt-0.5 text-xs text-muted-foreground">
+                                {readableDate(valueAsText(comment, "created_at"))}
+                              </p>
+                              <p className="mt-2 whitespace-pre-line text-sm">
+                                {valueAsText(comment, "body")}
+                              </p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label="Delete comment"
+                              onClick={() => onDelete(commentId)}
+                              disabled={busy}
+                            >
+                              <Trash2 className="size-4 text-destructive" />
+                            </Button>
+                          </div>
+
+                          {replies.map((reply) => (
+                            <div
+                              key={reply.id}
+                              className="ml-4 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3"
+                            >
+                              <p className="text-xs font-semibold uppercase tracking-wide text-brand">
+                                Reply · {valueAsText(reply, "author")}
+                              </p>
+                              <p className="mt-1 whitespace-pre-line text-sm">
+                                {valueAsText(reply, "body")}
+                              </p>
+                            </div>
+                          ))}
+
+                          <div className="ml-4 space-y-2">
+                            <Textarea
+                              rows={2}
+                              value={replyDrafts[commentId] ?? ""}
+                              onChange={(event) =>
+                                setReplyDrafts((current) => ({
+                                  ...current,
+                                  [commentId]: event.target.value,
+                                }))
+                              }
+                              placeholder="Write a reply shown on the post…"
+                            />
+                            <div className="flex justify-end">
+                              <Button
+                                size="sm"
+                                disabled={busy || !(replyDrafts[commentId] ?? "").trim()}
+                                onClick={() => {
+                                  const body = (replyDrafts[commentId] ?? "").trim();
+                                  if (!body) return;
+                                  onReply(commentId, postId, body);
+                                  setReplyDrafts((current) => ({
+                                    ...current,
+                                    [commentId]: "",
+                                  }));
+                                }}
+                              >
+                                Post reply
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 

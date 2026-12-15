@@ -670,7 +670,7 @@ export type Database = {
           emoji: string
           id: string
           post_id: string
-          visitor_token: string
+          user_id: string
         }
         ComputedFields: never
         Insert: {
@@ -678,14 +678,14 @@ export type Database = {
           emoji: string
           id?: string
           post_id: string
-          visitor_token: string
+          user_id?: string
         }
         Update: {
           created_at?: string
           emoji?: string
           id?: string
           post_id?: string
-          visitor_token?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -695,8 +695,12 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          is_admin_reply: boolean
           lang: string
+          parent_comment_id: string | null
           post_id: string
+          user_email: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -704,16 +708,24 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          is_admin_reply?: boolean
           lang?: string
+          parent_comment_id?: string | null
           post_id: string
+          user_email?: string
+          user_id?: string | null
         }
         Update: {
           author?: string
           body?: string
           created_at?: string
           id?: string
+          is_admin_reply?: boolean
           lang?: string
+          parent_comment_id?: string | null
           post_id?: string
+          user_email?: string
+          user_id?: string | null
         }
         Relationships: []
       }

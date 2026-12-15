@@ -70,7 +70,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     ),
     sb
       .from("post_comments")
-      .select("id,post_id,author,body,created_at")
+      .select("id,post_id,author,body,created_at,parent_comment_id,is_admin_reply")
       .order("created_at", { ascending: true })
       .limit(1000)
       .then(

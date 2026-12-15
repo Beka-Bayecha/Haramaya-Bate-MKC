@@ -230,7 +230,18 @@ function Header() {
         <div className="ml-auto flex items-center gap-1 lg:ml-3">
           <LanguageSelect />
           <ThemeToggle />
-          <LiveButton className="ml-1 hidden sm:inline-flex" />
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            aria-label={t("member.title")}
+          >
+            <Link to="/member">
+              <Users className="size-4" aria-hidden="true" />
+            </Link>
+          </Button>
+          <LiveButton className="hidden sm:inline-flex" />
 
           {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
