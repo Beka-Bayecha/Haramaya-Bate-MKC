@@ -33,7 +33,6 @@ const ABOUT_LINKS = [
   { to: "/about", label: "nav.aboutChurch" },
   { to: "/vision-mission", label: "nav.vision" },
   { to: "/statement-of-faith", label: "nav.faith" },
-  { to: "/leadership", label: "nav.leadership" },
 ] as const satisfies ReadonlyArray<{ to: string; label: TKey }>;
 
 const COMMUNITY_LINKS = [
@@ -205,14 +204,17 @@ function Header() {
         {/* Logo */}
         <Logo />
 
-        {/* Desktop nav — three compact dropdowns + Home */}
+        {/* Desktop nav — Home · Leadership · Community · More · About */}
         <nav aria-label={t("nav.menu")} className="ml-auto hidden items-center gap-0.5 lg:flex">
           <Link to="/" className={navLink} activeOptions={{ exact: true }}>
             {t("nav.home")}
           </Link>
-          <NavDropdown label={t("nav.about")} items={ABOUT_LINKS} />
+          <Link to="/leadership" className={navLink}>
+            {t("nav.leadership")}
+          </Link>
           <NavDropdown label={t("nav.community")} items={COMMUNITY_LINKS} />
           <NavDropdown label={t("nav.more")} items={MORE_LINKS} />
+          <NavDropdown label={t("nav.about")} items={ABOUT_LINKS} />
         </nav>
 
         {/* Right controls */}
@@ -246,20 +248,13 @@ function Header() {
                 >
                   {t("nav.home")}
                 </Link>
-
-                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {t("nav.about")}
-                </p>
-                {ABOUT_LINKS.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
-                  >
-                    {t(item.label)}
-                  </Link>
-                ))}
+                <Link
+                  to="/leadership"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                >
+                  {t("nav.leadership")}
+                </Link>
 
                 <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                   {t("nav.community")}
@@ -279,6 +274,20 @@ function Header() {
                   {t("nav.more")}
                 </p>
                 {MORE_LINKS.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                  >
+                    {t(item.label)}
+                  </Link>
+                ))}
+
+                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  {t("nav.about")}
+                </p>
+                {ABOUT_LINKS.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
