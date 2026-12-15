@@ -160,11 +160,6 @@ function LiveButton({ className, onClick }: { className?: string; onClick?: () =
 const navLink =
   "rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-brand";
 
-const dropdownTrigger = cn(
-  navLink,
-  "flex items-center gap-1 outline-hidden select-none cursor-pointer",
-);
-
 function NavDropdown({
   label,
   items,
@@ -174,24 +169,38 @@ function NavDropdown({
 }) {
   const { t } = useI18n();
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={dropdownTrigger}>
+    <div className="group relative">
+      {/* Trigger */}
+      <button
+        type="button"
+        className={cn(
+          navLink,
+          "flex items-center gap-1 select-none cursor-default group-hover:bg-secondary group-hover:text-foreground",
+        )}
+        tabIndex={0}
+      >
         {label}
-        <ChevronDown className="size-3.5 opacity-50 transition-transform [[data-state=open]_&]:rotate-180" aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-52 rounded-2xl p-1.5 shadow-lg">
-        {items.map((item) => (
-          <DropdownMenuItem key={item.to} asChild>
+        <ChevronDown
+          className="size-3.5 opacity-50 transition-transform duration-200 group-hover:rotate-180"
+          aria-hidden="true"
+        />
+      </button>
+
+      {/* Panel — hidden until group hover */}
+      <div className="invisible absolute left-0 top-full z-50 pt-1 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100">
+        <div className="min-w-52 overflow-hidden rounded-2xl border bg-background p-1.5 shadow-lg shadow-black/10 ring-1 ring-border/50">
+          {items.map((item) => (
             <Link
+              key={item.to}
               to={item.to}
-              className="rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary data-[status=active]:text-brand"
+              className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-brand"
             >
               {t(item.label)}
             </Link>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
