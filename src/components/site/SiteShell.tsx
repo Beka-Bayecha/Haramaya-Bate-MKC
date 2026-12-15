@@ -52,6 +52,9 @@ const MAIN_LINKS = [
   { to: "/contact", label: "nav.contact" },
 ] as const satisfies ReadonlyArray<{ to: string; label: TKey }>;
 
+// Condensed "More" dropdown for desktop — groups the remaining MAIN_LINKS
+const MORE_LINKS = MAIN_LINKS;
+
 export function Logo({ onDark }: { onDark?: boolean }) {
   const { c } = useSite();
   return (
@@ -144,11 +147,11 @@ export function LanguageSelect() {
   );
 }
 
-function LiveButton({ className }: { className?: string }) {
+function LiveButton({ className, onClick }: { className?: string; onClick?: () => void }) {
   const { t } = useI18n();
   return (
-    <Button asChild size="pill" className={cn("h-10 gap-2.5 px-5", className)}>
-      <Link to="/live">
+    <Button asChild size="pill" className={cn("h-9 gap-2 px-4 text-sm", className)}>
+      <Link to="/live" onClick={onClick}>
         <span className="live-dot" aria-hidden="true" />
         {t("nav.live")}
       </Link>
@@ -157,64 +160,78 @@ function LiveButton({ className }: { className?: string }) {
 }
 
 const navLink =
-  "rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-brand";
+  "rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-brand";
+
+const dropdownTrigger = cn(
+  navLink,
+  "flex items-center gap-1 outline-hidden select-none cursor-pointer",
+);
+
+function NavDropdown({
+  label,
+  items,
+}: {
+  label: string;
+  items: ReadonlyArray<{ to: string; label: TKey }>;
+}) {
+  const { t } = useI18n();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className={dropdownTrigger}>
+        {label}
+        <ChevronDown className="size-3.5 opacity-50 transition-transform [[data-state=open]_&]:rotate-180" aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-52 rounded-2xl p-1.5 shadow-lg">
+        {items.map((item) => (
+          <DropdownMenuItem key={item.to} asChild>
+            <Link
+              to={item.to}
+              className="rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary data-[status=active]:text-brand"
+            >
+              {t(item.label)}
+            </Link>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function Header() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
-      <div className="container-page grid h-18 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 xl:flex">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="container-page flex h-16 items-center gap-3">
+        {/* Logo */}
         <Logo />
-        <nav aria-label={t("nav.menu")} className="ml-auto hidden items-center xl:flex">
+
+        {/* Desktop nav — three compact dropdowns + Home */}
+        <nav aria-label={t("nav.menu")} className="ml-auto hidden items-center gap-0.5 lg:flex">
           <Link to="/" className={navLink} activeOptions={{ exact: true }}>
             {t("nav.home")}
           </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger className={cn(navLink, "flex items-center gap-1 outline-hidden")}>
-              {t("nav.about")}
-              <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-56">
-              {ABOUT_LINKS.map((item) => (
-                <DropdownMenuItem key={item.to} asChild>
-                  <Link to={item.to}>{t(item.label)}</Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <DropdownMenu>
-            <DropdownMenuTrigger className={cn(navLink, "flex items-center gap-1 outline-hidden")}>
-              {t("nav.community")}
-              <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-60">
-              {COMMUNITY_LINKS.map((item) => (
-                <DropdownMenuItem key={item.to} asChild>
-                  <Link to={item.to}>{t(item.label)}</Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          {MAIN_LINKS.map((item) => (
-            <Link key={item.to} to={item.to} className={navLink}>
-              {t(item.label)}
-            </Link>
-          ))}
+          <NavDropdown label={t("nav.about")} items={ABOUT_LINKS} />
+          <NavDropdown label={t("nav.community")} items={COMMUNITY_LINKS} />
+          <NavDropdown label={t("nav.more")} items={MORE_LINKS} />
         </nav>
-        <div className="flex items-center gap-1">
+
+        {/* Right controls */}
+        <div className="ml-auto flex items-center gap-1 lg:ml-3">
           <LanguageSelect />
           <ThemeToggle />
           <LiveButton className="ml-1 hidden sm:inline-flex" />
+
+          {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon"
-                className="ml-1 rounded-full xl:hidden"
+                className="ml-1 rounded-full lg:hidden"
                 aria-label={t("nav.openMenu")}
               >
-                <Menu />
+                <Menu className="size-5" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="flex w-[min(22rem,88vw)] flex-col gap-0 p-0">
@@ -222,19 +239,30 @@ function Header() {
                 {t("nav.menu")}
               </SheetTitle>
               <nav className="flex-1 overflow-y-auto px-3 py-4">
-                {/* Mobile menu: group community links under a label */}
-                {[{ to: "/", label: "nav.home" } as const, ...ABOUT_LINKS].map((item) => (
+                <Link
+                  to="/"
+                  onClick={() => setOpen(false)}
+                  activeOptions={{ exact: true }}
+                  className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                >
+                  {t("nav.home")}
+                </Link>
+
+                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  {t("nav.about")}
+                </p>
+                {ABOUT_LINKS.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    activeOptions={{ exact: true }}
-                    className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
                   >
                     {t(item.label)}
                   </Link>
                 ))}
-                <p className="mt-3 px-3 pb-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+
+                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                   {t("nav.community")}
                 </p>
                 {COMMUNITY_LINKS.map((item) => (
@@ -242,34 +270,36 @@ function Header() {
                     key={item.to}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
                   >
                     {t(item.label)}
                   </Link>
                 ))}
-                <p className="mt-3 px-3 pb-1 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                  {t("nav.menu")}
+
+                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  {t("nav.more")}
                 </p>
-                {MAIN_LINKS.map((item) => (
+                {MORE_LINKS.map((item) => (
                   <Link
                     key={item.to}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
                   >
                     {t(item.label)}
                   </Link>
                 ))}
+
                 <Link
                   to="/prayer"
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                  className="mt-1 block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
                 >
                   {t("nav.prayer")}
                 </Link>
               </nav>
-              <div className="border-t p-4" onClick={() => setOpen(false)}>
-                <LiveButton className="w-full" />
+              <div className="border-t p-4">
+                <LiveButton className="w-full" onClick={() => setOpen(false)} />
               </div>
             </SheetContent>
           </Sheet>

@@ -21,6 +21,7 @@ export const en = {
   "nav.announcements": "Announcements",
   "nav.weeklyProgram": "Weekly Program",
   "nav.leaders": "Leaders",
+  "nav.more": "More",
   "nav.menu": "Menu",
   "nav.openMenu": "Open menu",
   "nav.language": "Language",

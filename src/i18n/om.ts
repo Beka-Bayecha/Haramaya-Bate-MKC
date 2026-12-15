@@ -23,6 +23,7 @@ export const om: Dict = {
   "nav.announcements": "Beeksisa",
   "nav.weeklyProgram": "Sagantaa Torbanii",
   "nav.leaders": "Hooggantoota",
+  "nav.more": "Dabalata",
   "nav.menu": "Baafata",
   "nav.openMenu": "Baafata bani",
   "nav.language": "Afaan",

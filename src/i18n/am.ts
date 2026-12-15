@@ -23,6 +23,7 @@ export const am: Dict = {
   "nav.announcements": "ማስታወቂያዎች",
   "nav.weeklyProgram": "የሳምንት ፕሮግራም",
   "nav.leaders": "መሪዎች",
+  "nav.more": "ተጨማሪ",
   "nav.menu": "ማውጫ",
   "nav.openMenu": "ማውጫ ክፈት",
   "nav.language": "ቋንቋ",
