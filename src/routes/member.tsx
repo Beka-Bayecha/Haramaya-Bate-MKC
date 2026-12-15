@@ -23,7 +23,23 @@ export const Route = createFileRoute("/member")({
 });
 
 type Tab = "signin" | "signup";
-type MemberUser = { id: string; email?: string | null };
+type MemberUser = { id: string; email?: string | null; fullName?: string | null };
+
+function memberFromSessionUser(user: unknown): MemberUser | null {
+  if (!user || typeof user !== "object") return null;
+  const record = user as {
+    id?: string;
+    email?: string | null;
+    user_metadata?: Record<string, unknown>;
+  };
+  if (!record.id) return null;
+  const fullName = record.user_metadata?.["full_name"];
+  return {
+    id: record.id,
+    email: record.email ?? null,
+    fullName: typeof fullName === "string" ? fullName : null,
+  };
+}
 
 function Page() {
   const { t } = useI18n();
@@ -33,6 +49,10 @@ function Page() {
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [fromWhere, setFromWhere] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
@@ -41,12 +61,12 @@ function Page() {
     let active = true;
     void supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      setMember((data.session?.user ?? null) as MemberUser | null);
+      setMember(memberFromSessionUser(data.session?.user));
       setChecking(false);
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
-      setMember((session?.user ?? null) as MemberUser | null);
+      setMember(memberFromSessionUser(session?.user));
     });
     return () => {
       active = false;
@@ -54,10 +74,29 @@ function Page() {
     };
   }, []);
 
+  function switchTab(next: Tab) {
+    setTab(next);
+    setError("");
+    setCheckEmail(false);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!email.trim() || password.length < 8) {
+    if (tab === "signup") {
+      if (!fullName.trim()) {
+        setError(t("member.errFullName"));
+        return;
+      }
+      if (password.length < 8) {
+        setError(t("auth.errPassword"));
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError(t("member.errMismatch"));
+        return;
+      }
+    } else if (!email.trim() || password.length < 8) {
       setError(t("auth.errPassword"));
       return;
     }
@@ -73,11 +112,19 @@ function Page() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              phone: phone.trim(),
+              from_place: fromWhere.trim(),
+            },
+          },
         });
         if (signUpError) throw signUpError;
         if (!data.session) setCheckEmail(true);
       }
       setPassword("");
+      setConfirmPassword("");
     } catch (err) {
       console.error("Member authentication failed", err);
       setError(t("auth.errSignIn"));
@@ -178,6 +225,9 @@ function Page() {
                     {t("member.signedInTitle")}
                   </h2>
                   <p className="text-sm text-muted-foreground">{t("member.signedInText")}</p>
+                  {member.fullName && (
+                    <p className="text-lg font-semibold">{member.fullName}</p>
+                  )}
                   <p className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-sm font-medium">
                     <Mail className="size-4 text-brand" aria-hidden="true" />
                     {t("member.signedInAs")}: {member.email}
@@ -224,11 +274,7 @@ function Page() {
                     <button
                       key={id}
                       type="button"
-                      onClick={() => {
-                        setTab(id);
-                        setError("");
-                        setCheckEmail(false);
-                      }}
+                      onClick={() => switchTab(id)}
                       aria-pressed={tab === id}
                       className={`flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
                         tab === id
@@ -249,6 +295,33 @@ function Page() {
                 )}
 
                 <form className="space-y-4" onSubmit={(event) => void submit(event)}>
+                  {tab === "signup" && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block space-y-2 text-sm font-medium">
+                        {t("member.fullName")}
+                        <Input
+                          type="text"
+                          autoComplete="name"
+                          required
+                          maxLength={120}
+                          value={fullName}
+                          onChange={(event) => setFullName(event.target.value)}
+                          className="h-12 rounded-xl px-4"
+                        />
+                      </label>
+                      <label className="block space-y-2 text-sm font-medium">
+                        {t("member.phone")}
+                        <Input
+                          type="tel"
+                          autoComplete="tel"
+                          maxLength={40}
+                          value={phone}
+                          onChange={(event) => setPhone(event.target.value)}
+                          className="h-12 rounded-xl px-4"
+                        />
+                      </label>
+                    </div>
+                  )}
                   <label className="block space-y-2 text-sm font-medium">
                     {t("auth.email")}
                     <Input
@@ -261,6 +334,18 @@ function Page() {
                       className="h-12 rounded-xl px-4"
                     />
                   </label>
+                  {tab === "signup" && (
+                    <label className="block space-y-2 text-sm font-medium">
+                      {t("member.fromWhere")}
+                      <Input
+                        type="text"
+                        maxLength={120}
+                        value={fromWhere}
+                        onChange={(event) => setFromWhere(event.target.value)}
+                        className="h-12 rounded-xl px-4"
+                      />
+                    </label>
+                  )}
                   <label className="block space-y-2 text-sm font-medium">
                     {t("auth.password")}
                     <Input
@@ -273,6 +358,20 @@ function Page() {
                       className="h-12 rounded-xl px-4"
                     />
                   </label>
+                  {tab === "signup" && (
+                    <label className="block space-y-2 text-sm font-medium">
+                      {t("member.confirmPassword")}
+                      <Input
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        minLength={8}
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        className="h-12 rounded-xl px-4"
+                      />
+                    </label>
+                  )}
                   <Button type="submit" size="pill" className="w-full" disabled={busy}>
                     {busy
                       ? t("auth.signingIn")
@@ -287,7 +386,7 @@ function Page() {
                   <button
                     type="button"
                     className="font-semibold text-brand hover:underline"
-                    onClick={() => setTab(tab === "signin" ? "signup" : "signin")}
+                    onClick={() => switchTab(tab === "signin" ? "signup" : "signin")}
                   >
                     {tab === "signin" ? t("member.signUpTab") : t("member.signInTab")}
                   </button>

@@ -139,6 +139,12 @@ export const en = {
   "member.signUpTab": "Create account",
   "member.gate": "Sign in to react and comment",
   "member.gatePrompt": "You need a member account to react or leave a comment.",
+  "member.fullName": "Full name",
+  "member.phone": "Phone number",
+  "member.fromWhere": "From where (your place)",
+  "member.confirmPassword": "Confirm password",
+  "member.errMismatch": "The two passwords do not match.",
+  "member.errFullName": "Please enter your full name.",
 
   "weeklyProgram.title": "Weekly Program",
   "weeklyProgram.subtitle": "Find a service or activity that fits your schedule.",

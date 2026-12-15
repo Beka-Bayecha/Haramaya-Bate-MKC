@@ -23,7 +23,24 @@ type PostComment = Pick<
   | "parent_comment_id"
   | "is_admin_reply"
 >;
-type MemberUser = { id: string; email?: string | null };
+type MemberUser = { id: string; email?: string | null; fullName?: string | null };
+
+function memberFromSessionUser(user: unknown): MemberUser | null {
+  if (!user || typeof user !== "object") return null;
+  const record = user as {
+    id?: string;
+    email?: string | null;
+    user_metadata?: Record<string, unknown>;
+  };
+  if (!record.id) return null;
+  const fullName = record.user_metadata?.["full_name"];
+  return {
+    id: record.id,
+    email: record.email ?? null,
+    fullName: typeof fullName === "string" ? fullName : null,
+  };
+}
+
 
 export const Route = createFileRoute("/community-posts")({
   head: () => pageMeta("communityPosts.title", "communityPosts.subtitle"),
@@ -50,9 +67,13 @@ function PostEngagement({
   const [myEmoji, setMyEmoji] = useState<string | null>(initialMyEmoji);
   const [comments, setComments] = useState<PostComment[]>(initialComments);
   const [showComments, setShowComments] = useState(false);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(member?.fullName ?? "");
   const [body, setBody] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+
+  useEffect(() => {
+    setName(member?.fullName ?? "");
+  }, [member?.fullName, member?.id]);
 
   const threads = useMemo(() => {
     const topLevel = comments.filter((c) => !c.parent_comment_id);
@@ -282,10 +303,10 @@ function Page() {
   useEffect(() => {
     let active = true;
     void supabase.auth.getSession().then(({ data }) => {
-      if (active) setMember(data.session?.user ?? null);
+      if (active) setMember(memberFromSessionUser(data.session?.user));
     });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setMember(session?.user ?? null);
+      if (active) setMember(memberFromSessionUser(session?.user));
     });
     return () => {
       active = false;
