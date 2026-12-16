@@ -13,17 +13,21 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AnnouncementsRouteImport } from './routes/announcements'
+import { Route as CommunityPostsRouteImport } from './routes/community-posts'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as GivingRouteImport } from './routes/giving'
 import { Route as LeadershipRouteImport } from './routes/leadership'
 import { Route as LiveRouteImport } from './routes/live'
+import { Route as MemberRouteImport } from './routes/member'
 import { Route as MinistriesRouteImport } from './routes/ministries'
 import { Route as PrayerRouteImport } from './routes/prayer'
 import { Route as SermonsRouteImport } from './routes/sermons'
 import { Route as StatementOfFaithRouteImport } from './routes/statement-of-faith'
 import { Route as VisionMissionRouteImport } from './routes/vision-mission'
+import { Route as WeeklyProgramRouteImport } from './routes/weekly-program'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,6 +47,16 @@ const AboutRoute = AboutRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnouncementsRoute = AnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityPostsRoute = CommunityPostsRouteImport.update({
+  id: '/community-posts',
+  path: '/community-posts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -75,6 +89,11 @@ const LiveRoute = LiveRouteImport.update({
   path: '/live',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MemberRoute = MemberRouteImport.update({
+  id: '/member',
+  path: '/member',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MinistriesRoute = MinistriesRouteImport.update({
   id: '/ministries',
   path: '/ministries',
@@ -100,40 +119,53 @@ const VisionMissionRoute = VisionMissionRouteImport.update({
   path: '/vision-mission',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WeeklyProgramRoute = WeeklyProgramRouteImport.update({
+  id: '/weekly-program',
+  path: '/weekly-program',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
+  '/announcements': typeof AnnouncementsRoute
+  '/community-posts': typeof CommunityPostsRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
   '/gallery': typeof GalleryRoute
   '/giving': typeof GivingRoute
   '/leadership': typeof LeadershipRoute
   '/live': typeof LiveRoute
+  '/member': typeof MemberRoute
   '/ministries': typeof MinistriesRoute
   '/prayer': typeof PrayerRoute
   '/sermons': typeof SermonsRoute
   '/statement-of-faith': typeof StatementOfFaithRoute
   '/vision-mission': typeof VisionMissionRoute
+  '/weekly-program': typeof WeeklyProgramRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
+  '/announcements': typeof AnnouncementsRoute
+  '/community-posts': typeof CommunityPostsRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
   '/gallery': typeof GalleryRoute
   '/giving': typeof GivingRoute
   '/leadership': typeof LeadershipRoute
   '/live': typeof LiveRoute
+  '/member': typeof MemberRoute
   '/ministries': typeof MinistriesRoute
   '/prayer': typeof PrayerRoute
   '/sermons': typeof SermonsRoute
   '/statement-of-faith': typeof StatementOfFaithRoute
   '/vision-mission': typeof VisionMissionRoute
+  '/weekly-program': typeof WeeklyProgramRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -141,17 +173,21 @@ export interface FileRoutesById {
   '/$slug': typeof SlugRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
+  '/announcements': typeof AnnouncementsRoute
+  '/community-posts': typeof CommunityPostsRoute
   '/contact': typeof ContactRoute
   '/events': typeof EventsRoute
   '/gallery': typeof GalleryRoute
   '/giving': typeof GivingRoute
   '/leadership': typeof LeadershipRoute
   '/live': typeof LiveRoute
+  '/member': typeof MemberRoute
   '/ministries': typeof MinistriesRoute
   '/prayer': typeof PrayerRoute
   '/sermons': typeof SermonsRoute
   '/statement-of-faith': typeof StatementOfFaithRoute
   '/vision-mission': typeof VisionMissionRoute
+  '/weekly-program': typeof WeeklyProgramRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -160,51 +196,63 @@ export interface FileRouteTypes {
     | '/$slug'
     | '/about'
     | '/admin'
+    | '/announcements'
+    | '/community-posts'
     | '/contact'
     | '/events'
     | '/gallery'
     | '/giving'
     | '/leadership'
     | '/live'
+    | '/member'
     | '/ministries'
     | '/prayer'
     | '/sermons'
     | '/statement-of-faith'
     | '/vision-mission'
+    | '/weekly-program'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$slug'
     | '/about'
     | '/admin'
+    | '/announcements'
+    | '/community-posts'
     | '/contact'
     | '/events'
     | '/gallery'
     | '/giving'
     | '/leadership'
     | '/live'
+    | '/member'
     | '/ministries'
     | '/prayer'
     | '/sermons'
     | '/statement-of-faith'
     | '/vision-mission'
+    | '/weekly-program'
   id:
     | '__root__'
     | '/'
     | '/$slug'
     | '/about'
     | '/admin'
+    | '/announcements'
+    | '/community-posts'
     | '/contact'
     | '/events'
     | '/gallery'
     | '/giving'
     | '/leadership'
     | '/live'
+    | '/member'
     | '/ministries'
     | '/prayer'
     | '/sermons'
     | '/statement-of-faith'
     | '/vision-mission'
+    | '/weekly-program'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -212,17 +260,21 @@ export interface RootRouteChildren {
   SlugRoute: typeof SlugRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
+  AnnouncementsRoute: typeof AnnouncementsRoute
+  CommunityPostsRoute: typeof CommunityPostsRoute
   ContactRoute: typeof ContactRoute
   EventsRoute: typeof EventsRoute
   GalleryRoute: typeof GalleryRoute
   GivingRoute: typeof GivingRoute
   LeadershipRoute: typeof LeadershipRoute
   LiveRoute: typeof LiveRoute
+  MemberRoute: typeof MemberRoute
   MinistriesRoute: typeof MinistriesRoute
   PrayerRoute: typeof PrayerRoute
   SermonsRoute: typeof SermonsRoute
   StatementOfFaithRoute: typeof StatementOfFaithRoute
   VisionMissionRoute: typeof VisionMissionRoute
+  WeeklyProgramRoute: typeof WeeklyProgramRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -253,6 +305,20 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/announcements': {
+      id: '/announcements'
+      path: '/announcements'
+      fullPath: '/announcements'
+      preLoaderRoute: typeof AnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community-posts': {
+      id: '/community-posts'
+      path: '/community-posts'
+      fullPath: '/community-posts'
+      preLoaderRoute: typeof CommunityPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -297,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LiveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/member': {
+      id: '/member'
+      path: '/member'
+      fullPath: '/member'
+      preLoaderRoute: typeof MemberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ministries': {
       id: '/ministries'
       path: '/ministries'
@@ -332,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisionMissionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/weekly-program': {
+      id: '/weekly-program'
+      path: '/weekly-program'
+      fullPath: '/weekly-program'
+      preLoaderRoute: typeof WeeklyProgramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -340,17 +420,21 @@ const rootRouteChildren: RootRouteChildren = {
   SlugRoute: SlugRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
+  AnnouncementsRoute: AnnouncementsRoute,
+  CommunityPostsRoute: CommunityPostsRoute,
   ContactRoute: ContactRoute,
   EventsRoute: EventsRoute,
   GalleryRoute: GalleryRoute,
   GivingRoute: GivingRoute,
   LeadershipRoute: LeadershipRoute,
   LiveRoute: LiveRoute,
+  MemberRoute: MemberRoute,
   MinistriesRoute: MinistriesRoute,
   PrayerRoute: PrayerRoute,
   SermonsRoute: SermonsRoute,
   StatementOfFaithRoute: StatementOfFaithRoute,
   VisionMissionRoute: VisionMissionRoute,
+  WeeklyProgramRoute: WeeklyProgramRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

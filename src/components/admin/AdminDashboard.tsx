@@ -1266,9 +1266,6 @@ export function AdminDashboard() {
             className="admin-login-orbit admin-login-orbit-delayed pointer-events-none absolute -bottom-48 -left-36 size-[34rem] rounded-full border border-white/10"
           />
           <div className="admin-login-enter relative flex items-center gap-4">
-            <span className="admin-login-logo grid size-14 place-items-center rounded-2xl bg-transparent p-2 shadow-lg shadow-blue-950/20">
-              <img src="/favicon.png" alt="" className="size-full object-contain mix-blend-multiply" />
-            </span>
             <div>
               <p className="font-display text-lg font-bold tracking-tight">Harayama Bate MKC</p>
               <p className="text-sm text-blue-100/80">Church administration</p>
@@ -1303,9 +1300,6 @@ export function AdminDashboard() {
           />
           <div className="relative w-full max-w-md">
             <div className="admin-login-enter mb-9 flex items-center gap-3 lg:hidden">
-              <span className="admin-login-logo grid size-12 place-items-center rounded-2xl bg-transparent p-2 shadow-sm ring-1 ring-border">
-                <img src="/favicon.png" alt="" className="size-full object-contain mix-blend-multiply" />
-              </span>
               <div>
                 <p className="font-display font-bold">Harayama Bate MKC</p>
                 <p className="text-sm text-muted-foreground">Church administration</p>
@@ -1429,11 +1423,9 @@ export function AdminDashboard() {
     <div className="min-h-screen bg-muted/40 text-foreground lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="border-b border-navy-foreground/10 bg-navy text-navy-foreground shadow-lg shadow-navy/5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-navy-foreground/10 px-5">
-          <img
-            src="/favicon.png"
-            alt=""
-            className="size-10 rounded-xl object-contain mix-blend-multiply"
-          />
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/20 font-display text-sm font-bold text-brand">
+            MKC
+          </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight">Harayama Bate MKC</p>
             <p className="mt-0.5 text-xs text-navy-muted">Church administration</p>
