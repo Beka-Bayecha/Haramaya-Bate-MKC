@@ -432,6 +432,8 @@ export function AdminDashboard() {
     setReflectionIndex(Math.floor(Math.random() * OROMO_LOGIN_REFLECTIONS.length));
   }, []);
 
+  const safeReflection = OROMO_LOGIN_REFLECTIONS[reflectionIndex] ?? OROMO_LOGIN_REFLECTIONS[0]!;
+
   const checkAccess = useCallback(async (userId: string | null) => {
     if (!userId) {
       setRole(null);
@@ -1267,7 +1269,7 @@ export function AdminDashboard() {
           />
           <div className="admin-login-enter relative flex items-center gap-4">
             <span className="admin-login-logo grid size-14 place-items-center rounded-2xl">
-              <img src="/favicon.png" alt="" className="size-full object-contain" />
+              <img src="/MKC Logo.png" alt="" className="size-full object-contain" />
             </span>
             <div>
               <p className="font-display text-lg font-bold tracking-tight">Harayama Bate MKC</p>
@@ -1281,10 +1283,10 @@ export function AdminDashboard() {
             </span>
             <div key={reflectionIndex} className="admin-login-verse">
               <h1 className="max-w-2xl font-display text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-                “{OROMO_LOGIN_REFLECTIONS[reflectionIndex].text}”
+                “{safeReflection.text}”
               </h1>
               <p className="mt-6 text-sm font-semibold tracking-wide text-sky-200">
-                {OROMO_LOGIN_REFLECTIONS[reflectionIndex].reference}
+                {safeReflection.reference}
               </p>
               <p className="mt-8 max-w-lg text-xs leading-5 text-blue-100/65">
                 Yaadannoo Afaan Oromootiin qophaa'e; hiika kallattii miti.
@@ -1304,7 +1306,7 @@ export function AdminDashboard() {
           <div className="relative w-full max-w-md">
             <div className="admin-login-enter mb-9 flex items-center gap-3 lg:hidden">
               <span className="admin-login-logo grid size-12 place-items-center rounded-2xl">
-                <img src="/favicon.png" alt="" className="size-full object-contain" />
+                <img src="/MKC Logo.png" alt="" className="size-full object-contain" />
               </span>
               <div>
                 <p className="font-display font-bold">Harayama Bate MKC</p>
@@ -1430,7 +1432,7 @@ export function AdminDashboard() {
       <aside className="border-b border-navy-foreground/10 bg-navy text-navy-foreground shadow-lg shadow-navy/5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-navy-foreground/10 px-5">
           <img
-            src="/favicon.png"
+            src="/MKC Logo.png"
             alt=""
             className="size-10 rounded-xl object-contain"
           />
