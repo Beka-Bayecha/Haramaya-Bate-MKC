@@ -57,9 +57,15 @@ export function Logo({ onDark }: { onDark?: boolean }) {
   const { c } = useSite();
   return (
     <Link to="/" className="group flex min-w-0 items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-plate shadow-soft ring-1 ring-border transition-transform group-hover:scale-105">
-        <img src="/favicon.png" alt="" width={36} height={36} className="size-9 object-contain" />
-      </span>
+      <span className="grid size-16 shrink-0 place-items-center rounded-full bg-transparent shadow-soft ring-1 ring-border transition-transform group-hover:scale-105">
+  <img
+    src="/logo.png"
+    alt=""
+    width={56}
+    height={56}
+    className="size-14 object-contain mix-blend-multiply dark:mix-blend-screen"
+  />
+</span>
       <span className="min-w-0 leading-tight">
         <span
           className={cn(

@@ -183,8 +183,8 @@ function Page() {
         {/* Left: brand + benefit highlights */}
         <section className="space-y-8">
           <div className="flex items-center gap-4">
-            <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white p-2.5 shadow-lg shadow-navy/30">
-              <img src="/favicon.png" alt="" className="size-full object-contain" />
+            <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-transparent p-2.5 shadow-lg shadow-navy/30">
+              <img src="/favicon.png" alt="" className="size-full object-contain mix-blend-multiply dark:mix-blend-screen" />
             </span>
             <div>
               <p className="font-display text-xl font-bold tracking-tight">

@@ -1266,8 +1266,8 @@ export function AdminDashboard() {
             className="admin-login-orbit admin-login-orbit-delayed pointer-events-none absolute -bottom-48 -left-36 size-[34rem] rounded-full border border-white/10"
           />
           <div className="admin-login-enter relative flex items-center gap-4">
-            <span className="admin-login-logo grid size-14 place-items-center rounded-2xl bg-white p-2 shadow-lg shadow-blue-950/20">
-              <img src="/favicon.png" alt="" className="size-full object-contain" />
+            <span className="admin-login-logo grid size-14 place-items-center rounded-2xl bg-transparent p-2 shadow-lg shadow-blue-950/20">
+              <img src="/favicon.png" alt="" className="size-full object-contain mix-blend-multiply" />
             </span>
             <div>
               <p className="font-display text-lg font-bold tracking-tight">Harayama Bate MKC</p>
@@ -1303,8 +1303,8 @@ export function AdminDashboard() {
           />
           <div className="relative w-full max-w-md">
             <div className="admin-login-enter mb-9 flex items-center gap-3 lg:hidden">
-              <span className="admin-login-logo grid size-12 place-items-center rounded-2xl bg-white p-2 shadow-sm ring-1 ring-border">
-                <img src="/favicon.png" alt="" className="size-full object-contain" />
+              <span className="admin-login-logo grid size-12 place-items-center rounded-2xl bg-transparent p-2 shadow-sm ring-1 ring-border">
+                <img src="/favicon.png" alt="" className="size-full object-contain mix-blend-multiply" />
               </span>
               <div>
                 <p className="font-display font-bold">Harayama Bate MKC</p>
@@ -1432,7 +1432,7 @@ export function AdminDashboard() {
           <img
             src="/favicon.png"
             alt=""
-            className="size-10 rounded-xl bg-white object-contain p-1.5 shadow-sm"
+            className="size-10 rounded-xl object-contain mix-blend-multiply"
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight">Harayama Bate MKC</p>
