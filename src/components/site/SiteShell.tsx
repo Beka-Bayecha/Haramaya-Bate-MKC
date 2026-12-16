@@ -57,8 +57,8 @@ export function Logo({ onDark }: { onDark?: boolean }) {
   const { c } = useSite();
   return (
     <Link to="/" className="group flex min-w-0 items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand/10 shadow-soft ring-1 ring-border transition-transform group-hover:scale-105">
-        <span className="font-display text-lg font-bold text-brand">MKC</span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-transparent shadow-soft ring-1 ring-border transition-transform group-hover:scale-105">
+        <img src="/logo.png" alt="" width={44} height={44} className="size-11 object-contain" />
       </span>
       <span className="min-w-0 leading-tight">
         <span
