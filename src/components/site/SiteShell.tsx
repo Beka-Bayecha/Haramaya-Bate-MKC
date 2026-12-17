@@ -22,6 +22,7 @@ import {
   Send,
   Sun,
   Users,
+  X,
   Youtube,
 } from "lucide-react";
 import { useI18n } from "@/i18n";
@@ -156,10 +157,24 @@ export function LanguageSelect() {
 
 function LiveButton({ className, onClick }: { className?: string; onClick?: () => void }) {
   const { t } = useI18n();
+  const { liveSessions } = useSite();
+  const isLiveNow = liveSessions.some((s) => s.is_live === true && s.published === true);
+
   return (
-    <Button asChild size="pill" className={cn("h-9 gap-2 px-4 text-sm", className)}>
+    <Button
+      asChild
+      size="pill"
+      className={cn(
+        "h-9 gap-2 px-4 text-sm transition-all",
+        isLiveNow ? "bg-red-600 hover:bg-red-700 shadow-lg shadow-red-600/30" : "",
+        className,
+      )}
+    >
       <Link to="/live" onClick={onClick}>
-        <span className="live-dot" aria-hidden="true" />
+        <span className={cn("relative flex size-2 shrink-0", isLiveNow && "animate-pulse")}>
+          <span className="absolute inline-flex size-full rounded-full bg-white opacity-75" style={{ animation: isLiveNow ? "ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite" : "none" }} />
+          <span className="relative inline-flex size-2 rounded-full bg-white" />
+        </span>
         {t("nav.live")}
       </Link>
     </Button>
@@ -168,6 +183,46 @@ function LiveButton({ className, onClick }: { className?: string; onClick?: () =
 
 const navLink =
   "rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-brand";
+
+/** Live stream banner shown when a session is currently on air */
+function LiveBanner() {
+  const { t } = useI18n();
+  const { liveSessions } = useSite();
+  const [dismissed, setDismissed] = useState(false);
+  const liveSession = liveSessions.find((s) => s.is_live === true && s.published === true);
+
+  if (!liveSession || dismissed) return null;
+
+  return (
+    <div className="sticky top-0 z-30 flex items-center justify-between gap-4 bg-red-600 px-4 py-3 text-white sm:px-6">
+      <div className="flex items-center gap-3">
+        <span className="relative flex size-2.5 shrink-0">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-white" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold truncate">{t("live.googleMeet")}</p>
+          <p className="text-xs opacity-90 truncate">
+            {`${t("home.liveEyebrow")} •`} {liveSession.title_en || liveSession.title_om || liveSession.title_am || "Service"}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <Button asChild size="sm" variant="secondary" className="text-xs font-semibold">
+          <Link to="/live">{t("nav.live")}</Link>
+        </Button>
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          className="rounded-full p-1 hover:bg-red-700 transition-colors"
+          aria-label="Dismiss"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function NavDropdown({
   label,
@@ -537,6 +592,7 @@ function Footer() {
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
+      <LiveBanner />
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />
