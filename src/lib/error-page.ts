@@ -1,10 +1,10 @@
 import { am } from "@/i18n/am";
 import { en, type TKey } from "@/i18n/en";
-import { om } from "@/i18n/om";
+import { ao } from "@/i18n/ao";
 import type { Lang } from "@/lib/prefs";
 
 export function renderErrorPage(lang: Lang): string {
-  const dict = { en, om, am }[lang];
+  const dict = { en, ao, am }[lang];
   const t = (key: TKey) => dict[key];
   const title = t("common.errorTitle");
   const description = t("common.errorText");

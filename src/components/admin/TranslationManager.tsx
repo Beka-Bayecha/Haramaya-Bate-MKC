@@ -48,15 +48,15 @@ type DynamicRow = {
   description_ao: string;
   description_am: string;
   role_en: string;
-  role_om: string;
+  role_ao: string;
   role_am: string;
   published: boolean;
   sort_order: number;
 };
 
-type RawDynamicRow = Omit<DynamicRow, "table" | "role_en" | "role_om" | "role_am"> & {
+type RawDynamicRow = Omit<DynamicRow, "table" | "role_en" | "role_ao" | "role_am"> & {
   role_en?: string | null;
-  role_om?: string | null;
+  role_ao?: string | null;
   role_am?: string | null;
 };
 
@@ -110,7 +110,7 @@ const FIELD_LABELS: Record<string, TKey> = {
 
 function getTranslation(row: ContentRow, lang: Lang): string {
   if (lang === "en") return row.value_en;
-  if (lang === "om") return row.value_ao;
+  if (lang === "ao") return row.value_ao;
   return row.value_am;
 }
 
@@ -121,17 +121,17 @@ function getDynamicField(
 ): string {
   if (field === "title") {
     if (lang === "en") return row.title_en;
-    if (lang === "om") return row.title_ao;
+    if (lang === "ao") return row.title_ao;
     return row.title_am;
   }
   if (field === "description") {
     if (lang === "en") return row.description_en;
-    if (lang === "om") return row.description_ao;
+    if (lang === "ao") return row.description_ao;
     return row.description_am;
   }
   if (row.table !== "leaders") return "";
   if (lang === "en") return row.role_en;
-  if (lang === "om") return row.role_om;
+  if (lang === "ao") return row.role_ao;
   return row.role_am;
 }
 
@@ -146,7 +146,7 @@ function normalizeDynamicRows(table: CollectionTable, rows: RawDynamicRow[]): Dy
     description_ao: row.description_ao,
     description_am: row.description_am,
     role_en: row.role_en ?? "",
-    role_om: row.role_om ?? "",
+    role_ao: row.role_ao ?? "",
     role_am: row.role_am ?? "",
     published: row.published,
     sort_order: row.sort_order,
@@ -220,7 +220,7 @@ export function TranslationManager() {
           supabase
             .from("leaders")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,role_en,role_om,role_am,published,sort_order",
+              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,role_en,role_ao,role_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
@@ -331,7 +331,7 @@ export function TranslationManager() {
     const update =
       targetLang === "en"
         ? { value_en: nextValue }
-        : targetLang === "om"
+        : targetLang === "ao"
           ? { value_ao: nextValue }
           : { value_am: nextValue };
 
@@ -376,14 +376,14 @@ export function TranslationManager() {
     const translation =
       targetLang === "en"
         ? { title_en: title, description_en: description }
-        : targetLang === "om"
+        : targetLang === "ao"
           ? { title_ao: title, description_ao: description }
           : { title_am: title, description_am: description };
     const roleTranslation =
       targetLang === "en"
         ? { role_en: role }
-        : targetLang === "om"
-          ? { role_om: role }
+        : targetLang === "ao"
+          ? { role_ao: role }
           : { role_am: role };
 
     setSavingKey(baseId);

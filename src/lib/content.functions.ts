@@ -63,9 +63,9 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     console.error("getPublicData failed", failed.error);
     throw new Error("Could not load site content");
   }
-  const siteContent: Record<string, { en: string; om: string; am: string }> = {};
+  const siteContent: Record<string, { en: string; ao: string; am: string }> = {};
   for (const row of content.data ?? []) {
-    siteContent[row.key] = { en: row.value_en, om: row.value_ao, am: row.value_am };
+    siteContent[row.key] = { en: row.value_en, ao: row.value_ao, am: row.value_am };
   }
 
   // Engagement data (post reactions + comments). Optional: if the engagement

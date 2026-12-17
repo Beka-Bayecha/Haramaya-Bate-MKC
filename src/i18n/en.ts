@@ -344,7 +344,7 @@ export const en = {
   "admin.content.giving_note": "Giving note",
 
   "lang.en": "English",
-  "lang.om": "Afaan Oromoo",
+  "lang.ao": "Afaan Oromoo",
   "lang.am": "አማርኛ",
 
   "month.0": "January",

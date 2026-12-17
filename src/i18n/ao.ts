@@ -347,7 +347,7 @@ export const ao: Dict = {
   "admin.content.giving_note": "Yaadannoo waa'ee kennaa",
 
   "lang.en": "English",
-  "lang.om": "Afaan Oromoo",
+  "lang.ao": "Afaan Oromoo",
   "lang.am": "አማርኛ",
 
   "month.0": "Amajjii",

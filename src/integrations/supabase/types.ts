@@ -223,7 +223,7 @@ export type Database = {
           published: boolean
           role_am: string
           role_en: string
-          role_om: string
+          role_ao: string
           sort_order: number
           title_am: string
           title_en: string
@@ -243,7 +243,7 @@ export type Database = {
           published?: boolean
           role_am?: string
           role_en?: string
-          role_om?: string
+          role_ao?: string
           sort_order?: number
           title_am?: string
           title_en?: string
@@ -262,7 +262,7 @@ export type Database = {
           published?: boolean
           role_am?: string
           role_en?: string
-          role_om?: string
+          role_ao?: string
           sort_order?: number
           title_am?: string
           title_en?: string

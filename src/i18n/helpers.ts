@@ -1,11 +1,11 @@
 import { en, type TKey } from "./en";
-import { om } from "./om";
+import { ao } from "./ao";
 import { am } from "./am";
 import { readLang, type Lang } from "@/lib/prefs";
 
-const dictionaries = { en, om, am } as const;
+const dictionaries = { en, ao, am } as const;
 
-export type Localized = { en: string; om: string; am: string };
+export type Localized = { en: string; ao: string; am: string };
 
 export function selectLocalizedValue(value: Localized | undefined, lang: Lang): string {
   return (value?.[lang] ?? "").trim();

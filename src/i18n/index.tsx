@@ -52,7 +52,7 @@ export function I18nProvider({
           return typeof x === "string" ? x : "";
         };
         return (
-          pick({ en: read("en"), om: read("om"), am: read("am") }) ||
+          pick({ en: read("en"), ao: read("ao"), am: read("am") }) ||
           dict["common.translationUnavailable"]
         );
       },
