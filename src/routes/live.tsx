@@ -184,7 +184,28 @@ function Page() {
         {/* Schedule sidebar */}
         <aside className="rounded-3xl bg-secondary p-6">
           <h2 className="text-xl font-semibold">{t("live.schedule")}</h2>
-          <Lines k="live_schedule" compact className="mt-4 text-muted-foreground" />
+          
+          {upcoming.length > 0 ? (
+            <div className="mt-4 space-y-4">
+              {upcoming.slice(0, 3).map((session) => (
+                <div key={session.id} className="rounded-lg border bg-background p-3">
+                  <p className="font-medium text-sm">{field(session, "title")}</p>
+                  {session.scheduled_at && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {formatDate(session.scheduled_at)}
+                    </p>
+                  )}
+                  {field(session, "description") && (
+                    <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
+                      {field(session, "description")}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Lines k="live_schedule" compact className="mt-4 text-muted-foreground" />
+          )}
         </aside>
       </section>
     </>
