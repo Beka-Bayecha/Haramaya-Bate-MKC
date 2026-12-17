@@ -163,6 +163,11 @@ export const en = {
   "live.notSet": "The live stream link has not been added yet.",
   "live.schedule": "Stream schedule",
   "live.openExternal": "Open the stream in a new tab",
+  "live.googleMeet": "Join via Google Meet",
+  "live.googleMeetDesc": "Click the button below to join the live service on Google Meet.",
+  "live.joinMeeting": "Join the meeting",
+  "live.meetingNotSet": "No meeting link has been set yet. Check back when a service is scheduled.",
+  "live.or": "or watch the stream below",
 
   "events.title": "Events and Conferences",
   "events.subtitle": "Gatherings, conferences and special services.",
@@ -334,6 +339,7 @@ export const en = {
   "admin.content.address": "Church address",
   "admin.content.service_times": "Service times",
   "admin.content.live_schedule": "Live stream schedule",
+  "admin.content.google_meet_url": "Google Meet link",
   "admin.content.giving_intro": "Giving introduction",
   "admin.content.giving_note": "Giving note",
 

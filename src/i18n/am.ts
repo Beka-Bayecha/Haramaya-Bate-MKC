@@ -163,6 +163,11 @@ export const am: Dict = {
   "live.notSet": "የቀጥታ ስርጭቱ ማስፈንጠሪያ እስካሁን አልተጨመረም።",
   "live.schedule": "የስርጭት መርሐ ግብር",
   "live.openExternal": "ስርጭቱን በአዲስ ገጽ ይክፈቱ",
+  "live.googleMeet": "በGoogle Meet ይቀላቀሉ",
+  "live.googleMeetDesc": "ቀጥታ አገልግሎቱን በGoogle Meet ለመከታተል ከታቹ ያለውን ቁልፍ ይጫኑ።",
+  "live.joinMeeting": "ስብሰባ ይቀላቀሉ",
+  "live.meetingNotSet": "የስብሰባ ማስፈንጠሪያ እስካሁን አልተጨመረም። ፕሮግራሙ ሲዘጋጅ ተመልሰው ያረጋግጡ።",
+  "live.or": "ወይም ከታቹ ስርጭቱን ይመልከቱ",
 
   "events.title": "ዝግጅቶችና ኮንፈረንሶች",
   "events.subtitle": "ጉባኤዎች፣ ኮንፈረንሶችና ልዩ አገልግሎቶች።",
@@ -331,6 +336,7 @@ export const am: Dict = {
   "admin.content.address": "የቤተ ክርስቲያኑ አድራሻ",
   "admin.content.service_times": "የአገልግሎት ሰዓታት",
   "admin.content.live_schedule": "የቀጥታ ስርጭት ፕሮግራም",
+  "admin.content.google_meet_url": "የGoogle Meet ማስፈንጠሪያ",
   "admin.content.giving_intro": "የልገሳ መግቢያ",
   "admin.content.giving_note": "የልገሳ ማስታወሻ",
 

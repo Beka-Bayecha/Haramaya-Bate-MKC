@@ -164,6 +164,11 @@ export const om: Dict = {
   "live.notSet": "Geessituun tamsaasa kallattii hanga ammaatti hin galfamne.",
   "live.schedule": "Sagantaa tamsaasaa",
   "live.openExternal": "Tamsaasa fuula haaraa irratti banaa",
+  "live.googleMeet": "Google Meet irratti seenaa",
+  "live.googleMeetDesc": "Tajaajila kallattii Google Meet irratti hordofuuf gadii tuqaa.",
+  "live.joinMeeting": "Walga'ii seenaa",
+  "live.meetingNotSet": "Geessituun walga'ii hanga ammaatti hin galfamne. Sagantaan yoo qophaa'e irra deebi'aa ilaalaa.",
+  "live.or": "ykn tamsaasa gadii daawwadhaa",
 
   "events.title": "Sagantaalee fi Konfaransii",
   "events.subtitle": "Walga'iiwwan, konfaransii fi tajaajiloota addaa.",
@@ -337,6 +342,7 @@ export const om: Dict = {
   "admin.content.address": "Teessoo waldaa",
   "admin.content.service_times": "Yeroo tajaajilaa",
   "admin.content.live_schedule": "Sagantaa tamsaasa kallattii",
+  "admin.content.google_meet_url": "Geessituu Google Meet",
   "admin.content.giving_intro": "Seensa waa'ee kennaa",
   "admin.content.giving_note": "Yaadannoo waa'ee kennaa",
 

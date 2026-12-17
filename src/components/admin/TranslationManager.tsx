@@ -103,6 +103,7 @@ const FIELD_LABELS: Record<string, TKey> = {
   address: "admin.content.address",
   service_times: "admin.content.service_times",
   live_schedule: "admin.content.live_schedule",
+  google_meet_url: "admin.content.google_meet_url",
   giving_intro: "admin.content.giving_intro",
   giving_note: "admin.content.giving_note",
 };
