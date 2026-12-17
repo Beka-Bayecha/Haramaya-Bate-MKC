@@ -9,7 +9,7 @@ const schema = z.object({
   subject: z.string().trim().max(200),
   message: z.string().trim().min(1).max(4000),
   confidential: z.boolean(),
-  lang: z.enum(["en", "om", "am"]),
+  lang: z.enum(["en", "ao", "am", "om"]),
 });
 
 /** Stores a prayer request or contact message. Visitors can never read these back. */

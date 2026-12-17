@@ -26,8 +26,9 @@ function PublicContentPage() {
     );
   }
 
-  const title = page[`title_${lang}`] || page.title_en;
-  const body = page[`body_${lang}`] || page.body_en;
+  const dbLang = lang === "ao" ? "om" : lang;
+  const title = page[`title_${dbLang}`] || page.title_en;
+  const body = page[`body_${dbLang}`] || page.body_en;
 
   return (
     <main className="container-page min-h-[55vh] py-16 sm:py-24">

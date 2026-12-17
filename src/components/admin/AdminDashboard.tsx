@@ -170,23 +170,23 @@ const CONTENT_TABLES: Partial<Record<ModuleId, CmsTable>> = {
 
 const TRANSLATED_FIELDS: Field[] = [
   { key: "title_en", label: "English title", required: true },
-  { key: "title_ao", label: "Afaan Oromo title" },
+  { key: "title_om", label: "Afaan Oromo title" },
   { key: "title_am", label: "Amharic title" },
   { key: "description_en", label: "English description", kind: "textarea" },
-  { key: "description_ao", label: "Afaan Oromo description", kind: "textarea" },
+  { key: "description_om", label: "Afaan Oromo description", kind: "textarea" },
   { key: "description_am", label: "Amharic description", kind: "textarea" },
 ];
 
 const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
   pages: [
     { key: "slug_en", label: "English URL slug", required: true },
-    { key: "slug_ao", label: "Afaan Oromo URL slug" },
+    { key: "slug_om", label: "Afaan Oromo URL slug" },
     { key: "slug_am", label: "Amharic URL slug" },
     { key: "title_en", label: "English title", required: true },
-    { key: "title_ao", label: "Afaan Oromo title" },
+    { key: "title_om", label: "Afaan Oromo title" },
     { key: "title_am", label: "Amharic title" },
     { key: "body_en", label: "English page content", kind: "textarea" },
-    { key: "body_ao", label: "Afaan Oromo page content", kind: "textarea" },
+    { key: "body_om", label: "Afaan Oromo page content", kind: "textarea" },
     { key: "body_am", label: "Amharic page content", kind: "textarea" },
   ],
   sermons: [
@@ -225,13 +225,13 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
   ],
   leadership: [
     { key: "title_en", label: "Full name (English)", required: true },
-    { key: "title_ao", label: "Full name (Afaan Oromo)" },
+    { key: "title_om", label: "Full name (Afaan Oromo)" },
     { key: "title_am", label: "Full name (Amharic)" },
     { key: "description_en", label: "English description", kind: "textarea" },
-    { key: "description_ao", label: "Afaan Oromo description", kind: "textarea" },
+    { key: "description_om", label: "Afaan Oromo description", kind: "textarea" },
     { key: "description_am", label: "Amharic description", kind: "textarea" },
     { key: "role_en", label: "English position" },
-    { key: "role_ao", label: "Afaan Oromo position" },
+    { key: "role_om", label: "Afaan Oromo position" },
     { key: "role_am", label: "Amharic position" },
     { key: "phone", label: "Phone number" },
     { key: "email", label: "Email address" },
@@ -239,10 +239,10 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
   ],
   community_posts: [
     { key: "title_en", label: "Category / title (English)", required: true },
-    { key: "title_ao", label: "Category / title (Afaan Oromo)" },
+    { key: "title_om", label: "Category / title (Afaan Oromo)" },
     { key: "title_am", label: "Category / title (Amharic)" },
     { key: "description_en", label: "English description", kind: "textarea" },
-    { key: "description_ao", label: "Afaan Oromo description", kind: "textarea" },
+    { key: "description_om", label: "Afaan Oromo description", kind: "textarea" },
     { key: "description_am", label: "Amharic description", kind: "textarea" },
     { key: "author", label: "Author name" },
     { key: "posted_date", label: "Post date", kind: "date" },
@@ -257,10 +257,10 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
   ],
   live_sessions: [
     { key: "title_en", label: "Session title (English)", required: true },
-    { key: "title_ao", label: "Session title (Afaan Oromo)" },
+    { key: "title_om", label: "Session title (Afaan Oromo)" },
     { key: "title_am", label: "Session title (Amharic)" },
     { key: "description_en", label: "Description (English)", kind: "textarea" },
-    { key: "description_ao", label: "Description (Afaan Oromo)", kind: "textarea" },
+    { key: "description_om", label: "Description (Afaan Oromo)", kind: "textarea" },
     { key: "description_am", label: "Description (Amharic)", kind: "textarea" },
     { key: "stream_url", label: "Stream link (Google Meet, YouTube, etc.)", kind: "url", required: true },
     { key: "scheduled_at", label: "Scheduled date & time", kind: "datetime-local" },
@@ -812,13 +812,13 @@ export function AdminDashboard() {
             slugify(textValue("slug_en") || textValue("title_en")) || `page-${Date.now()}`;
           const payload: Database["public"]["Tables"]["site_pages"]["Insert"] = {
             slug_en: englishSlug,
-            slug_ao: slugify(textValue("slug_ao") || textValue("title_ao")) || englishSlug,
+            slug_om: slugify(textValue("slug_om") || textValue("title_om")) || englishSlug,
             slug_am: slugify(textValue("slug_am") || textValue("title_am")) || englishSlug,
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             body_en: textValue("body_en"),
-            body_ao: textValue("body_ao"),
+            body_om: textValue("body_om"),
             body_am: textValue("body_am"),
             published,
             published_at: published ? new Date().toISOString() : null,
@@ -832,10 +832,10 @@ export function AdminDashboard() {
         case "sermons": {
           const payload: Database["public"]["Tables"]["sermons"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             speaker: textValue("speaker"),
             bible_reference: textValue("bible_reference"),
@@ -855,10 +855,10 @@ export function AdminDashboard() {
         case "events": {
           const payload: Database["public"]["Tables"]["events"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             location: textValue("location"),
             starts_at: dateValue("starts_at"),
@@ -875,10 +875,10 @@ export function AdminDashboard() {
         case "ministries": {
           const payload: Database["public"]["Tables"]["ministries"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             leader_id: textValue("leader_id") || null,
             image_url: textValue("image_url") || null,
@@ -899,10 +899,10 @@ export function AdminDashboard() {
             // Editing: update the first URL only (single record)
             const payload: Database["public"]["Tables"]["gallery_images"]["Insert"] = {
               title_en: textValue("title_en"),
-              title_ao: textValue("title_ao"),
+              title_om: textValue("title_om"),
               title_am: textValue("title_am"),
               description_en: textValue("description_en"),
-              description_ao: textValue("description_ao"),
+              description_om: textValue("description_om"),
               description_am: textValue("description_am"),
               album: textValue("album") || "General",
               media_type: textValue("media_type") || "image",
@@ -916,10 +916,10 @@ export function AdminDashboard() {
             const urlsToInsert = imageUrls.length > 0 ? imageUrls : [null];
             const inserts = urlsToInsert.map((url, idx) => ({
               title_en: textValue("title_en"),
-              title_ao: textValue("title_ao"),
+              title_om: textValue("title_om"),
               title_am: textValue("title_am"),
               description_en: textValue("description_en"),
-              description_ao: textValue("description_ao"),
+              description_om: textValue("description_om"),
               description_am: textValue("description_am"),
               album: textValue("album") || "General",
               media_type: textValue("media_type") || "image",
@@ -935,10 +935,10 @@ export function AdminDashboard() {
         case "announcements": {
           const payload: Database["public"]["Tables"]["announcements"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             published_at: dateValue("published_at"),
             expires_at: dateValue("expires_at"),
@@ -954,13 +954,13 @@ export function AdminDashboard() {
         case "leaders": {
           const payload: Database["public"]["Tables"]["leaders"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             role_en: textValue("role_en"),
-            role_ao: textValue("role_ao"),
+            role_om: textValue("role_om"),
             role_am: textValue("role_am"),
             phone: textValue("phone"),
             email: textValue("email"),
@@ -976,10 +976,10 @@ export function AdminDashboard() {
         case "community_posts": {
           const payload: Database["public"]["Tables"]["community_posts"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             author: textValue("author"),
             posted_date: textValue("posted_date") || null,
@@ -995,10 +995,10 @@ export function AdminDashboard() {
         case "weekly_programs": {
           const payload: Database["public"]["Tables"]["weekly_programs"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             day_of_week: textValue("day_of_week"),
             program_time: textValue("program_time"),
@@ -1020,10 +1020,10 @@ export function AdminDashboard() {
           }
           const payload: Database["public"]["Tables"]["live_sessions"]["Insert"] = {
             title_en: textValue("title_en"),
-            title_ao: textValue("title_ao"),
+            title_om: textValue("title_om"),
             title_am: textValue("title_am"),
             description_en: textValue("description_en"),
-            description_ao: textValue("description_ao"),
+            description_om: textValue("description_om"),
             description_am: textValue("description_am"),
             stream_url: textValue("stream_url"),
             scheduled_at: dateValue("scheduled_at"),
@@ -2366,7 +2366,7 @@ function FieldEditor({
   const fieldKind = uploadField.kind;
   if (
     section === "community_posts" &&
-    (field.key === "title_en" || field.key === "title_ao" || field.key === "title_am")
+    (field.key === "title_en" || field.key === "title_om" || field.key === "title_am")
   ) {
     const langKey = field.key.slice("title_".length) as "en" | "om" | "am";
     return (

@@ -3,8 +3,8 @@ import { en, type TKey } from "@/i18n/en";
 import { ao } from "@/i18n/ao";
 import type { Lang } from "@/lib/prefs";
 
-export function renderErrorPage(lang: Lang): string {
-  const dict = { en, ao, am }[lang];
+export function renderErrorPage(lang: Lang = "en"): string {
+  const dict = { en, ao, am }[lang] ?? en;
   const t = (key: TKey) => dict[key];
   const title = t("common.errorTitle");
   const description = t("common.errorText");

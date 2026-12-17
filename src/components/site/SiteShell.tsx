@@ -280,7 +280,7 @@ function Header() {
               {/* Header */}
               <div className="flex items-center gap-3 border-b bg-gradient-to-r from-brand/5 to-sky/5 px-5 py-4">
                 <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-2xl ring-1 ring-border">
-                  <img src="/favicon.png" alt="" className="size-full object-contain" />
+                  <img src="/MKC Logo.png" alt="" className="size-full object-contain" />
                 </span>
                 <div className="min-w-0">
                   <SheetTitle className="truncate text-sm font-bold leading-tight">

@@ -26,11 +26,15 @@ describe("localized content", () => {
     }
   });
 
-  it("renders server error pages in the requested language", () => {
+  it("renders server error pages in the requested language and defaults to English", () => {
     const page = renderErrorPage("am");
 
     expect(page).toContain('<html lang="am">');
     expect(page).toContain(am["common.errorTitle"]);
     expect(page).not.toContain(en["common.errorTitle"]);
+
+    const fallback = renderErrorPage();
+    expect(fallback).toContain('<html lang="en">');
+    expect(fallback).toContain(en["common.errorTitle"]);
   });
 });

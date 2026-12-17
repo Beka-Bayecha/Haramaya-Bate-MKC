@@ -47,13 +47,16 @@ export function I18nProvider({
       pick,
       field: (row, name) => {
         const r = row as Record<string, unknown>;
-        const read = (l: Lang) => {
-          const x = r[`${name}_${l}`];
+        const read = (col: string) => {
+          const x = r[col];
           return typeof x === "string" ? x : "";
         };
         return (
-          pick({ en: read("en"), ao: read("ao"), am: read("am") }) ||
-          dict["common.translationUnavailable"]
+          pick({
+            en: read(`${name}_en`),
+            ao: read(`${name}_ao`) || read(`${name}_om`),
+            am: read(`${name}_am`),
+          }) || dict["common.translationUnavailable"]
         );
       },
       formatDate: (v) => {

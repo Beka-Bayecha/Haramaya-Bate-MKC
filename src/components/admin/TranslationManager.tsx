@@ -19,7 +19,7 @@ type ContentRow = {
   translatable: boolean;
   sort_order: number;
   value_en: string;
-  value_ao: string;
+  value_om: string;
   value_am: string;
 };
 
@@ -42,21 +42,21 @@ type DynamicRow = {
   table: CollectionTable;
   id: string;
   title_en: string;
-  title_ao: string;
+  title_om: string;
   title_am: string;
   description_en: string;
-  description_ao: string;
+  description_om: string;
   description_am: string;
   role_en: string;
-  role_ao: string;
+  role_om: string;
   role_am: string;
   published: boolean;
   sort_order: number;
 };
 
-type RawDynamicRow = Omit<DynamicRow, "table" | "role_en" | "role_ao" | "role_am"> & {
+type RawDynamicRow = Omit<DynamicRow, "table" | "role_en" | "role_om" | "role_am"> & {
   role_en?: string | null;
-  role_ao?: string | null;
+  role_om?: string | null;
   role_am?: string | null;
 };
 
@@ -110,7 +110,7 @@ const FIELD_LABELS: Record<string, TKey> = {
 
 function getTranslation(row: ContentRow, lang: Lang): string {
   if (lang === "en") return row.value_en;
-  if (lang === "ao") return row.value_ao;
+  if (lang === "ao") return row.value_om;
   return row.value_am;
 }
 
@@ -121,17 +121,17 @@ function getDynamicField(
 ): string {
   if (field === "title") {
     if (lang === "en") return row.title_en;
-    if (lang === "ao") return row.title_ao;
+    if (lang === "ao") return row.title_om;
     return row.title_am;
   }
   if (field === "description") {
     if (lang === "en") return row.description_en;
-    if (lang === "ao") return row.description_ao;
+    if (lang === "ao") return row.description_om;
     return row.description_am;
   }
   if (row.table !== "leaders") return "";
   if (lang === "en") return row.role_en;
-  if (lang === "ao") return row.role_ao;
+  if (lang === "ao") return row.role_om;
   return row.role_am;
 }
 
@@ -140,13 +140,13 @@ function normalizeDynamicRows(table: CollectionTable, rows: RawDynamicRow[]): Dy
     table,
     id: row.id,
     title_en: row.title_en,
-    title_ao: row.title_ao,
+    title_om: row.title_om,
     title_am: row.title_am,
     description_en: row.description_en,
-    description_ao: row.description_ao,
+    description_om: row.description_om,
     description_am: row.description_am,
     role_en: row.role_en ?? "",
-    role_ao: row.role_ao ?? "",
+    role_om: row.role_om ?? "",
     role_am: row.role_am ?? "",
     published: row.published,
     sort_order: row.sort_order,
@@ -206,7 +206,7 @@ export function TranslationManager() {
         await Promise.all([
           supabase
             .from("site_content")
-            .select("key,section,label,kind,translatable,sort_order,value_en,value_ao,value_am")
+            .select("key,section,label,kind,translatable,sort_order,value_en,value_om,value_am")
             .eq("translatable", true)
             .order("section")
             .order("sort_order")
@@ -214,49 +214,49 @@ export function TranslationManager() {
           supabase
             .from("ministries")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
             .from("leaders")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,role_en,role_ao,role_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,role_en,role_om,role_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
             .from("sermons")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
             .from("events")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
             .from("gallery_images")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
             .from("announcements")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
             .from("community_posts")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
           supabase
             .from("weekly_programs")
             .select(
-              "id,title_en,title_ao,title_am,description_en,description_ao,description_am,published,sort_order",
+              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
             )
             .order("sort_order"),
         ]);
@@ -332,7 +332,7 @@ export function TranslationManager() {
       targetLang === "en"
         ? { value_en: nextValue }
         : targetLang === "ao"
-          ? { value_ao: nextValue }
+          ? { value_om: nextValue }
           : { value_am: nextValue };
 
     setSavingKey(draftId);
@@ -377,13 +377,13 @@ export function TranslationManager() {
       targetLang === "en"
         ? { title_en: title, description_en: description }
         : targetLang === "ao"
-          ? { title_ao: title, description_ao: description }
+          ? { title_om: title, description_om: description }
           : { title_am: title, description_am: description };
     const roleTranslation =
       targetLang === "en"
         ? { role_en: role }
         : targetLang === "ao"
-          ? { role_ao: role }
+          ? { role_om: role }
           : { role_am: role };
 
     setSavingKey(baseId);

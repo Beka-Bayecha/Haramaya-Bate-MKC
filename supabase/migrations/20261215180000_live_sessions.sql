@@ -2,10 +2,10 @@
 create table if not exists public.live_sessions (
   id uuid primary key default gen_random_uuid(),
   title_en text not null default '',
-  title_ao text not null default '',
+  title_om text not null default '',
   title_am text not null default '',
   description_en text not null default '',
-  description_ao text not null default '',
+  description_om text not null default '',
   description_am text not null default '',
   stream_url text not null default '',       -- Google Meet, YouTube, or any URL
   scheduled_at timestamptz,                  -- optional: when the session starts
