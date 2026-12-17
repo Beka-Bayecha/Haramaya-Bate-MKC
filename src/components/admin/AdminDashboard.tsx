@@ -180,13 +180,13 @@ const TRANSLATED_FIELDS: Field[] = [
 const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
   pages: [
     { key: "slug_en", label: "English URL slug", required: true },
-    { key: "slug_om", label: "Afaan Oromo URL slug" },
+    { key: "slug_ao", label: "Afaan Oromo URL slug" },
     { key: "slug_am", label: "Amharic URL slug" },
     { key: "title_en", label: "English title", required: true },
     { key: "title_ao", label: "Afaan Oromo title" },
     { key: "title_am", label: "Amharic title" },
     { key: "body_en", label: "English page content", kind: "textarea" },
-    { key: "body_om", label: "Afaan Oromo page content", kind: "textarea" },
+    { key: "body_ao", label: "Afaan Oromo page content", kind: "textarea" },
     { key: "body_am", label: "Amharic page content", kind: "textarea" },
   ],
   sermons: [
@@ -812,13 +812,13 @@ export function AdminDashboard() {
             slugify(textValue("slug_en") || textValue("title_en")) || `page-${Date.now()}`;
           const payload: Database["public"]["Tables"]["site_pages"]["Insert"] = {
             slug_en: englishSlug,
-            slug_om: slugify(textValue("slug_om") || textValue("title_ao")) || englishSlug,
+            slug_ao: slugify(textValue("slug_ao") || textValue("title_ao")) || englishSlug,
             slug_am: slugify(textValue("slug_am") || textValue("title_am")) || englishSlug,
             title_en: textValue("title_en"),
             title_ao: textValue("title_ao"),
             title_am: textValue("title_am"),
             body_en: textValue("body_en"),
-            body_om: textValue("body_om"),
+            body_ao: textValue("body_ao"),
             body_am: textValue("body_am"),
             published,
             published_at: published ? new Date().toISOString() : null,

@@ -509,14 +509,14 @@ export type Database = {
         Row: {
           body_am: string
           body_en: string
-          body_om: string
+          body_ao: string
           created_at: string
           id: string
           published: boolean
           published_at: string | null
           slug_am: string
           slug_en: string
-          slug_om: string
+          slug_ao: string
           title_am: string
           title_en: string
           title_ao: string
@@ -526,14 +526,14 @@ export type Database = {
         Insert: {
           body_am?: string
           body_en?: string
-          body_om?: string
+          body_ao?: string
           created_at?: string
           id?: string
           published?: boolean
           published_at?: string | null
           slug_am?: string
           slug_en?: string
-          slug_om?: string
+          slug_ao?: string
           title_am?: string
           title_en?: string
           title_ao?: string
@@ -542,14 +542,14 @@ export type Database = {
         Update: {
           body_am?: string
           body_en?: string
-          body_om?: string
+          body_ao?: string
           created_at?: string
           id?: string
           published?: boolean
           published_at?: string | null
           slug_am?: string
           slug_en?: string
-          slug_om?: string
+          slug_ao?: string
           title_am?: string
           title_en?: string
           title_ao?: string
