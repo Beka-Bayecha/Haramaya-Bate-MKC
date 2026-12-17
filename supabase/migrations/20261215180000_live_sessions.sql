@@ -22,6 +22,14 @@ grant all on public.live_sessions to service_role;
 
 alter table public.live_sessions enable row level security;
 
+-- Drop old policies if they exist to avoid conflicts
+drop policy if exists "Public reads published live_sessions" on public.live_sessions;
+drop policy if exists "Staff reads live_sessions" on public.live_sessions;
+drop policy if exists "Staff insert live_sessions" on public.live_sessions;
+drop policy if exists "Staff update live_sessions" on public.live_sessions;
+drop policy if exists "Staff delete live_sessions" on public.live_sessions;
+
+-- Create policies fresh
 create policy "Public reads published live_sessions" on public.live_sessions
   for select to anon using (published);
 
@@ -55,9 +63,12 @@ create policy "Staff delete live_sessions" on public.live_sessions
     or (select public.has_role((select auth.uid()), 'editor'))
   );
 
+drop trigger if exists live_sessions_touch on public.live_sessions;
 create trigger live_sessions_touch
   before update on public.live_sessions
   for each row execute function public.touch_updated_at();
 
+drop index if exists live_sessions_scheduled_idx;
+drop index if exists live_sessions_live_idx;
 create index live_sessions_scheduled_idx on public.live_sessions (scheduled_at desc);
 create index live_sessions_live_idx on public.live_sessions (is_live) where is_live = true;
