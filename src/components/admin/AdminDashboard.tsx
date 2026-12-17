@@ -780,7 +780,11 @@ export function AdminDashboard() {
     const table = CONTENT_TABLES[section];
     if (!table) return;
     if (!textValue("title_en")) {
-      setRecordError("Please enter an English title.");
+      setRecordError(
+        section === "gallery"
+          ? "Please enter an album/title name (English) so the photos can be labelled."
+          : "Please enter an English title.",
+      );
       return;
     }
 
@@ -994,7 +998,16 @@ export function AdminDashboard() {
           break;
         }
       }
-      setNotice(editingId ? "Changes saved." : "Content created.");
+      const galleryCount = section === "gallery" && !editingId
+        ? Math.max(1, textValue("image_url").split(",").filter(Boolean).length)
+        : 0;
+      setNotice(
+        editingId
+          ? "Changes saved."
+          : galleryCount > 0
+            ? `${galleryCount} photo(s) added to gallery.`
+            : "Content created.",
+      );
       closeForm();
       await refreshRecords();
       void queryClient.invalidateQueries({ queryKey: ["public-data"] });
@@ -2361,8 +2374,8 @@ function FieldEditor({
                   className="sr-only"
                   disabled={busy}
                   onChange={(event) => {
-                    // Piggyback on the existing uploadMedia handler, then place URL in the right slot
-                    const slotField: Field = { ...field, key: `image_url_slot_${i}` };
+                    // Pass a slot field with kind:"image" so uploadMedia handles it correctly
+                    const slotField: Field = { key: `image_url_slot_${i}`, label: `Image ${i + 1}`, kind: "image" };
                     onUpload(slotField, event);
                   }}
                 />
