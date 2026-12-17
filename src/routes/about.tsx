@@ -37,7 +37,7 @@ function Page() {
           </div>
         </div>
         <img
-          src="/images/mkc image .jpg"
+          src="/images/mkc.png"
           alt="Harayama Bate MKC Church building"
           width={3060}
           height={4080}

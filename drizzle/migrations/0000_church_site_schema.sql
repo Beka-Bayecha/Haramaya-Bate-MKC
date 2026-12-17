@@ -43,7 +43,7 @@ create table public.site_content (
   kind text not null default 'text',
   translatable boolean not null default true,
   value_en text not null default '',
-  value_om text not null default '',
+  value_ao text not null default '',
   value_am text not null default '',
   sort_order integer not null default 0,
   updated_at timestamptz not null default now()
@@ -66,10 +66,10 @@ begin
       create table public.%1$I (
         id uuid primary key default gen_random_uuid(),
         title_en text not null default '',
-        title_om text not null default '',
+        title text not null default '',
         title_am text not null default '',
         description_en text not null default '',
-        description_om text not null default '',
+        description text not null default '',
         description_am text not null default '',
         image_url text,
         sort_order integer not null default 0,
@@ -96,7 +96,7 @@ begin
   end loop;
 end $$;
 
-alter table public.leaders add column role_en text not null default '', add column role_om text not null default '', add column role_am text not null default '';
+alter table public.leaders add column role_en text not null default '', add column role text not null default '', add column role_am text not null default '';
 alter table public.sermons add column speaker text not null default '', add column video_url text, add column sermon_date date;
 alter table public.events add column location text not null default '', add column starts_at timestamptz, add column ends_at timestamptz;
 create index sermons_date_idx on public.sermons (sermon_date desc);
@@ -159,7 +159,7 @@ create policy "Admins delete media" on storage.objects for delete to authenticat
   using (bucket_id = 'media' and (select public.has_role((select auth.uid()), 'admin')));
 
 -- Seed: editable text slots (empty until the church provides the real wording)
-insert into public.site_content (key, section, label, kind, translatable, sort_order, value_en, value_om, value_am) values
+insert into public.site_content (key, section, label, kind, translatable, sort_order, value_en, value_ao, value_am) values
   ('church_name', 'general', 'Church name', 'text', true, 1, 'Harayama Bate MKC Church', 'Harayama Bate MKC Church', 'Harayama Bate MKC Church'),
   ('church_tagline', 'general', 'Short tagline under the name', 'text', true, 2, 'Masarata Kristoos Church', 'Masarata Kristoos Church', 'Masarata Kristoos Church'),
   ('hero_title', 'home', 'Home: main welcome heading', 'text', true, 10, '', '', ''),
@@ -192,7 +192,7 @@ insert into public.site_content (key, section, label, kind, translatable, sort_o
   ('instagram_url', 'social', 'Instagram link', 'url', false, 83, '', '', '');
 
 -- Seed: sample ministries and gallery photos (replace from the admin area)
-insert into public.ministries (title_en, title_om, title_am, image_url, sort_order) values
+insert into public.ministries (title_en, title_ao, title_am, image_url, sort_order) values
   ('Worship & Choir', 'Waaqeffannaa fi Faarfannaa', 'አምልኮና መዘምራን', '/images/choir.jpg', 1),
   ('Children', 'Tajaajila Daa''immanii', 'የልጆች አገልግሎት', '/images/children.jpg', 2),
   ('Youth', 'Tajaajila Dargaggootaa', 'የወጣቶች አገልግሎት', '/images/youth.jpg', 3),
@@ -200,7 +200,7 @@ insert into public.ministries (title_en, title_om, title_am, image_url, sort_ord
   ('Bible Study', 'Qo''annoo Macaafa Qulqulluu', 'የመጽሐፍ ቅዱስ ጥናት', '/images/bible-study.jpg', 5),
   ('Community Outreach', 'Tajaajila Hawaasaa', 'የማኅበረሰብ አገልግሎት', '/images/outreach.jpg', 6);
 
-insert into public.gallery_images (title_en, title_om, title_am, image_url, sort_order) values
+insert into public.gallery_images (title_en, title_ao, title_am, image_url, sort_order) values
   ('Worship', 'Waaqeffannaa', 'አምልኮ', '/images/hero-worship.jpg', 1),
   ('Choir', 'Faarfattoota', 'መዘምራን', '/images/choir.jpg', 2),
   ('Fellowship', 'Tokkummaa Obbolummaa', 'ኅብረት', '/images/fellowship.jpg', 3),

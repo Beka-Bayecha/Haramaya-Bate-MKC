@@ -19,7 +19,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           expires_at: string | null
           id: string
           image_url: string | null
@@ -28,7 +28,7 @@ export type Database = {
           sort_order: number
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -36,7 +36,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           expires_at?: string | null
           id?: string
           image_url?: string | null
@@ -45,14 +45,14 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           expires_at?: string | null
           id?: string
           image_url?: string | null
@@ -61,7 +61,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -108,7 +108,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           ends_at: string | null
           id: string
           image_url: string | null
@@ -118,7 +118,7 @@ export type Database = {
           starts_at: string | null
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -126,7 +126,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           ends_at?: string | null
           id?: string
           image_url?: string | null
@@ -136,14 +136,14 @@ export type Database = {
           starts_at?: string | null
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           ends_at?: string | null
           id?: string
           image_url?: string | null
@@ -153,7 +153,7 @@ export type Database = {
           starts_at?: string | null
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -164,7 +164,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           id: string
           image_url: string | null
           media_type: string
@@ -172,7 +172,7 @@ export type Database = {
           sort_order: number
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -181,7 +181,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           media_type?: string
@@ -189,7 +189,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
@@ -197,7 +197,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           media_type?: string
@@ -205,7 +205,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -215,7 +215,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           email: string
           id: string
           image_url: string | null
@@ -227,7 +227,7 @@ export type Database = {
           sort_order: number
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -235,7 +235,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           email?: string
           id?: string
           image_url?: string | null
@@ -247,14 +247,14 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           email?: string
           id?: string
           image_url?: string | null
@@ -266,7 +266,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -276,7 +276,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           id: string
           image_url: string | null
           leader_id: string | null
@@ -284,7 +284,7 @@ export type Database = {
           sort_order: number
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -292,7 +292,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           leader_id?: string | null
@@ -300,14 +300,14 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           leader_id?: string | null
@@ -315,7 +315,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -390,7 +390,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           id: string
           image_url: string | null
           published: boolean
@@ -399,7 +399,7 @@ export type Database = {
           speaker: string
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
           video_url: string | null
         }
@@ -411,7 +411,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           published?: boolean
@@ -420,7 +420,7 @@ export type Database = {
           speaker?: string
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
           video_url?: string | null
         }
@@ -431,7 +431,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           published?: boolean
@@ -440,7 +440,7 @@ export type Database = {
           speaker?: string
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
           video_url?: string | null
         }
@@ -457,7 +457,7 @@ export type Database = {
           updated_at: string
           value_am: string
           value_en: string
-          value_om: string
+          value_ao: string
         }
         ComputedFields: never
         Insert: {
@@ -470,7 +470,7 @@ export type Database = {
           updated_at?: string
           value_am?: string
           value_en?: string
-          value_om?: string
+          value_ao?: string
         }
         Update: {
           key?: string
@@ -482,7 +482,7 @@ export type Database = {
           updated_at?: string
           value_am?: string
           value_en?: string
-          value_om?: string
+          value_ao?: string
         }
         Relationships: []
       }
@@ -519,7 +519,7 @@ export type Database = {
           slug_om: string
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -536,7 +536,7 @@ export type Database = {
           slug_om?: string
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
@@ -552,7 +552,7 @@ export type Database = {
           slug_om?: string
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -563,7 +563,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           id: string
           image_url: string | null
           posted_date: string | null
@@ -571,7 +571,7 @@ export type Database = {
           sort_order: number
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -580,7 +580,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           posted_date?: string | null
@@ -588,7 +588,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
@@ -596,7 +596,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           posted_date?: string | null
@@ -604,7 +604,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -615,7 +615,7 @@ export type Database = {
           day_of_week: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           id: string
           image_url: string | null
           location: string
@@ -624,7 +624,7 @@ export type Database = {
           sort_order: number
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -633,7 +633,7 @@ export type Database = {
           day_of_week?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           location?: string
@@ -642,7 +642,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
@@ -650,7 +650,7 @@ export type Database = {
           day_of_week?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           image_url?: string | null
           location?: string
@@ -659,7 +659,7 @@ export type Database = {
           sort_order?: number
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []
@@ -669,7 +669,7 @@ export type Database = {
           created_at: string
           description_am: string
           description_en: string
-          description_om: string
+          description_ao: string
           id: string
           is_live: boolean
           published: boolean
@@ -678,7 +678,7 @@ export type Database = {
           stream_url: string
           title_am: string
           title_en: string
-          title_om: string
+          title_ao: string
           updated_at: string
         }
         ComputedFields: never
@@ -686,7 +686,7 @@ export type Database = {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           is_live?: boolean
           published?: boolean
@@ -695,14 +695,14 @@ export type Database = {
           stream_url?: string
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
           description_am?: string
           description_en?: string
-          description_om?: string
+          description_ao?: string
           id?: string
           is_live?: boolean
           published?: boolean
@@ -711,7 +711,7 @@ export type Database = {
           stream_url?: string
           title_am?: string
           title_en?: string
-          title_om?: string
+          title_ao?: string
           updated_at?: string
         }
         Relationships: []

@@ -30,13 +30,13 @@ alter table public.prayer_requests
 create table if not exists public.site_pages (
   id uuid primary key default gen_random_uuid(),
   slug_en text not null default '',
-  slug_om text not null default '',
+  slug text not null default '',
   slug_am text not null default '',
   title_en text not null default '',
-  title_om text not null default '',
+  title text not null default '',
   title_am text not null default '',
   body_en text not null default '',
-  body_om text not null default '',
+  body text not null default '',
   body_am text not null default '',
   published boolean not null default false,
   published_at timestamptz,
@@ -45,7 +45,7 @@ create table if not exists public.site_pages (
 );
 
 create unique index if not exists site_pages_slug_en_key on public.site_pages (slug_en) where slug_en <> '';
-create unique index if not exists site_pages_slug_om_key on public.site_pages (slug_om) where slug_om <> '';
+create unique index if not exists site_pages_slug_om_key on public.site_pages (slug_om) where slug <> '';
 create unique index if not exists site_pages_slug_am_key on public.site_pages (slug_am) where slug_am <> '';
 create trigger site_pages_touch before update on public.site_pages
   for each row execute function public.touch_updated_at();

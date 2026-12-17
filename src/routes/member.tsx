@@ -184,7 +184,7 @@ function Page() {
         <section className="space-y-8">
           <div className="flex items-center gap-4">
             <span className="grid size-16 shrink-0 place-items-center rounded-2xl shadow-lg shadow-navy/30">
-              <img src="/favicon.png" alt="" className="size-full object-contain" />
+              <img src="/MKC Logo.png" alt="" className="size-full object-contain" />
             </span>
             <div>
               <p className="font-display text-xl font-bold tracking-tight">

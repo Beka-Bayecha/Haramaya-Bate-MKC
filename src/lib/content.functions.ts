@@ -17,7 +17,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     weeklyPrograms,
     liveSessions,
   ] = await Promise.all([
-    sb.from("site_content").select("key,value_en,value_om,value_am"),
+    sb.from("site_content").select("key,value_en,value_ao,value_am"),
     sb.from("ministries").select("*").order("sort_order").order("created_at"),
     sb.from("leaders").select("*").order("sort_order").order("created_at"),
     sb
@@ -65,7 +65,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
   }
   const siteContent: Record<string, { en: string; om: string; am: string }> = {};
   for (const row of content.data ?? []) {
-    siteContent[row.key] = { en: row.value_en, om: row.value_om, am: row.value_am };
+    siteContent[row.key] = { en: row.value_en, om: row.value_ao, am: row.value_am };
   }
 
   // Engagement data (post reactions + comments). Optional: if the engagement
@@ -107,7 +107,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     announcements: announcements.data ?? [],
     communityPosts: communityPosts.data ?? [],
     weeklyPrograms: weeklyPrograms.data ?? [],
-    liveSessions: (liveSessions.data ?? []) as Array<{ id: string; title_en: string; title_om: string; title_am: string; description_en: string; description_om: string; description_am: string; stream_url: string; scheduled_at: string | null; is_live: boolean; published: boolean }>,
+    liveSessions: (liveSessions.data ?? []) as Array<{ id: string; title_en: string; title_ao: string; title_am: string; description_en: string; description_ao: string; description_am: string; stream_url: string; scheduled_at: string | null; is_live: boolean; published: boolean }>,
     reactions,
     comments: commentRows.data ?? [],
   };

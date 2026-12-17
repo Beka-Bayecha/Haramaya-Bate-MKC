@@ -1,19 +1,19 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { en, type TKey } from "./en";
-import { om } from "./om";
+import { ao } from "./ao";
 import { am } from "./am";
 import { selectLocalizedValue, type Localized } from "./helpers";
 import { saveLang, type Lang } from "@/lib/prefs";
 import { dateParts } from "@/lib/content";
 
-const dictionaries = { en, om, am } as const;
+const dictionaries = { en, ao, am } as const;
 
 interface I18nValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   /** Interface text. */
   t: (key: TKey) => string;
-  /** Picks only the visitor's language from a `{ en, om, am }` value. */
+  /** Picks only the visitor's language from a `{ en, ao, am }` value. */
   pick: (value: Localized | undefined) => string;
   /** Picks `<field>_<lang>` from a database row. */
   field: (row: object, name: string) => string;

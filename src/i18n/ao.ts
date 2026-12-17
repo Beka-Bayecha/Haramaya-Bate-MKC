@@ -1,6 +1,6 @@
 import type { Dict } from "./en";
 
-export const om: Dict = {
+export const ao: Dict = {
   "nav.home": "Jalqaba",
   "nav.about": "Waa'ee Keenya",
   "nav.aboutChurch": "Waa'ee Waldichaa",
