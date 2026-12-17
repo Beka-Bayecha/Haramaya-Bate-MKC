@@ -41,7 +41,7 @@ function Page() {
           alt="Harayama Bate MKC Church building"
           width={3060}
           height={4080}
-          className="aspect-4/3 w-full rounded-3xl object-cover shadow-lift"
+          className="w-full rounded-3xl object-cover object-center shadow-lift lg:sticky lg:top-24 lg:max-h-[70vh]"
         />
       </section>
     </>
