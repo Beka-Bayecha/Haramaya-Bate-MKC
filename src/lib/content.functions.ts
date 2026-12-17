@@ -45,7 +45,11 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
       .from("live_sessions")
       .select("*")
       .order("scheduled_at", { ascending: false, nullsFirst: false })
-      .limit(20),
+      .limit(20)
+      .then(
+        (r) => r,
+        () => ({ data: null, error: null }),
+      ),
   ]);
   const failed = [
     content,
@@ -57,11 +61,13 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     announcements,
     communityPosts,
     weeklyPrograms,
-    liveSessions,
   ].find((r) => r.error);
   if (failed?.error) {
     console.error("getPublicData failed", failed.error);
     throw new Error("Could not load site content");
+  }
+  if (liveSessions.error) {
+    console.warn("live_sessions unavailable; run the live sessions migration", liveSessions.error);
   }
   const siteContent: Record<string, { en: string; ao: string; am: string }> = {};
   for (const row of content.data ?? []) {
