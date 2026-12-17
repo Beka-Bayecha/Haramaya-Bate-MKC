@@ -872,22 +872,45 @@ export function AdminDashboard() {
           break;
         }
         case "gallery_images": {
-          const payload: Database["public"]["Tables"]["gallery_images"]["Insert"] = {
-            title_en: textValue("title_en"),
-            title_om: textValue("title_om"),
-            title_am: textValue("title_am"),
-            description_en: textValue("description_en"),
-            description_om: textValue("description_om"),
-            description_am: textValue("description_am"),
-            album: textValue("album") || "General",
-            media_type: textValue("media_type") || "image",
-            image_url: textValue("image_url") || null,
-            published,
-          };
-          const result = editingId
-            ? await supabase.from("gallery_images").update(payload).eq("id", editingId)
-            : await supabase.from("gallery_images").insert(payload);
-          if (result.error) throw result.error;
+          const rawUrls = textValue("image_url");
+          const imageUrls = rawUrls
+            ? rawUrls.split(",").map((u) => u.trim()).filter(Boolean)
+            : [];
+          if (editingId) {
+            // Editing: update the first URL only (single record)
+            const payload: Database["public"]["Tables"]["gallery_images"]["Insert"] = {
+              title_en: textValue("title_en"),
+              title_om: textValue("title_om"),
+              title_am: textValue("title_am"),
+              description_en: textValue("description_en"),
+              description_om: textValue("description_om"),
+              description_am: textValue("description_am"),
+              album: textValue("album") || "General",
+              media_type: textValue("media_type") || "image",
+              image_url: imageUrls[0] ?? null,
+              published,
+            };
+            const result = await supabase.from("gallery_images").update(payload).eq("id", editingId);
+            if (result.error) throw result.error;
+          } else {
+            // Creating: insert one record per uploaded image (or one blank if no images)
+            const urlsToInsert = imageUrls.length > 0 ? imageUrls : [null];
+            const inserts = urlsToInsert.map((url, idx) => ({
+              title_en: textValue("title_en"),
+              title_om: textValue("title_om"),
+              title_am: textValue("title_am"),
+              description_en: textValue("description_en"),
+              description_om: textValue("description_om"),
+              description_am: textValue("description_am"),
+              album: textValue("album") || "General",
+              media_type: textValue("media_type") || "image",
+              image_url: url,
+              sort_order: idx,
+              published,
+            }));
+            const result = await supabase.from("gallery_images").insert(inserts);
+            if (result.error) throw result.error;
+          }
           break;
         }
         case "announcements": {
@@ -1120,7 +1143,19 @@ export function AdminDashboard() {
         throw new Error("Cloudinary response did not include a secure media URL");
       }
 
-      setDraft((current) => ({ ...current, [field.key]: secureUrl }));
+      setDraft((current) => {
+        // Handle gallery multi-slot upload: image_url_slot_N → merge into image_url CSV
+        const slotMatch = field.key.match(/^image_url_slot_(\d)$/);
+        if (slotMatch) {
+          const slotIndex = parseInt(slotMatch[1] ?? "0", 10);
+          const existing = (current["image_url"] ?? "").split(",").map((u) => u.trim()).filter(Boolean);
+          const slots = Array.from({ length: 5 }, (_, i) => existing[i] ?? "");
+          slots[slotIndex] = secureUrl;
+          const merged = slots.filter(Boolean).join(",");
+          return { ...current, image_url: merged };
+        }
+        return { ...current, [field.key]: secureUrl };
+      });
       setNotice(`${field.label} uploaded.`);
     } catch (error) {
       console.error("Could not upload dashboard media to Cloudinary", error);
@@ -2271,6 +2306,72 @@ function FieldEditor({
         </div>
         <p className="text-xs font-normal text-muted-foreground">
           {COMMUNITY_CATEGORIES.find((category) => category[langKey] === value)?.hint ?? ""}
+        </p>
+      </div>
+    );
+  }
+  if (section === "gallery" && field.key === "image_url") {
+    // Multi-image upload: up to 5 images stored as comma-separated URLs
+    const urls = value ? value.split(",").map((u) => u.trim()).filter(Boolean) : [];
+    const slots = Array.from({ length: 5 }, (_, i) => urls[i] ?? "");
+
+    return (
+      <div className="space-y-3 text-sm font-medium md:col-span-2">
+        <p>{field.label} <span className="text-xs font-normal text-muted-foreground">(up to 5 images)</span></p>
+        <div className="grid grid-cols-5 gap-2">
+          {slots.map((url, i) => (
+            <div key={i} className="relative">
+              {/* Preview */}
+              <div className="relative mb-1.5 aspect-square overflow-hidden rounded-xl border bg-muted">
+                {url ? (
+                  <>
+                    <img
+                      src={resolveChurchImageUrl(url) ?? url}
+                      alt=""
+                      className="size-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      title="Remove"
+                      onClick={() => {
+                        const next = slots.map((s, j) => (j === i ? "" : s)).filter(Boolean);
+                        onChange(next.join(","));
+                      }}
+                      className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-black/60 text-white hover:bg-destructive"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </>
+                ) : (
+                  <div className="grid size-full place-items-center text-muted-foreground">
+                    <Images className="size-5" />
+                  </div>
+                )}
+              </div>
+              {/* Upload button for this slot */}
+              <label
+                className={`flex h-7 cursor-pointer items-center justify-center gap-1 rounded-lg border text-[11px] font-medium transition-colors hover:bg-secondary ${busy ? "pointer-events-none opacity-50" : ""}`}
+                title={`Upload image ${i + 1}`}
+              >
+                <Upload className="size-3" />
+                {url ? "Replace" : "Upload"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  disabled={busy}
+                  onChange={(event) => {
+                    // Piggyback on the existing uploadMedia handler, then place URL in the right slot
+                    const slotField: Field = { ...field, key: `image_url_slot_${i}` };
+                    onUpload(slotField, event);
+                  }}
+                />
+              </label>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {urls.filter(Boolean).length}/5 images added
         </p>
       </div>
     );
