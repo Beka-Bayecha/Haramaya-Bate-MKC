@@ -37,10 +37,10 @@ function Page() {
           </div>
         </div>
         <img
-          src="/images/fellowship.jpg"
-          alt=""
-          width={1472}
-          height={1104}
+          src="/images/mkc image .jpg"
+          alt="Harayama Bate MKC Church building"
+          width={3060}
+          height={4080}
           className="aspect-4/3 w-full rounded-3xl object-cover shadow-lift"
         />
       </section>
