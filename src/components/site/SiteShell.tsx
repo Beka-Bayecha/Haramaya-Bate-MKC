@@ -1,15 +1,24 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import {
+  Bell,
+  BookOpen,
+  CalendarDays,
   ChevronDown,
+  ChevronRight,
   Facebook,
   Globe,
+  HandHeart,
+  Images,
   Instagram,
   Mail,
   MapPin,
   Menu,
+  MessageCircle,
+  Mic2,
   Moon,
   Phone,
+  Radio,
   Send,
   Sun,
   Users,
@@ -58,7 +67,7 @@ export function Logo({ onDark }: { onDark?: boolean }) {
   return (
     <Link to="/" className="group flex min-w-0 items-center gap-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-full bg-transparent shadow-soft ring-1 ring-border transition-transform group-hover:scale-105">
-        <img src="/logo.png" alt="" width={44} height={44} className="size-11 object-contain" />
+        <img src="/MKC Logo.png" alt="" width={44} height={44} className="size-11 object-contain" />
       </span>
       <span className="min-w-0 leading-tight">
         <span
@@ -206,14 +215,20 @@ function NavDropdown({
 
 function Header() {
   const { t } = useI18n();
+  const { c } = useSite();
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+
+  const mobileNavLink =
+    "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors hover:bg-secondary data-[status=active]:bg-brand/10 data-[status=active]:text-brand";
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="container-page flex h-16 items-center gap-3">
         {/* Logo */}
         <Logo />
 
-        {/* Desktop nav — Home · Leadership · Community · More · About */}
+        {/* Desktop nav */}
         <nav aria-label={t("nav.menu")} className="ml-auto hidden items-center gap-0.5 lg:flex">
           <Link to="/" className={navLink} activeOptions={{ exact: true }}>
             {t("nav.home")}
@@ -255,79 +270,130 @@ function Header() {
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="flex w-[min(22rem,88vw)] flex-col gap-0 p-0">
-              <SheetTitle className="border-b px-6 py-5 font-display text-lg">
-                {t("nav.menu")}
-              </SheetTitle>
-              <nav className="flex-1 overflow-y-auto px-3 py-4">
+
+            {/* ── Modern mobile drawer ── */}
+            <SheetContent
+              side="right"
+              className="flex w-[min(20rem,92vw)] flex-col gap-0 overflow-hidden p-0"
+            >
+              {/* Header */}
+              <div className="flex items-center gap-3 border-b bg-gradient-to-r from-brand/5 to-sky/5 px-5 py-4">
+                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-2xl ring-1 ring-border">
+                  <img src="/favicon.png" alt="" className="size-full object-contain" />
+                </span>
+                <div className="min-w-0">
+                  <SheetTitle className="truncate text-sm font-bold leading-tight">
+                    {c("church_name") || "Harayama Bate MKC"}
+                  </SheetTitle>
+                  <p className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
+                    {c("church_tagline")}
+                  </p>
+                </div>
+              </div>
+
+              {/* Scrollable nav body */}
+              <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label={t("nav.menu")}>
+
+                {/* Home */}
                 <Link
                   to="/"
-                  onClick={() => setOpen(false)}
+                  onClick={close}
                   activeOptions={{ exact: true }}
-                  className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
+                  className={mobileNavLink}
                 >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                    <Radio className="size-4" />
+                  </span>
                   {t("nav.home")}
-                </Link>
-                <Link
-                  to="/leadership"
-                  onClick={() => setOpen(false)}
-                  className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
-                >
-                  {t("nav.leadership")}
+                  <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
                 </Link>
 
-                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <Link to="/leadership" onClick={close} className={mobileNavLink}>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-sky/10 text-sky">
+                    <Users className="size-4" />
+                  </span>
+                  {t("nav.leadership")}
+                  <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                </Link>
+
+                {/* Community section */}
+                <p className="mt-4 mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                   {t("nav.community")}
                 </p>
-                {COMMUNITY_LINKS.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
-                  >
-                    {t(item.label)}
-                  </Link>
-                ))}
+                <div className="space-y-0.5">
+                  {[
+                    { to: "/community-posts" as const, label: "nav.communityPosts" as TKey, icon: MessageCircle, color: "bg-purple-500/10 text-purple-500" },
+                    { to: "/announcements" as const, label: "nav.announcements" as TKey, icon: Bell, color: "bg-orange-500/10 text-orange-500" },
+                    { to: "/weekly-program" as const, label: "nav.weeklyProgram" as TKey, icon: CalendarDays, color: "bg-green-500/10 text-green-500" },
+                  ].map(({ to, label, icon: Icon, color }) => (
+                    <Link key={to} to={to} onClick={close} className={mobileNavLink}>
+                      <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}>
+                        <Icon className="size-4" />
+                      </span>
+                      {t(label)}
+                      <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                    </Link>
+                  ))}
+                </div>
 
-                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                {/* More section */}
+                <p className="mt-4 mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                   {t("nav.more")}
                 </p>
-                {MORE_LINKS.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
-                  >
-                    {t(item.label)}
-                  </Link>
-                ))}
+                <div className="space-y-0.5">
+                  {[
+                    { to: "/ministries" as const, label: "nav.ministries" as TKey, icon: HandHeart, color: "bg-pink-500/10 text-pink-500" },
+                    { to: "/sermons" as const, label: "nav.sermons" as TKey, icon: Mic2, color: "bg-indigo-500/10 text-indigo-500" },
+                    { to: "/events" as const, label: "nav.events" as TKey, icon: CalendarDays, color: "bg-cyan-500/10 text-cyan-500" },
+                    { to: "/gallery" as const, label: "nav.gallery" as TKey, icon: Images, color: "bg-amber-500/10 text-amber-500" },
+                    { to: "/giving" as const, label: "nav.giving" as TKey, icon: BookOpen, color: "bg-emerald-500/10 text-emerald-500" },
+                    { to: "/contact" as const, label: "nav.contact" as TKey, icon: Mail, color: "bg-sky-500/10 text-sky-500" },
+                  ].map(({ to, label, icon: Icon, color }) => (
+                    <Link key={to} to={to} onClick={close} className={mobileNavLink}>
+                      <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}>
+                        <Icon className="size-4" />
+                      </span>
+                      {t(label)}
+                      <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                    </Link>
+                  ))}
+                </div>
 
-                <p className="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                {/* About section */}
+                <p className="mt-4 mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                   {t("nav.about")}
                 </p>
-                {ABOUT_LINKS.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
-                  >
-                    {t(item.label)}
+                <div className="space-y-0.5">
+                  {ABOUT_LINKS.map((item) => (
+                    <Link key={item.to} to={item.to} onClick={close} className={mobileNavLink}>
+                      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+                        <ChevronRight className="size-4" />
+                      </span>
+                      {t(item.label)}
+                      <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                    </Link>
+                  ))}
+                  <Link to="/prayer" onClick={close} className={mobileNavLink}>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                      <BookOpen className="size-4" />
+                    </span>
+                    {t("nav.prayer")}
+                    <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
                   </Link>
-                ))}
-
-                <Link
-                  to="/prayer"
-                  onClick={() => setOpen(false)}
-                  className="mt-1 block rounded-xl px-3 py-2.5 text-base font-medium hover:bg-secondary data-[status=active]:bg-secondary data-[status=active]:text-brand"
-                >
-                  {t("nav.prayer")}
-                </Link>
+                </div>
               </nav>
-              <div className="border-t p-4">
-                <LiveButton className="w-full" onClick={() => setOpen(false)} />
+
+              {/* Bottom action area */}
+              <div className="shrink-0 space-y-2 border-t bg-muted/40 px-3 py-3">
+                <LiveButton className="w-full" onClick={close} />
+                <Link
+                  to="/member"
+                  onClick={close}
+                  className="flex h-9 w-full items-center justify-center gap-2 rounded-full border text-sm font-semibold transition-colors hover:bg-secondary"
+                >
+                  <Users className="size-4" aria-hidden="true" />
+                  {t("member.title")}
+                </Link>
               </div>
             </SheetContent>
           </Sheet>
