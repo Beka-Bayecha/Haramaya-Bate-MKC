@@ -15,6 +15,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     announcements,
     communityPosts,
     weeklyPrograms,
+    liveSessions,
   ] = await Promise.all([
     sb.from("site_content").select("key,value_en,value_om,value_am"),
     sb.from("ministries").select("*").order("sort_order").order("created_at"),
@@ -40,6 +41,11 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
       .order("created_at", { ascending: false })
       .limit(100),
     sb.from("weekly_programs").select("*").order("sort_order").order("created_at"),
+    sb
+      .from("live_sessions")
+      .select("*")
+      .order("scheduled_at", { ascending: false, nullsFirst: false })
+      .limit(20),
   ]);
   const failed = [
     content,
@@ -51,6 +57,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     announcements,
     communityPosts,
     weeklyPrograms,
+    liveSessions,
   ].find((r) => r.error);
   if (failed?.error) {
     console.error("getPublicData failed", failed.error);
@@ -100,6 +107,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     announcements: announcements.data ?? [],
     communityPosts: communityPosts.data ?? [],
     weeklyPrograms: weeklyPrograms.data ?? [],
+    liveSessions: (liveSessions.data ?? []) as Array<{ id: string; title_en: string; title_om: string; title_am: string; description_en: string; description_om: string; description_am: string; stream_url: string; scheduled_at: string | null; is_live: boolean; published: boolean }>,
     reactions,
     comments: commentRows.data ?? [],
   };

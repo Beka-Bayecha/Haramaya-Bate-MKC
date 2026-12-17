@@ -19,6 +19,7 @@ import {
   Newspaper,
   Pencil,
   Plus,
+  Radio,
   Search,
   Shield,
   Trash2,
@@ -63,7 +64,8 @@ type ModuleId =
   | "team"
   | "community_posts"
   | "weekly_programs"
-  | "engagement";
+  | "engagement"
+  | "live_sessions";
 type CmsTable =
   | "site_pages"
   | "sermons"
@@ -73,7 +75,8 @@ type CmsTable =
   | "announcements"
   | "leaders"
   | "community_posts"
-  | "weekly_programs";
+  | "weekly_programs"
+  | "live_sessions";
 type CmsRecord = { id: string; [key: string]: string | number | boolean | null };
 type FieldKind =
   "text" | "textarea" | "url" | "date" | "datetime-local" | "image" | "video" | "audio";
@@ -121,6 +124,7 @@ const SIDEBAR_GROUPS: {
       { id: "ministries", label: "Ministries", icon: HandHeart },
       { id: "gallery", label: "Gallery", icon: Images },
       { id: "leadership", label: "Leadership", icon: Users },
+      { id: "live_sessions", label: "Live Stream", icon: Radio },
     ],
   },
   {
@@ -161,6 +165,7 @@ const CONTENT_TABLES: Partial<Record<ModuleId, CmsTable>> = {
   leadership: "leaders",
   community_posts: "community_posts",
   weekly_programs: "weekly_programs",
+  live_sessions: "live_sessions",
 };
 
 const TRANSLATED_FIELDS: Field[] = [
@@ -249,6 +254,16 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
     { key: "program_time", label: "Time (e.g. 9:00 AM)" },
     { key: "location", label: "Location" },
     { key: "image_url", label: "Image", kind: "image" },
+  ],
+  live_sessions: [
+    { key: "title_en", label: "Session title (English)", required: true },
+    { key: "title_om", label: "Session title (Afaan Oromo)" },
+    { key: "title_am", label: "Session title (Amharic)" },
+    { key: "description_en", label: "Description (English)", kind: "textarea" },
+    { key: "description_om", label: "Description (Afaan Oromo)", kind: "textarea" },
+    { key: "description_am", label: "Description (Amharic)", kind: "textarea" },
+    { key: "stream_url", label: "Stream link (Google Meet, YouTube, etc.)", kind: "url", required: true },
+    { key: "scheduled_at", label: "Scheduled date & time", kind: "datetime-local" },
   ],
 };
 
@@ -997,6 +1012,30 @@ export function AdminDashboard() {
           if (result.error) throw result.error;
           break;
         }
+        case "live_sessions": {
+          if (!textValue("stream_url")) {
+            setRecordError("Please enter a stream link (Google Meet or YouTube URL).");
+            setBusy(false);
+            return;
+          }
+          const payload: Database["public"]["Tables"]["live_sessions"]["Insert"] = {
+            title_en: textValue("title_en"),
+            title_om: textValue("title_om"),
+            title_am: textValue("title_am"),
+            description_en: textValue("description_en"),
+            description_om: textValue("description_om"),
+            description_am: textValue("description_am"),
+            stream_url: textValue("stream_url"),
+            scheduled_at: dateValue("scheduled_at"),
+            is_live: false,
+            published,
+          };
+          const result = editingId
+            ? await supabase.from("live_sessions").update(payload).eq("id", editingId)
+            : await supabase.from("live_sessions").insert(payload);
+          if (result.error) throw result.error;
+          break;
+        }
       }
       const galleryCount = section === "gallery" && !editingId
         ? Math.max(1, textValue("image_url").split(",").filter(Boolean).length)
@@ -1042,7 +1081,28 @@ export function AdminDashboard() {
     }
   }
 
-  async function updatePrayer(id: string, status: string) {
+  
+  async function toggleLive(record: CmsRecord) {
+    const nextLive = record["is_live"] !== true;
+    setBusy(true);
+    setRecordError("");
+    try {
+      const { error } = await supabase
+        .from("live_sessions")
+        .update({ is_live: nextLive, published: true })
+        .eq("id", record.id);
+      if (error) throw error;
+      setNotice(nextLive ? "Session is now LIVE. It is visible on the website." : "Session marked as ended.");
+      await refreshRecords();
+      void queryClient.invalidateQueries({ queryKey: ["public-data"] });
+    } catch (err) {
+      console.error("Could not toggle live status", err);
+      setRecordError("Could not update the live status. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+async function updatePrayer(id: string, status: string) {
     setBusy(true);
     setRecordError("");
     try {
@@ -1690,6 +1750,15 @@ export function AdminDashboard() {
             <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
               <Link to="/">View website</Link>
             </Button>
+            <Button asChild size="sm" className="hidden gap-2 sm:inline-flex">
+              <a href="/live" target="_blank" rel="noreferrer">
+                <span className="relative flex size-2 shrink-0">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-white" />
+                </span>
+                Live Stream
+              </a>
+            </Button>
             <div className="hidden items-center gap-2 border-l pl-3 md:flex">
               <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-sm font-bold uppercase text-primary">
                 {session?.user.email?.slice(0, 1) || "A"}
@@ -1766,6 +1835,7 @@ export function AdminDashboard() {
               onPublishedChange={setPublished}
               onUpload={(field, event) => void uploadMedia(field, event)}
               onRefresh={() => void refreshRecords()}
+              onToggleLive={(record) => void toggleLive(record)}
             />
           )}
           {section === "engagement" && (
@@ -2043,6 +2113,7 @@ function ContentManager({
   onPublishedChange,
   onUpload,
   onRefresh,
+  onToggleLive,
 }: {
   section: ModuleId;
   records: CmsRecord[];
@@ -2064,6 +2135,7 @@ function ContentManager({
   onPublishedChange: (value: boolean) => void;
   onUpload: (field: Field, event: ChangeEvent<HTMLInputElement>) => void;
   onRefresh: () => void;
+  onToggleLive: (record: CmsRecord) => void;
 }) {
   const fields = MODULE_FIELDS[section] ?? [];
   const isEditing = formOpen;
@@ -2209,7 +2281,15 @@ function ContentManager({
                           </span>
                         )}
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">{displayTitle(record)}</p>
+                          <p className="flex items-center gap-2 truncate text-sm font-semibold">
+                              {displayTitle(record)}
+                              {section === "live_sessions" && record["is_live"] === true && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                                  <span className="size-1.5 animate-ping rounded-full bg-white" />
+                                  Live
+                                </span>
+                              )}
+                            </p>
                           <p className="mt-1 truncate text-xs text-muted-foreground">
                             {valueAsText(record, "speaker") ||
                               valueAsText(record, "location") ||

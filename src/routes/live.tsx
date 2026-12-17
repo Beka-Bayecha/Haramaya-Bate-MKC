@@ -4,7 +4,7 @@ import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
 import { Lines } from "@/components/site/primitives";
 import { toEmbedUrl } from "@/lib/content";
-import { ExternalLink, Video } from "lucide-react";
+import { ExternalLink, Radio, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/live")({
@@ -12,14 +12,27 @@ export const Route = createFileRoute("/live")({
   component: Page,
 });
 
+function isGoogleMeet(url: string) {
+  return /meet\.google\.com/i.test(url);
+}
+
 function Page() {
-  const { t } = useI18n();
-  const { raw } = useSite();
-  const meetUrl  = raw("google_meet_url");
+  const { t, field, formatDate } = useI18n();
+  const { raw, liveSessions } = useSite();
+
+  // Sessions sorted: live ones first, then by scheduled time
+  const sessions = [...liveSessions].sort((a, b) => {
+    if (a.is_live && !b.is_live) return -1;
+    if (!a.is_live && b.is_live) return 1;
+    return 0;
+  });
+
+  const liveNow = sessions.filter((s) => s.is_live);
+  const upcoming = sessions.filter((s) => !s.is_live);
+
+  // Legacy YouTube/Facebook embed from site_content
   const streamUrl = raw("live_embed_url");
   const embed = toEmbedUrl(streamUrl);
-  const hasMeet   = /^https?:\/\//.test(meetUrl);
-  const hasStream = embed !== null;
 
   return (
     <>
@@ -37,46 +50,116 @@ function Page() {
       <section className="container-page grid gap-8 py-16 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-8">
 
-          {/* ── Google Meet card ── */}
-          <div className={`overflow-hidden rounded-3xl border ${hasMeet ? "border-brand/30 bg-brand/5" : "border-dashed border-muted-foreground/30 bg-muted/40"}`}>
-            <div className="flex items-center gap-4 border-b border-inherit px-6 py-4">
-              <span className={`grid size-10 place-items-center rounded-2xl ${hasMeet ? "bg-brand text-white" : "bg-muted text-muted-foreground"}`}>
-                <Video className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-semibold">{t("live.googleMeet")}</p>
-                <p className="text-sm text-muted-foreground">{t("live.googleMeetDesc")}</p>
-              </div>
-            </div>
-            <div className="px-6 py-5">
-              {hasMeet ? (
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Button asChild size="pill" className="gap-2">
-                    <a href={meetUrl} target="_blank" rel="noreferrer">
-                      <span className="live-dot" aria-hidden="true" />
-                      {t("live.joinMeeting")}
-                      <ExternalLink className="size-4" aria-hidden="true" />
-                    </a>
-                  </Button>
-                  <p className="text-xs text-muted-foreground break-all">{meetUrl}</p>
+          {/* ── LIVE NOW sessions ── */}
+          {liveNow.length > 0 && liveNow.map((session) => {
+            const url = session.stream_url;
+            const isMeet = isGoogleMeet(url);
+            const embedUrl = !isMeet ? toEmbedUrl(url) : null;
+            return (
+              <div key={session.id} className="overflow-hidden rounded-3xl border-2 border-red-500 bg-red-500/5 shadow-lg shadow-red-500/10">
+                {/* Live badge header */}
+                <div className="flex items-center gap-3 border-b border-red-500/20 bg-red-500/10 px-6 py-3">
+                  <span className="flex items-center gap-2 rounded-full bg-red-500 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                    <span className="size-2 animate-ping rounded-full bg-white" />
+                    Live Now
+                  </span>
+                  <p className="font-semibold">{field(session, "title")}</p>
                 </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("live.meetingNotSet")}</p>
-              )}
-            </div>
-          </div>
+                <div className="p-6 space-y-4">
+                  {field(session, "description") && (
+                    <p className="text-sm text-muted-foreground">{field(session, "description")}</p>
+                  )}
+                  {isMeet ? (
+                    <div className="space-y-3">
+                      <p className="flex items-center gap-2 text-sm font-medium">
+                        <Video className="size-4 text-brand" />
+                        {t("live.googleMeet")}
+                      </p>
+                      <Button asChild size="pill" className="gap-2">
+                        <a href={url} target="_blank" rel="noreferrer">
+                          <span className="live-dot" aria-hidden="true" />
+                          {t("live.joinMeeting")}
+                          <ExternalLink className="size-4" />
+                        </a>
+                      </Button>
+                      <p className="text-xs text-muted-foreground break-all">{url}</p>
+                    </div>
+                  ) : embedUrl ? (
+                    <>
+                      <iframe
+                        src={embedUrl}
+                        title={field(session, "title")}
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        allowFullScreen
+                        className="aspect-video w-full rounded-2xl border shadow-lift"
+                      />
+                      <a href={url} target="_blank" rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+                        {t("live.openExternal")} <ExternalLink className="size-3.5" />
+                      </a>
+                    </>
+                  ) : (
+                    <Button asChild size="pill" variant="outline">
+                      <a href={url} target="_blank" rel="noreferrer">
+                        {t("live.openExternal")} <ExternalLink className="ml-2 size-4" />
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
 
-          {/* ── YouTube / Facebook stream ── */}
-          {(hasStream || streamUrl) && (
+          {/* ── UPCOMING sessions ── */}
+          {upcoming.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-lg font-semibold">{t("events.upcoming")}</h2>
+              {upcoming.map((session) => {
+                const url = session.stream_url;
+                const isMeet = isGoogleMeet(url);
+                return (
+                  <div key={session.id} className="overflow-hidden rounded-2xl border bg-card shadow-soft">
+                    <div className="flex items-center gap-3 border-b bg-muted/30 px-5 py-3">
+                      <span className="grid size-8 place-items-center rounded-xl bg-brand/10 text-brand">
+                        <Radio className="size-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">{field(session, "title")}</p>
+                        {session.scheduled_at && (
+                          <p className="text-xs text-muted-foreground">
+                            {formatDate(session.scheduled_at)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                      {field(session, "description") && (
+                        <p className="text-sm text-muted-foreground">{field(session, "description")}</p>
+                      )}
+                      <Button asChild size="sm" variant={isMeet ? "default" : "outline"} className="ml-auto gap-1.5">
+                        <a href={url} target="_blank" rel="noreferrer">
+                          {isMeet ? t("live.joinMeeting") : t("live.openExternal")}
+                          <ExternalLink className="size-3.5" />
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* ── Legacy YouTube/Facebook embed ── */}
+          {(embed || streamUrl) && (
             <div>
-              {(hasMeet) && (
+              {sessions.length > 0 && (
                 <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                   {t("live.or")}
                 </p>
               )}
-              {hasStream ? (
+              {embed ? (
                 <iframe
-                  src={embed!}
+                  src={embed}
                   title={t("live.title")}
                   allow="autoplay; encrypted-media; picture-in-picture"
                   allowFullScreen
@@ -87,22 +170,11 @@ function Page() {
                   {t("live.notSet")}
                 </div>
               )}
-              {/^https?:\/\//.test(streamUrl) && (
-                <a
-                  href={streamUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
-                >
-                  {t("live.openExternal")}
-                  <ExternalLink className="size-3.5" aria-hidden="true" />
-                </a>
-              )}
             </div>
           )}
 
-          {/* Nothing set at all */}
-          {!hasMeet && !hasStream && !streamUrl && (
+          {/* Nothing at all */}
+          {sessions.length === 0 && !embed && !streamUrl && (
             <div className="grid aspect-video place-items-center rounded-3xl bg-navy p-8 text-center text-navy-muted">
               {t("live.notSet")}
             </div>

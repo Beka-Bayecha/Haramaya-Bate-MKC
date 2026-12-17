@@ -664,6 +664,58 @@ export type Database = {
         }
         Relationships: []
       }
+      live_sessions: {
+        Row: {
+          created_at: string
+          description_am: string
+          description_en: string
+          description_om: string
+          id: string
+          is_live: boolean
+          published: boolean
+          scheduled_at: string | null
+          sort_order: number
+          stream_url: string
+          title_am: string
+          title_en: string
+          title_om: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description_am?: string
+          description_en?: string
+          description_om?: string
+          id?: string
+          is_live?: boolean
+          published?: boolean
+          scheduled_at?: string | null
+          sort_order?: number
+          stream_url?: string
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description_am?: string
+          description_en?: string
+          description_om?: string
+          id?: string
+          is_live?: boolean
+          published?: boolean
+          scheduled_at?: string | null
+          sort_order?: number
+          stream_url?: string
+          title_am?: string
+          title_en?: string
+          title_om?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       member_events: {
         Row: {
           created_at: string
