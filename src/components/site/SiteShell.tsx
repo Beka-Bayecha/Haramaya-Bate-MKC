@@ -294,7 +294,6 @@ function Header() {
 
               {/* Scrollable nav body */}
               <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label={t("nav.menu")}>
-
                 {/* Home */}
                 <Link
                   to="/"
@@ -323,12 +322,29 @@ function Header() {
                 </p>
                 <div className="space-y-0.5">
                   {[
-                    { to: "/community-posts" as const, label: "nav.communityPosts" as TKey, icon: MessageCircle, color: "bg-purple-500/10 text-purple-500" },
-                    { to: "/announcements" as const, label: "nav.announcements" as TKey, icon: Bell, color: "bg-orange-500/10 text-orange-500" },
-                    { to: "/weekly-program" as const, label: "nav.weeklyProgram" as TKey, icon: CalendarDays, color: "bg-green-500/10 text-green-500" },
+                    {
+                      to: "/community-posts" as const,
+                      label: "nav.communityPosts" as TKey,
+                      icon: MessageCircle,
+                      color: "bg-purple-500/10 text-purple-500",
+                    },
+                    {
+                      to: "/announcements" as const,
+                      label: "nav.announcements" as TKey,
+                      icon: Bell,
+                      color: "bg-orange-500/10 text-orange-500",
+                    },
+                    {
+                      to: "/weekly-program" as const,
+                      label: "nav.weeklyProgram" as TKey,
+                      icon: CalendarDays,
+                      color: "bg-green-500/10 text-green-500",
+                    },
                   ].map(({ to, label, icon: Icon, color }) => (
                     <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}>
+                      <span
+                        className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}
+                      >
                         <Icon className="size-4" />
                       </span>
                       {t(label)}
@@ -343,15 +359,47 @@ function Header() {
                 </p>
                 <div className="space-y-0.5">
                   {[
-                    { to: "/ministries" as const, label: "nav.ministries" as TKey, icon: HandHeart, color: "bg-pink-500/10 text-pink-500" },
-                    { to: "/sermons" as const, label: "nav.sermons" as TKey, icon: Mic2, color: "bg-indigo-500/10 text-indigo-500" },
-                    { to: "/events" as const, label: "nav.events" as TKey, icon: CalendarDays, color: "bg-cyan-500/10 text-cyan-500" },
-                    { to: "/gallery" as const, label: "nav.gallery" as TKey, icon: Images, color: "bg-amber-500/10 text-amber-500" },
-                    { to: "/giving" as const, label: "nav.giving" as TKey, icon: BookOpen, color: "bg-emerald-500/10 text-emerald-500" },
-                    { to: "/contact" as const, label: "nav.contact" as TKey, icon: Mail, color: "bg-sky-500/10 text-sky-500" },
+                    {
+                      to: "/ministries" as const,
+                      label: "nav.ministries" as TKey,
+                      icon: HandHeart,
+                      color: "bg-pink-500/10 text-pink-500",
+                    },
+                    {
+                      to: "/sermons" as const,
+                      label: "nav.sermons" as TKey,
+                      icon: Mic2,
+                      color: "bg-indigo-500/10 text-indigo-500",
+                    },
+                    {
+                      to: "/events" as const,
+                      label: "nav.events" as TKey,
+                      icon: CalendarDays,
+                      color: "bg-cyan-500/10 text-cyan-500",
+                    },
+                    {
+                      to: "/gallery" as const,
+                      label: "nav.gallery" as TKey,
+                      icon: Images,
+                      color: "bg-amber-500/10 text-amber-500",
+                    },
+                    {
+                      to: "/giving" as const,
+                      label: "nav.giving" as TKey,
+                      icon: BookOpen,
+                      color: "bg-emerald-500/10 text-emerald-500",
+                    },
+                    {
+                      to: "/contact" as const,
+                      label: "nav.contact" as TKey,
+                      icon: Mail,
+                      color: "bg-sky-500/10 text-sky-500",
+                    },
                   ].map(({ to, label, icon: Icon, color }) => (
                     <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}>
+                      <span
+                        className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}
+                      >
                         <Icon className="size-4" />
                       </span>
                       {t(label)}

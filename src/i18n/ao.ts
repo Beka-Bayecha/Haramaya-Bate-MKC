@@ -167,7 +167,8 @@ export const ao: Dict = {
   "live.googleMeet": "Google Meet irratti seenaa",
   "live.googleMeetDesc": "Tajaajila kallattii Google Meet irratti hordofuuf gadii tuqaa.",
   "live.joinMeeting": "Walga'ii seenaa",
-  "live.meetingNotSet": "Geessituun walga'ii hanga ammaatti hin galfamne. Sagantaan yoo qophaa'e irra deebi'aa ilaalaa.",
+  "live.meetingNotSet":
+    "Geessituun walga'ii hanga ammaatti hin galfamne. Sagantaan yoo qophaa'e irra deebi'aa ilaalaa.",
   "live.or": "ykn tamsaasa gadii daawwadhaa",
 
   "events.title": "Sagantaalee fi Konfaransii",
@@ -209,7 +210,8 @@ export const ao: Dict = {
   "contact.locationFallback": "Haramaayaa Baatee, Oromiyaa, Itoophiyaa",
   "contact.mapEyebrow": "Argama Waldaa",
   "contact.mapTitle": "Qaamaan nu daawwadhaa",
-  "contact.mapSubtitle": "Kallattii gara Waldaa Kiristaanaa Masarata Kiristoos Haramaayaa Baatee argachuuf kaartaa armaan gadii fayyadamaa.",
+  "contact.mapSubtitle":
+    "Kallattii gara Waldaa Kiristaanaa Masarata Kiristoos Haramaayaa Baatee argachuuf kaartaa armaan gadii fayyadamaa.",
   "contact.mapView": "Kaartaa",
   "contact.satelliteView": "Saatalaayitii",
   "contact.getDirections": "Kallattii Argadhaa",

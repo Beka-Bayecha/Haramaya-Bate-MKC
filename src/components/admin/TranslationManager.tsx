@@ -202,67 +202,84 @@ export function TranslationManager() {
       }
 
       setAccess("loading");
-      const [content, ministries, leaders, sermons, events, gallery, announcements, communityPosts, weeklyPrograms] =
-        await Promise.all([
-          supabase
-            .from("site_content")
-            .select("key,section,label,kind,translatable,sort_order,value_en,value_om,value_am")
-            .eq("translatable", true)
-            .order("section")
-            .order("sort_order")
-            .order("key"),
-          supabase
-            .from("ministries")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
-            )
-            .order("sort_order"),
-          supabase
-            .from("leaders")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,role_en,role_om,role_am,published,sort_order",
-            )
-            .order("sort_order"),
-          supabase
-            .from("sermons")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
-            )
-            .order("sort_order"),
-          supabase
-            .from("events")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
-            )
-            .order("sort_order"),
-          supabase
-            .from("gallery_images")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
-            )
-            .order("sort_order"),
-          supabase
-            .from("announcements")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
-            )
-            .order("sort_order"),
-          supabase
-            .from("community_posts")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
-            )
-            .order("sort_order"),
-          supabase
-            .from("weekly_programs")
-            .select(
-              "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
-            )
-            .order("sort_order"),
-        ]);
-      const failed = [content, ministries, leaders, sermons, events, gallery, announcements, communityPosts, weeklyPrograms].find(
-        (result) => result.error,
-      );
+      const [
+        content,
+        ministries,
+        leaders,
+        sermons,
+        events,
+        gallery,
+        announcements,
+        communityPosts,
+        weeklyPrograms,
+      ] = await Promise.all([
+        supabase
+          .from("site_content")
+          .select("key,section,label,kind,translatable,sort_order,value_en,value_om,value_am")
+          .eq("translatable", true)
+          .order("section")
+          .order("sort_order")
+          .order("key"),
+        supabase
+          .from("ministries")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+          )
+          .order("sort_order"),
+        supabase
+          .from("leaders")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,role_en,role_om,role_am,published,sort_order",
+          )
+          .order("sort_order"),
+        supabase
+          .from("sermons")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+          )
+          .order("sort_order"),
+        supabase
+          .from("events")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+          )
+          .order("sort_order"),
+        supabase
+          .from("gallery_images")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+          )
+          .order("sort_order"),
+        supabase
+          .from("announcements")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+          )
+          .order("sort_order"),
+        supabase
+          .from("community_posts")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+          )
+          .order("sort_order"),
+        supabase
+          .from("weekly_programs")
+          .select(
+            "id,title_en,title_om,title_am,description_en,description_om,description_am,published,sort_order",
+          )
+          .order("sort_order"),
+      ]);
+      const failed = [
+        content,
+        ministries,
+        leaders,
+        sermons,
+        events,
+        gallery,
+        announcements,
+        communityPosts,
+        weeklyPrograms,
+      ].find((result) => result.error);
       if (failed?.error) throw failed.error;
       setRows(content.data ?? []);
       setDynamicRows([

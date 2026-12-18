@@ -99,8 +99,7 @@ export function resolveChurchMap(mapEmbedUrl: string, addressValue?: string) {
     };
   }
 
-  const coords =
-    extractCoordinates(trimmedEmbed) ??
+  const coords = extractCoordinates(trimmedEmbed) ??
     extractCoordinates(trimmedAddress) ?? {
       lat: CHURCH_LOCATION.lat,
       lng: CHURCH_LOCATION.lng,

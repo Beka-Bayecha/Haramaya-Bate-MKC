@@ -2,11 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useI18n } from "@/i18n";
 import { pageMeta } from "@/i18n/helpers";
 import { useSite } from "@/hooks/use-site";
-import {
-  PageHeader,
-  EmptyState,
-  Reveal,
-} from "@/components/site/primitives";
+import { PageHeader, EmptyState, Reveal } from "@/components/site/primitives";
 import { Users, Mail, Phone } from "lucide-react";
 import { resolveChurchImageUrl } from "@/lib/content";
 

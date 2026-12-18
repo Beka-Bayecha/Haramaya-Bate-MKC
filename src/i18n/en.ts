@@ -208,7 +208,8 @@ export const en = {
   "contact.locationFallback": "Haramaya Bate, Oromia, Ethiopia",
   "contact.mapEyebrow": "Church Location",
   "contact.mapTitle": "Visit us in person",
-  "contact.mapSubtitle": "Explore the interactive map below for directions to Harayama Bate MKC Church.",
+  "contact.mapSubtitle":
+    "Explore the interactive map below for directions to Harayama Bate MKC Church.",
   "contact.mapView": "Map",
   "contact.satelliteView": "Satellite",
   "contact.getDirections": "Get Directions",

@@ -15,13 +15,7 @@ import type { Database } from "@/integrations/supabase/types";
 type CommunityPost = Database["public"]["Tables"]["community_posts"]["Row"];
 type PostComment = Pick<
   Database["public"]["Tables"]["post_comments"]["Row"],
-  | "id"
-  | "post_id"
-  | "author"
-  | "body"
-  | "created_at"
-  | "parent_comment_id"
-  | "is_admin_reply"
+  "id" | "post_id" | "author" | "body" | "created_at" | "parent_comment_id" | "is_admin_reply"
 >;
 type MemberUser = { id: string; email?: string | null; fullName?: string | null };
 
@@ -40,7 +34,6 @@ function memberFromSessionUser(user: unknown): MemberUser | null {
     fullName: typeof fullName === "string" ? fullName : null,
   };
 }
-
 
 export const Route = createFileRoute("/community-posts")({
   head: () => pageMeta("communityPosts.title", "communityPosts.subtitle"),
@@ -222,7 +215,9 @@ function PostEngagement({
                         {formatDate(parent.created_at)}
                       </span>
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">{parent.body}</p>
+                    <p className="mt-1 whitespace-pre-line text-sm leading-relaxed">
+                      {parent.body}
+                    </p>
                   </div>
                   {replies.map((reply) => (
                     <div

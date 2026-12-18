@@ -77,13 +77,23 @@ function Page() {
                   {displayAddress}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button asChild size="sm" variant="secondary" className="h-8 rounded-full px-3.5 text-xs">
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="secondary"
+                    className="h-8 rounded-full px-3.5 text-xs"
+                  >
                     <a href={mapInfo.directionsUrl} target="_blank" rel="noreferrer">
                       <Navigation className="size-3.5" aria-hidden="true" />
                       {t("contact.getDirections")}
                     </a>
                   </Button>
-                  <Button asChild size="sm" variant="ghost" className="h-8 rounded-full px-3.5 text-xs">
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 rounded-full px-3.5 text-xs"
+                  >
                     <a href={mapInfo.externalUrl} target="_blank" rel="noreferrer">
                       <ExternalLink className="size-3.5" aria-hidden="true" />
                       {t("contact.openInMaps")}

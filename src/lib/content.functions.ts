@@ -77,10 +77,14 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
   // Engagement data (post reactions + comments). Optional: if the engagement
   // migration has not been applied yet, the site still renders without them.
   const [reactionRows, commentRows] = await Promise.all([
-    sb.from("post_reactions").select("post_id,emoji").limit(5000).then(
-      (r) => r,
-      () => ({ data: null, error: null }),
-    ),
+    sb
+      .from("post_reactions")
+      .select("post_id,emoji")
+      .limit(5000)
+      .then(
+        (r) => r,
+        () => ({ data: null, error: null }),
+      ),
     sb
       .from("post_comments")
       .select("id,post_id,author,body,created_at,parent_comment_id,is_admin_reply")
@@ -113,7 +117,19 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     announcements: announcements.data ?? [],
     communityPosts: communityPosts.data ?? [],
     weeklyPrograms: weeklyPrograms.data ?? [],
-    liveSessions: (liveSessions.data ?? []) as Array<{ id: string; title_en: string; title_om: string; title_am: string; description_en: string; description_om: string; description_am: string; stream_url: string; scheduled_at: string | null; is_live: boolean; published: boolean }>,
+    liveSessions: (liveSessions.data ?? []) as Array<{
+      id: string;
+      title_en: string;
+      title_om: string;
+      title_am: string;
+      description_en: string;
+      description_om: string;
+      description_am: string;
+      stream_url: string;
+      scheduled_at: string | null;
+      is_live: boolean;
+      published: boolean;
+    }>,
     reactions,
     comments: commentRows.data ?? [],
   };

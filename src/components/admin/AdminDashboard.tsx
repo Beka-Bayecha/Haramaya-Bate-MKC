@@ -262,7 +262,12 @@ const MODULE_FIELDS: Partial<Record<ModuleId, Field[]>> = {
     { key: "description_en", label: "Description (English)", kind: "textarea" },
     { key: "description_om", label: "Description (Afaan Oromo)", kind: "textarea" },
     { key: "description_am", label: "Description (Amharic)", kind: "textarea" },
-    { key: "stream_url", label: "Stream link (Google Meet, YouTube, etc.)", kind: "url", required: true },
+    {
+      key: "stream_url",
+      label: "Stream link (Google Meet, YouTube, etc.)",
+      kind: "url",
+      required: true,
+    },
     { key: "scheduled_at", label: "Scheduled date & time", kind: "datetime-local" },
   ],
 };
@@ -399,7 +404,9 @@ export function AdminDashboard() {
   const [activity, setActivity] = useState<CmsRecord[]>([]);
   const [engagementPosts, setEngagementPosts] = useState<CmsRecord[]>([]);
   const [engagementComments, setEngagementComments] = useState<CmsRecord[]>([]);
-  const [engagementCounts, setEngagementCounts] = useState<Record<string, Record<string, number>>>({});
+  const [engagementCounts, setEngagementCounts] = useState<Record<string, Record<string, number>>>(
+    {},
+  );
   const [memberEvents, setMemberEvents] = useState<CmsRecord[]>([]);
   const [eventsSeenAt, setEventsSeenAt] = useState<string | null>(null);
 
@@ -549,8 +556,7 @@ export function AdminDashboard() {
     try {
       const now = new Date().toISOString();
       const [sermons, events, announcements, gallery, prayerRows, activityRows, memberEventRows] =
-        await Promise.all(
-        [
+        await Promise.all([
           supabase
             .from("sermons")
             .select("id", { count: "exact", head: true })
@@ -584,8 +590,7 @@ export function AdminDashboard() {
             .select("id,kind,user_email,user_id,detail,created_at")
             .order("created_at", { ascending: false })
             .limit(50),
-        ],
-      );
+        ]);
       const failed = [
         sermons,
         events,
@@ -702,7 +707,16 @@ export function AdminDashboard() {
           setVerifiedDonations((data ?? []).map(normalizeRecord));
         });
     }
-  }, [access, role, section, refreshOverview, refreshRecords, refreshPrivateModules, refreshTeam, refreshEngagement]);
+  }, [
+    access,
+    role,
+    section,
+    refreshOverview,
+    refreshRecords,
+    refreshPrivateModules,
+    refreshTeam,
+    refreshEngagement,
+  ]);
 
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -893,7 +907,10 @@ export function AdminDashboard() {
         case "gallery_images": {
           const rawUrls = textValue("image_url");
           const imageUrls = rawUrls
-            ? rawUrls.split(",").map((u) => u.trim()).filter(Boolean)
+            ? rawUrls
+                .split(",")
+                .map((u) => u.trim())
+                .filter(Boolean)
             : [];
           if (editingId) {
             // Editing: update the first URL only (single record)
@@ -909,7 +926,10 @@ export function AdminDashboard() {
               image_url: imageUrls[0] ?? null,
               published,
             };
-            const result = await supabase.from("gallery_images").update(payload).eq("id", editingId);
+            const result = await supabase
+              .from("gallery_images")
+              .update(payload)
+              .eq("id", editingId);
             if (result.error) throw result.error;
           } else {
             // Creating: insert one record per uploaded image (or one blank if no images)
@@ -1037,9 +1057,10 @@ export function AdminDashboard() {
           break;
         }
       }
-      const galleryCount = section === "gallery" && !editingId
-        ? Math.max(1, textValue("image_url").split(",").filter(Boolean).length)
-        : 0;
+      const galleryCount =
+        section === "gallery" && !editingId
+          ? Math.max(1, textValue("image_url").split(",").filter(Boolean).length)
+          : 0;
       setNotice(
         editingId
           ? "Changes saved."
@@ -1081,7 +1102,6 @@ export function AdminDashboard() {
     }
   }
 
-  
   async function toggleLive(record: CmsRecord) {
     const nextLive = record["is_live"] !== true;
     setBusy(true);
@@ -1092,7 +1112,11 @@ export function AdminDashboard() {
         .update({ is_live: nextLive, published: true })
         .eq("id", record.id);
       if (error) throw error;
-      setNotice(nextLive ? "Session is now LIVE. It is visible on the website." : "Session marked as ended.");
+      setNotice(
+        nextLive
+          ? "Session is now LIVE. It is visible on the website."
+          : "Session marked as ended.",
+      );
       await refreshRecords();
       void queryClient.invalidateQueries({ queryKey: ["public-data"] });
     } catch (err) {
@@ -1102,7 +1126,7 @@ export function AdminDashboard() {
       setBusy(false);
     }
   }
-async function updatePrayer(id: string, status: string) {
+  async function updatePrayer(id: string, status: string) {
     setBusy(true);
     setRecordError("");
     try {
@@ -1221,7 +1245,10 @@ async function updatePrayer(id: string, status: string) {
         const slotMatch = field.key.match(/^image_url_slot_(\d)$/);
         if (slotMatch) {
           const slotIndex = parseInt(slotMatch[1] ?? "0", 10);
-          const existing = (current["image_url"] ?? "").split(",").map((u) => u.trim()).filter(Boolean);
+          const existing = (current["image_url"] ?? "")
+            .split(",")
+            .map((u) => u.trim())
+            .filter(Boolean);
           const slots = Array.from({ length: 5 }, (_, i) => existing[i] ?? "");
           slots[slotIndex] = secureUrl;
           const merged = slots.filter(Boolean).join(",");
@@ -1539,11 +1566,7 @@ async function updatePrayer(id: string, status: string) {
     <div className="min-h-screen bg-muted/40 text-foreground lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="border-b border-navy-foreground/10 bg-navy text-navy-foreground shadow-lg shadow-navy/5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex h-[4.5rem] shrink-0 items-center gap-3 border-b border-navy-foreground/10 px-5">
-          <img
-            src="/MKC Logo.png"
-            alt=""
-            className="size-10 rounded-xl object-contain"
-          />
+          <img src="/MKC Logo.png" alt="" className="size-10 rounded-xl object-contain" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight">Harayama Bate MKC</p>
             <p className="mt-0.5 text-xs text-navy-muted">Church administration</p>
@@ -1708,7 +1731,10 @@ async function updatePrayer(id: string, status: string) {
                     const detail = valueAsText(event, "detail");
                     const isNew = unseenEvents.some((item) => item.id === event.id);
                     return (
-                      <DropdownMenuItem key={event.id} className="items-start gap-2 rounded-xl px-2 py-2">
+                      <DropdownMenuItem
+                        key={event.id}
+                        className="items-start gap-2 rounded-xl px-2 py-2"
+                      >
                         <span
                           className={`mt-1.5 size-2 shrink-0 rounded-full ${
                             isNew ? "bg-destructive" : "bg-muted-foreground/30"
@@ -1845,7 +1871,9 @@ async function updatePrayer(id: string, status: string) {
               counts={engagementCounts}
               loading={loadingRecords}
               busy={busy}
-              onReply={(parentId, postId, body) => void submitEngagementReply(parentId, postId, body)}
+              onReply={(parentId, postId, body) =>
+                void submitEngagementReply(parentId, postId, body)
+              }
               onDelete={(id) => void deleteEngagementComment(id)}
               onRefresh={() => void refreshEngagement()}
             />
@@ -2282,14 +2310,14 @@ function ContentManager({
                         )}
                         <div className="min-w-0">
                           <p className="flex items-center gap-2 truncate text-sm font-semibold">
-                              {displayTitle(record)}
-                              {section === "live_sessions" && record["is_live"] === true && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                                  <span className="size-1.5 animate-ping rounded-full bg-white" />
-                                  Live
-                                </span>
-                              )}
-                            </p>
+                            {displayTitle(record)}
+                            {section === "live_sessions" && record["is_live"] === true && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                                <span className="size-1.5 animate-ping rounded-full bg-white" />
+                                Live
+                              </span>
+                            )}
+                          </p>
                           <p className="mt-1 truncate text-xs text-muted-foreground">
                             {valueAsText(record, "speaker") ||
                               valueAsText(record, "location") ||
@@ -2405,12 +2433,20 @@ function FieldEditor({
   }
   if (section === "gallery" && field.key === "image_url") {
     // Multi-image upload: up to 5 images stored as comma-separated URLs
-    const urls = value ? value.split(",").map((u) => u.trim()).filter(Boolean) : [];
+    const urls = value
+      ? value
+          .split(",")
+          .map((u) => u.trim())
+          .filter(Boolean)
+      : [];
     const slots = Array.from({ length: 5 }, (_, i) => urls[i] ?? "");
 
     return (
       <div className="space-y-3 text-sm font-medium md:col-span-2">
-        <p>{field.label} <span className="text-xs font-normal text-muted-foreground">(up to 5 images)</span></p>
+        <p>
+          {field.label}{" "}
+          <span className="text-xs font-normal text-muted-foreground">(up to 5 images)</span>
+        </p>
         <div className="grid grid-cols-5 gap-2">
           {slots.map((url, i) => (
             <div key={i} className="relative">
@@ -2455,7 +2491,11 @@ function FieldEditor({
                   disabled={busy}
                   onChange={(event) => {
                     // Pass a slot field with kind:"image" so uploadMedia handles it correctly
-                    const slotField: Field = { key: `image_url_slot_${i}`, label: `Image ${i + 1}`, kind: "image" };
+                    const slotField: Field = {
+                      key: `image_url_slot_${i}`,
+                      label: `Image ${i + 1}`,
+                      kind: "image",
+                    };
                     onUpload(slotField, event);
                   }}
                 />
@@ -2596,12 +2636,16 @@ function EngagementManager({
       </div>
 
       {loading ? (
-        <p role="status" className="rounded-2xl border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+        <p
+          role="status"
+          className="rounded-2xl border bg-card px-6 py-10 text-center text-sm text-muted-foreground"
+        >
           Loading engagement…
         </p>
       ) : posts.length === 0 ? (
         <p className="rounded-2xl border border-dashed bg-card px-6 py-10 text-center text-sm text-muted-foreground">
-          No community posts yet. Create posts first, then member reactions and comments appear here.
+          No community posts yet. Create posts first, then member reactions and comments appear
+          here.
         </p>
       ) : (
         <div className="space-y-6">
@@ -2653,7 +2697,10 @@ function EngagementManager({
                         (row) => valueAsText(row, "parent_comment_id") === commentId,
                       );
                       return (
-                        <div key={commentId} className="space-y-3 border-t pt-4 first:border-0 first:pt-0">
+                        <div
+                          key={commentId}
+                          className="space-y-3 border-t pt-4 first:border-0 first:pt-0"
+                        >
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0">
                               <p className="text-sm font-semibold">

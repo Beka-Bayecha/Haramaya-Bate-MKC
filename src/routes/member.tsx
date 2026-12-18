@@ -241,9 +241,7 @@ function Page() {
                     {t("member.signedInTitle")}
                   </h2>
                   <p className="text-sm text-muted-foreground">{t("member.signedInText")}</p>
-                  {member.fullName && (
-                    <p className="text-lg font-semibold">{member.fullName}</p>
-                  )}
+                  {member.fullName && <p className="text-lg font-semibold">{member.fullName}</p>}
                   <p className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-1.5 text-sm font-medium">
                     <Mail className="size-4 text-brand" aria-hidden="true" />
                     {t("member.signedInAs")}: {member.email}
@@ -253,7 +251,12 @@ function Page() {
                   <Button asChild size="pill">
                     <Link to="/community-posts">{t("member.goCommunity")}</Link>
                   </Button>
-                  <Button variant="outline" size="pill" onClick={() => void signOut()} disabled={busy}>
+                  <Button
+                    variant="outline"
+                    size="pill"
+                    onClick={() => void signOut()}
+                    disabled={busy}
+                  >
                     {t("member.signOut")}
                   </Button>
                 </div>
@@ -305,7 +308,10 @@ function Page() {
                 </div>
 
                 {error && (
-                  <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+                  >
                     {error}
                   </p>
                 )}

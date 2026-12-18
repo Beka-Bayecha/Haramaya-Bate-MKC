@@ -18,10 +18,18 @@ function Page() {
   const photos = gallery.filter((g) => g.image_url);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  function open(i: number) { setLightboxIndex(i); }
-  function close() { setLightboxIndex(null); }
-  function prev() { setLightboxIndex((i) => (i == null ? 0 : (i - 1 + photos.length) % photos.length)); }
-  function next() { setLightboxIndex((i) => (i == null ? 0 : (i + 1) % photos.length)); }
+  function open(i: number) {
+    setLightboxIndex(i);
+  }
+  function close() {
+    setLightboxIndex(null);
+  }
+  function prev() {
+    setLightboxIndex((i) => (i == null ? 0 : (i - 1 + photos.length) % photos.length));
+  }
+  function next() {
+    setLightboxIndex((i) => (i == null ? 0 : (i + 1) % photos.length));
+  }
 
   const active = lightboxIndex != null ? photos[lightboxIndex] : null;
 
@@ -106,7 +114,10 @@ function Page() {
           {photos.length > 1 && (
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); prev(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                prev();
+              }}
               aria-label="Previous"
               className="absolute left-4 top-1/2 -translate-y-1/2 grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
             >
@@ -115,7 +126,10 @@ function Page() {
           )}
 
           {/* Image */}
-          <div className="flex max-h-[85vh] max-w-4xl flex-col gap-4" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="flex max-h-[85vh] max-w-4xl flex-col gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             {active.media_type === "video" ? (
               <video
                 src={active.image_url ?? ""}
@@ -147,7 +161,10 @@ function Page() {
           {photos.length > 1 && (
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); next(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                next();
+              }}
               aria-label="Next"
               className="absolute right-4 top-1/2 -translate-y-1/2 grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
             >
