@@ -23,7 +23,7 @@ const LOCAL_CHURCH_IMAGES = new Set([
 export function resolveChurchImageUrl(url: string | null): string | null {
   if (!url) return null;
   const legacyImage = url.match(/\/__l5e\/assets-v1\/[^/]+\/([^/?#]+)$/);
-  if (legacyImage && LOCAL_CHURCH_IMAGES.has(legacyImage[1])) {
+  if (legacyImage?.[1] && LOCAL_CHURCH_IMAGES.has(legacyImage[1])) {
     return `/images/${legacyImage[1]}`;
   }
   return url;
@@ -54,6 +54,73 @@ export function toEmbedUrl(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+export const CHURCH_LOCATION = {
+  lat: 9.412876,
+  lng: 42.043565,
+  shareUrl: "https://maps.app.goo.gl/5cAKvsAe1Et113FW6",
+  defaultLabel: "Haramaya Bate, Oromia, Ethiopia",
+} as const;
+
+export function buildGoogleMapsEmbedUrl(lat: number, lng: number, satellite = false): string {
+  return `https://maps.google.com/maps?q=${lat},${lng}&z=16&t=${satellite ? "k" : "m"}&output=embed`;
+}
+
+export function buildGoogleMapsDirectionsUrl(lat: number, lng: number): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
+function extractCoordinates(url: string): { lat: number; lng: number } | null {
+  const match = url.match(/(?:@|q=|search\/)(-?\d+(?:\.\d+)?),\s*\+?(-?\d+(?:\.\d+)?)/);
+  if (!match?.[1] || !match[2]) return null;
+  const lat = Number(match[1]);
+  const lng = Number(match[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return { lat, lng };
+}
+
+/** Resolves embed, external share, and directions URLs from configured map or address fields. */
+export function resolveChurchMap(mapEmbedUrl: string, addressValue?: string) {
+  const trimmedEmbed = mapEmbedUrl.trim();
+  const trimmedAddress = (addressValue ?? "").trim();
+
+  if (/^https:\/\/.*(?:\/maps\/embed|output=embed)/i.test(trimmedEmbed)) {
+    const coords = extractCoordinates(trimmedEmbed) ?? CHURCH_LOCATION;
+    return {
+      lat: coords.lat,
+      lng: coords.lng,
+      embedMapUrl: trimmedEmbed,
+      embedSatelliteUrl: buildGoogleMapsEmbedUrl(coords.lat, coords.lng, true),
+      externalUrl: /^https?:\/\//i.test(trimmedAddress) ? trimmedAddress : CHURCH_LOCATION.shareUrl,
+      directionsUrl: buildGoogleMapsDirectionsUrl(coords.lat, coords.lng),
+      coordsLabel: `${coords.lat.toFixed(6)}° N, ${coords.lng.toFixed(6)}° E`,
+      supportsLayerToggle: false,
+    };
+  }
+
+  const coords =
+    extractCoordinates(trimmedEmbed) ??
+    extractCoordinates(trimmedAddress) ?? {
+      lat: CHURCH_LOCATION.lat,
+      lng: CHURCH_LOCATION.lng,
+    };
+  const externalUrl = /^https?:\/\//i.test(trimmedEmbed)
+    ? trimmedEmbed
+    : /^https?:\/\//i.test(trimmedAddress)
+      ? trimmedAddress
+      : CHURCH_LOCATION.shareUrl;
+
+  return {
+    lat: coords.lat,
+    lng: coords.lng,
+    embedMapUrl: buildGoogleMapsEmbedUrl(coords.lat, coords.lng, false),
+    embedSatelliteUrl: buildGoogleMapsEmbedUrl(coords.lat, coords.lng, true),
+    externalUrl,
+    directionsUrl: buildGoogleMapsDirectionsUrl(coords.lat, coords.lng),
+    coordsLabel: `${coords.lat.toFixed(6)}° N, ${coords.lng.toFixed(6)}° E`,
+    supportsLayerToggle: true,
+  };
 }
 
 /** Ethiopia is UTC+3 all year; a fixed offset keeps server and browser output identical. */
