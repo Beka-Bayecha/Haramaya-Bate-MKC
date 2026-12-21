@@ -21,11 +21,11 @@ function Page() {
         title={t("leadership.title")}
         subtitle={t("leadership.subtitle")}
       />
-      <section className="container-page py-16">
+      <section className="container-page py-12 sm:py-16">
         {leaders.length === 0 ? (
           <EmptyState icon={<Users />} text={t("empty.leaders")} />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
             {leaders.map((l, i) => (
               <Reveal key={l.id} delay={i * 50}>
                 <article className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-all hover:-translate-y-1 hover:shadow-lg">
@@ -46,13 +46,13 @@ function Page() {
                     </div>
                   )}
 
-                  <div className="flex flex-1 flex-col gap-2 p-5">
-                    <h2 className="text-lg font-semibold leading-snug">{field(l, "title")}</h2>
+                  <div className="flex flex-1 flex-col gap-1.5 p-3 sm:gap-2 sm:p-5">
+                    <h2 className="text-sm font-semibold leading-snug sm:text-lg">{field(l, "title")}</h2>
                     {field(l, "role") && (
-                      <p className="text-sm font-medium text-brand">{field(l, "role")}</p>
+                      <p className="text-xs font-medium text-brand sm:text-sm">{field(l, "role")}</p>
                     )}
                     {field(l, "description") && (
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      <p className="mt-0.5 hidden text-sm leading-relaxed text-muted-foreground sm:block line-clamp-3">
                         {field(l, "description")}
                       </p>
                     )}

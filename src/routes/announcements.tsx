@@ -23,11 +23,11 @@ function Page() {
         subtitle={t("announcements.subtitle")}
       />
 
-      <section className="container-page py-16">
+      <section className="container-page py-12 sm:py-16">
         {announcements.length === 0 ? (
           <EmptyState icon={<Megaphone />} text={t("empty.announcements")} />
         ) : (
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
             {announcements.map((a, i) => {
               const imageUrl = resolveChurchImageUrl(a.image_url);
               return (

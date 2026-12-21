@@ -119,10 +119,10 @@ export function PageHeader({
         aria-hidden="true"
         className="pointer-events-none absolute -right-8 -top-16 size-[20rem] rounded-full border border-navy-foreground/10"
       />
-      <div className="container-page relative py-16 sm:py-20">
+      <div className="container-page relative py-12 sm:py-16 md:py-20">
         {eyebrow && <p className="eyebrow text-sky">{eyebrow}</p>}
-        <h1 className="mt-3 max-w-3xl text-4xl font-semibold sm:text-5xl">{title}</h1>
-        {subtitle && <p className="mt-4 max-w-2xl text-lg text-navy-muted">{subtitle}</p>}
+        <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl md:text-5xl">{title}</h1>
+        {subtitle && <p className="mt-3 max-w-2xl text-base text-navy-muted sm:text-lg">{subtitle}</p>}
       </div>
     </section>
   );

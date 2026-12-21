@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
   BookOpen,
@@ -9,6 +9,7 @@ import {
   Facebook,
   Globe,
   HandHeart,
+  Home,
   Images,
   Instagram,
   Mail,
@@ -22,7 +23,6 @@ import {
   Send,
   Sun,
   Users,
-  X,
   Youtube,
 } from "lucide-react";
 import { useI18n } from "@/i18n";
@@ -60,28 +60,27 @@ const MAIN_LINKS = [
   { to: "/contact", label: "nav.contact" },
 ] as const satisfies ReadonlyArray<{ to: string; label: TKey }>;
 
-// Condensed "More" dropdown for desktop — groups the remaining MAIN_LINKS
 const MORE_LINKS = MAIN_LINKS;
 
 export function Logo({ onDark }: { onDark?: boolean }) {
   const { c } = useSite();
   return (
-    <Link to="/" className="group flex min-w-0 items-center gap-3">
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-transparent shadow-soft ring-1 ring-border transition-transform group-hover:scale-105">
-        <img src="/MKC Logo.png" alt="" width={44} height={44} className="size-11 object-contain" />
+    <Link to="/" className="group flex min-w-0 items-center gap-2.5">
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-transparent ring-1 ring-border transition-transform group-hover:scale-105">
+        <img src="/MKC Logo.png" alt="" width={36} height={36} className="size-9 object-contain" />
       </span>
       <span className="min-w-0 leading-tight">
         <span
           className={cn(
-            "block truncate font-display text-base font-semibold",
+            "block truncate font-display text-sm font-semibold sm:text-base",
             onDark ? "text-navy-foreground" : "text-foreground",
           )}
         >
-          {c("church_name") || "Harayama Bate MKC Church"}
+          {c("church_name") || "Haramaya Bate MKC"}
         </span>
         <span
           className={cn(
-            "block truncate text-[0.7rem] font-medium uppercase tracking-[0.14em]",
+            "hidden truncate text-[0.65rem] font-medium uppercase tracking-[0.14em] sm:block",
             onDark ? "text-navy-muted" : "text-muted-foreground",
           )}
         >
@@ -103,16 +102,14 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("dark", next);
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {
-      // Private mode: the choice lasts for this visit only.
-    }
+    } catch {}
     setDark(next);
   };
   return (
     <Button
       variant="ghost"
       size="icon"
-      className="rounded-full"
+      className="size-9 rounded-full"
       onClick={toggle}
       aria-label={t(dark ? "nav.themeToLight" : "nav.themeToDark")}
     >
@@ -128,11 +125,11 @@ export function LanguageSelect() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-9 gap-1.5 rounded-full px-3 text-sm">
-          <Globe aria-hidden="true" />
+        <Button variant="ghost" size="sm" className="h-9 gap-1 rounded-full px-2.5 text-xs font-bold uppercase sm:px-3 sm:text-sm">
+          <Globe className="size-3.5" aria-hidden="true" />
           <span className="sr-only">{t("nav.language")}: </span>
-          <span className="font-semibold uppercase">{lang}</span>
-          <ChevronDown className="opacity-60" aria-hidden="true" />
+          <span>{lang}</span>
+          <ChevronDown className="size-3 opacity-60" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44">
@@ -180,7 +177,6 @@ function NavDropdown({
   const { t } = useI18n();
   return (
     <div className="group relative">
-      {/* Trigger */}
       <button
         type="button"
         className={cn(
@@ -195,8 +191,6 @@ function NavDropdown({
           aria-hidden="true"
         />
       </button>
-
-      {/* Panel — hidden until group hover */}
       <div className="invisible absolute left-0 top-full z-50 pt-1 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100">
         <div className="min-w-52 overflow-hidden rounded-2xl border bg-background p-1.5 shadow-lg shadow-black/10 ring-1 ring-border/50">
           {items.map((item) => (
@@ -221,12 +215,11 @@ function Header() {
   const close = () => setOpen(false);
 
   const mobileNavLink =
-    "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-colors hover:bg-secondary data-[status=active]:bg-brand/10 data-[status=active]:text-brand";
+    "flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-medium transition-colors hover:bg-secondary active:bg-secondary data-[status=active]:bg-brand/10 data-[status=active]:text-brand";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <div className="container-page flex h-16 items-center gap-3">
-        {/* Logo */}
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+      <div className="container-page flex h-14 items-center gap-2 sm:h-16 sm:gap-3">
         <Logo />
 
         {/* Desktop nav */}
@@ -243,14 +236,14 @@ function Header() {
         </nav>
 
         {/* Right controls */}
-        <div className="ml-auto flex items-center gap-1 lg:ml-3">
+        <div className="ml-auto flex items-center gap-0.5 lg:ml-3">
           <LanguageSelect />
           <ThemeToggle />
           <Button
             asChild
             variant="ghost"
             size="icon"
-            className="rounded-full"
+            className="hidden size-9 rounded-full sm:grid"
             aria-label={t("member.title")}
           >
             <Link to="/member">
@@ -265,26 +258,25 @@ function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="ml-1 rounded-full lg:hidden"
+                className="size-9 rounded-full lg:hidden"
                 aria-label={t("nav.openMenu")}
               >
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
 
-            {/* ── Modern mobile drawer ── */}
             <SheetContent
               side="right"
-              className="flex w-[min(20rem,92vw)] flex-col gap-0 overflow-hidden p-0"
+              className="flex w-[min(22rem,96vw)] flex-col gap-0 overflow-hidden p-0"
             >
-              {/* Header */}
+              {/* Drawer header */}
               <div className="flex items-center gap-3 border-b bg-gradient-to-r from-brand/5 to-sky/5 px-5 py-4">
-                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-2xl ring-1 ring-border">
+                <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl ring-1 ring-border">
                   <img src="/MKC Logo.png" alt="" className="size-full object-contain" />
                 </span>
                 <div className="min-w-0">
                   <SheetTitle className="truncate text-sm font-bold leading-tight">
-                    {c("church_name") || "Harayama Bate MKC"}
+                    {c("church_name") || "Haramaya Bate MKC"}
                   </SheetTitle>
                   <p className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
                     {c("church_tagline")}
@@ -293,152 +285,95 @@ function Header() {
               </div>
 
               {/* Scrollable nav body */}
-              <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label={t("nav.menu")}>
-                {/* Home */}
-                <Link
-                  to="/"
-                  onClick={close}
-                  activeOptions={{ exact: true }}
-                  className={mobileNavLink}
-                >
-                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-                    <Radio className="size-4" />
-                  </span>
-                  {t("nav.home")}
-                  <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
-                </Link>
+              <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t("nav.menu")}>
+                <div className="space-y-0.5">
+                  <Link to="/" onClick={close} activeOptions={{ exact: true }} className={mobileNavLink}>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                      <Home className="size-4" />
+                    </span>
+                    <span className="flex-1">{t("nav.home")}</span>
+                    <ChevronRight className="size-4 text-muted-foreground/40" />
+                  </Link>
+                  <Link to="/leadership" onClick={close} className={mobileNavLink}>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky/10 text-sky">
+                      <Users className="size-4" />
+                    </span>
+                    <span className="flex-1">{t("nav.leadership")}</span>
+                    <ChevronRight className="size-4 text-muted-foreground/40" />
+                  </Link>
+                </div>
 
-                <Link to="/leadership" onClick={close} className={mobileNavLink}>
-                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-sky/10 text-sky">
-                    <Users className="size-4" />
-                  </span>
-                  {t("nav.leadership")}
-                  <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
-                </Link>
-
-                {/* Community section */}
-                <p className="mt-4 mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="mt-5 mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                   {t("nav.community")}
                 </p>
                 <div className="space-y-0.5">
                   {[
-                    {
-                      to: "/community-posts" as const,
-                      label: "nav.communityPosts" as TKey,
-                      icon: MessageCircle,
-                      color: "bg-purple-500/10 text-purple-500",
-                    },
-                    {
-                      to: "/announcements" as const,
-                      label: "nav.announcements" as TKey,
-                      icon: Bell,
-                      color: "bg-orange-500/10 text-orange-500",
-                    },
-                    {
-                      to: "/weekly-program" as const,
-                      label: "nav.weeklyProgram" as TKey,
-                      icon: CalendarDays,
-                      color: "bg-green-500/10 text-green-500",
-                    },
+                    { to: "/community-posts" as const, label: "nav.communityPosts" as TKey, icon: MessageCircle, color: "bg-purple-500/10 text-purple-500" },
+                    { to: "/announcements" as const, label: "nav.announcements" as TKey, icon: Bell, color: "bg-orange-500/10 text-orange-500" },
+                    { to: "/weekly-program" as const, label: "nav.weeklyProgram" as TKey, icon: CalendarDays, color: "bg-green-500/10 text-green-500" },
                   ].map(({ to, label, icon: Icon, color }) => (
                     <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span
-                        className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}
-                      >
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}>
                         <Icon className="size-4" />
                       </span>
-                      {t(label)}
-                      <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                      <span className="flex-1">{t(label)}</span>
+                      <ChevronRight className="size-4 text-muted-foreground/40" />
                     </Link>
                   ))}
                 </div>
 
-                {/* More section */}
-                <p className="mt-4 mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="mt-5 mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                   {t("nav.more")}
                 </p>
                 <div className="space-y-0.5">
                   {[
-                    {
-                      to: "/ministries" as const,
-                      label: "nav.ministries" as TKey,
-                      icon: HandHeart,
-                      color: "bg-pink-500/10 text-pink-500",
-                    },
-                    {
-                      to: "/sermons" as const,
-                      label: "nav.sermons" as TKey,
-                      icon: Mic2,
-                      color: "bg-indigo-500/10 text-indigo-500",
-                    },
-                    {
-                      to: "/events" as const,
-                      label: "nav.events" as TKey,
-                      icon: CalendarDays,
-                      color: "bg-cyan-500/10 text-cyan-500",
-                    },
-                    {
-                      to: "/gallery" as const,
-                      label: "nav.gallery" as TKey,
-                      icon: Images,
-                      color: "bg-amber-500/10 text-amber-500",
-                    },
-                    {
-                      to: "/giving" as const,
-                      label: "nav.giving" as TKey,
-                      icon: BookOpen,
-                      color: "bg-emerald-500/10 text-emerald-500",
-                    },
-                    {
-                      to: "/contact" as const,
-                      label: "nav.contact" as TKey,
-                      icon: Mail,
-                      color: "bg-sky-500/10 text-sky-500",
-                    },
+                    { to: "/ministries" as const, label: "nav.ministries" as TKey, icon: HandHeart, color: "bg-pink-500/10 text-pink-500" },
+                    { to: "/sermons" as const, label: "nav.sermons" as TKey, icon: Mic2, color: "bg-indigo-500/10 text-indigo-500" },
+                    { to: "/events" as const, label: "nav.events" as TKey, icon: CalendarDays, color: "bg-cyan-500/10 text-cyan-500" },
+                    { to: "/gallery" as const, label: "nav.gallery" as TKey, icon: Images, color: "bg-amber-500/10 text-amber-500" },
+                    { to: "/giving" as const, label: "nav.giving" as TKey, icon: BookOpen, color: "bg-emerald-500/10 text-emerald-500" },
+                    { to: "/contact" as const, label: "nav.contact" as TKey, icon: Mail, color: "bg-sky-500/10 text-sky-500" },
                   ].map(({ to, label, icon: Icon, color }) => (
                     <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span
-                        className={`grid size-8 shrink-0 place-items-center rounded-xl ${color}`}
-                      >
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}>
                         <Icon className="size-4" />
                       </span>
-                      {t(label)}
-                      <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                      <span className="flex-1">{t(label)}</span>
+                      <ChevronRight className="size-4 text-muted-foreground/40" />
                     </Link>
                   ))}
                 </div>
 
-                {/* About section */}
-                <p className="mt-4 mb-1 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="mt-5 mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
                   {t("nav.about")}
                 </p>
                 <div className="space-y-0.5">
                   {ABOUT_LINKS.map((item) => (
                     <Link key={item.to} to={item.to} onClick={close} className={mobileNavLink}>
-                      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
                         <ChevronRight className="size-4" />
                       </span>
-                      {t(item.label)}
-                      <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                      <span className="flex-1">{t(item.label)}</span>
+                      <ChevronRight className="size-4 text-muted-foreground/40" />
                     </Link>
                   ))}
                   <Link to="/prayer" onClick={close} className={mobileNavLink}>
-                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
                       <BookOpen className="size-4" />
                     </span>
-                    {t("nav.prayer")}
-                    <ChevronRight className="ml-auto size-4 text-muted-foreground/40" />
+                    <span className="flex-1">{t("nav.prayer")}</span>
+                    <ChevronRight className="size-4 text-muted-foreground/40" />
                   </Link>
                 </div>
               </nav>
 
-              {/* Bottom action area */}
-              <div className="shrink-0 space-y-2 border-t bg-muted/40 px-3 py-3">
+              {/* Bottom action bar */}
+              <div className="shrink-0 space-y-2 border-t bg-muted/40 px-4 py-4">
                 <LiveButton className="w-full" onClick={close} />
                 <Link
                   to="/member"
                   onClick={close}
-                  className="flex h-9 w-full items-center justify-center gap-2 rounded-full border text-sm font-semibold transition-colors hover:bg-secondary"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-full border text-sm font-semibold transition-colors hover:bg-secondary"
                 >
                   <Users className="size-4" aria-hidden="true" />
                   {t("member.title")}
@@ -449,6 +384,51 @@ function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+/** Sticky bottom navigation bar shown only on mobile */
+function MobileBottomNav() {
+  const { t } = useI18n();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const items = [
+    { to: "/" as const, label: "nav.home", icon: Home, exact: true },
+    { to: "/sermons" as const, label: "nav.sermons", icon: Mic2, exact: false },
+    { to: "/events" as const, label: "nav.events", icon: CalendarDays, exact: false },
+    { to: "/gallery" as const, label: "nav.gallery", icon: Images, exact: false },
+    { to: "/giving" as const, label: "nav.giving", icon: BookOpen, exact: false },
+  ] as const;
+
+  return (
+    <nav
+      aria-label="Quick navigation"
+      className="fixed bottom-0 inset-x-0 z-30 border-t border-border/60 bg-background/95 backdrop-blur-xl pb-safe lg:hidden"
+    >
+      <div className="flex items-stretch">
+        {items.map(({ to, label, icon: Icon, exact }) => {
+          const active = exact ? pathname === to : pathname.startsWith(to);
+          return (
+            <Link
+              key={to}
+              to={to}
+              className={cn(
+                "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-semibold uppercase tracking-wide transition-colors",
+                active ? "text-brand" : "text-muted-foreground",
+              )}
+            >
+              <span className={cn(
+                "grid size-7 place-items-center rounded-xl transition-colors",
+                active ? "bg-brand/10" : "",
+              )}>
+                <Icon className="size-4" />
+              </span>
+              {t(label)}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
@@ -465,16 +445,17 @@ function Footer() {
   const phone = raw("phone");
   const email = raw("email");
   const footerLink = "text-navy-muted transition-colors hover:text-navy-foreground";
+
   return (
     <footer className="bg-navy text-navy-foreground">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div className="container-page grid gap-10 py-12 sm:py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="space-y-5">
           <Logo onDark />
           <p className="max-w-xs text-sm leading-relaxed text-navy-muted">
             {t("home.heroSubtitle")}
           </p>
           {socials.length > 0 && (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {socials.map((s) => (
                 <a
                   key={s.label}
@@ -490,6 +471,7 @@ function Footer() {
             </div>
           )}
         </div>
+
         <div>
           <h2 className="font-sans text-xs font-bold uppercase tracking-[0.16em] text-sky">
             {t("footer.explore")}
@@ -497,23 +479,14 @@ function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {ABOUT_LINKS.map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className={footerLink}>
-                  {t(item.label)}
-                </Link>
+                <Link to={item.to} className={footerLink}>{t(item.label)}</Link>
               </li>
             ))}
-            <li>
-              <Link to="/ministries" className={footerLink}>
-                {t("nav.ministries")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/admin" className={footerLink}>
-                {t("footer.admin")}
-              </Link>
-            </li>
+            <li><Link to="/ministries" className={footerLink}>{t("nav.ministries")}</Link></li>
+            <li><Link to="/admin" className={footerLink}>{t("footer.admin")}</Link></li>
           </ul>
         </div>
+
         <div>
           <h2 className="font-sans text-xs font-bold uppercase tracking-[0.16em] text-sky">
             {t("footer.connect")}
@@ -531,13 +504,12 @@ function Footer() {
               ] as const
             ).map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className={footerLink}>
-                  {t(item.label)}
-                </Link>
+                <Link to={item.to} className={footerLink}>{t(item.label)}</Link>
               </li>
             ))}
           </ul>
         </div>
+
         <div>
           <h2 className="font-sans text-xs font-bold uppercase tracking-[0.16em] text-sky">
             {t("footer.visit")}
@@ -550,9 +522,7 @@ function Footer() {
             <li className="flex gap-3">
               <Phone className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               {phone ? (
-                <a href={`tel:${phone.replace(/\s+/g, "")}`} className="hover:text-navy-foreground">
-                  {phone}
-                </a>
+                <a href={`tel:${phone.replace(/\s+/g, "")}`} className="hover:text-navy-foreground">{phone}</a>
               ) : (
                 <span>{t("common.notProvided")}</span>
               )}
@@ -560,9 +530,7 @@ function Footer() {
             <li className="flex gap-3">
               <Mail className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               {email ? (
-                <a href={`mailto:${email}`} className="break-all hover:text-navy-foreground">
-                  {email}
-                </a>
+                <a href={`mailto:${email}`} className="break-all hover:text-navy-foreground">{email}</a>
               ) : (
                 <span>{t("common.notProvided")}</span>
               )}
@@ -570,10 +538,11 @@ function Footer() {
           </ul>
         </div>
       </div>
+
       <div className="border-t border-navy-foreground/10">
         <div className="container-page flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-navy-muted">
           <p>
-            © {new Date().getFullYear()} {c("church_name") || "Harayama Bate MKC Church"}.{" "}
+            © {new Date().getFullYear()} {c("church_name") || "Haramaya Bate MKC Church"}.{" "}
             {t("footer.rights")}
           </p>
         </div>
@@ -587,8 +556,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1">{children}</main>
+      {/* pb-16 on mobile so the bottom nav doesn't overlap content */}
+      <main className="flex-1 pb-16 lg:pb-0">{children}</main>
       <Footer />
+      <MobileBottomNav />
     </div>
   );
 }

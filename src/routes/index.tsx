@@ -51,20 +51,20 @@ function Index() {
         >
           <source src="/videos/hero-background.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-navy via-navy/80 to-navy/20" />
-        <div className="container-page py-24 sm:py-32 lg:py-40">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/70 via-navy/80 to-navy sm:bg-gradient-to-r sm:from-navy sm:via-navy/80 sm:to-navy/20" />
+        <div className="container-page py-20 sm:py-32 lg:py-40">
           <p className="eyebrow text-sky">{t("home.eyebrow")}</p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight sm:text-6xl">
+          <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
             {c("hero_title") || t("home.heroTitle")}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-navy-muted">
+          <p className="mt-4 max-w-xl text-base text-navy-muted sm:text-lg">
             {c("hero_subtitle") || t("home.heroSubtitle")}
           </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Button asChild variant="onDark" size="pillLg">
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button asChild variant="onDark" size="pillLg" className="text-sm sm:text-base">
               <Link to="/contact">{t("home.ctaVisit")}</Link>
             </Button>
-            <Button asChild variant="outlineOnDark" size="pillLg">
+            <Button asChild variant="outlineOnDark" size="pillLg" className="text-sm sm:text-base">
               <Link to="/live">
                 <span className="live-dot" aria-hidden="true" /> {t("home.ctaWatch")}
               </Link>
@@ -73,19 +73,19 @@ function Index() {
         </div>
       </section>
 
-      <section className="container-page grid gap-12 py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <section className="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <Reveal>
           <SectionHeading eyebrow={t("home.welcomeEyebrow")} title={t("home.welcomeTitle")} />
-          <RichText k="welcome_body" className="mt-6" />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl bg-secondary p-5">
+          <RichText k="welcome_body" className="mt-5" />
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-secondary p-4 sm:p-5">
               <p className="flex items-center gap-2 text-sm font-semibold">
                 <Clock className="size-4 text-brand" />
                 {t("home.serviceTimes")}
               </p>
               <Lines k="service_times" compact className="mt-3 text-sm text-muted-foreground" />
             </div>
-            <div className="rounded-2xl bg-secondary p-5">
+            <div className="rounded-2xl bg-secondary p-4 sm:p-5">
               <p className="flex items-center gap-2 text-sm font-semibold">
                 <MapPin className="size-4 text-brand" />
                 {t("home.location")}
@@ -93,7 +93,7 @@ function Index() {
               <Lines k="address" compact className="mt-3 text-sm text-muted-foreground" />
             </div>
           </div>
-          <Button asChild variant="link" className="mt-6 px-0">
+          <Button asChild variant="link" className="mt-5 px-0">
             <Link to="/about">
               {t("common.learnMore")} <ArrowRight />
             </Link>
@@ -124,7 +124,7 @@ function Index() {
               <EmptyState icon={<HeartHandshake />} text={t("empty.ministries")} />
             </div>
           ) : (
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {ministries.slice(0, 6).map((m, i) => (
                 <Reveal key={m.id} delay={i * 60}>
                   <Link
@@ -150,7 +150,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="container-page grid gap-14 py-20 lg:grid-cols-2">
+      <section className="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-2">
         <div>
           <SectionHeading
             eyebrow={t("home.eventsEyebrow")}
@@ -197,11 +197,11 @@ function Index() {
         </div>
       </section>
 
-      <section className="bg-navy py-20 text-navy-foreground">
-        <div className="container-page flex flex-wrap items-center justify-between gap-8">
+      <section className="bg-navy py-16 text-navy-foreground sm:py-20">
+        <div className="container-page flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-xl">
             <p className="eyebrow text-sky">{t("home.liveEyebrow")}</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("home.liveTitle")}</h2>
+            <h2 className="mt-2 text-2xl font-semibold sm:text-3xl lg:text-4xl">{t("home.liveTitle")}</h2>
             <p className="mt-3 text-navy-muted">{t("home.liveText")}</p>
           </div>
           <Button asChild variant="onDark" size="pillLg">
@@ -212,28 +212,28 @@ function Index() {
         </div>
       </section>
 
-      <section className="container-page grid gap-6 py-20 md:grid-cols-2">
-        <Reveal className="rounded-3xl bg-primary p-8 text-primary-foreground sm:p-10">
-          <HandCoins className="size-8" aria-hidden="true" />
-          <h2 className="mt-4 text-3xl font-semibold">{t("home.givingTitle")}</h2>
+      <section className="container-page grid gap-4 py-16 sm:gap-6 sm:py-20 md:grid-cols-2">
+        <Reveal className="rounded-3xl bg-primary p-6 text-primary-foreground sm:p-10">
+          <HandCoins className="size-7 sm:size-8" aria-hidden="true" />
+          <h2 className="mt-4 text-2xl font-semibold sm:text-3xl">{t("home.givingTitle")}</h2>
           <p className="mt-2 opacity-90">{t("home.givingText")}</p>
-          <Button asChild variant="onDark" size="pill" className="mt-6">
+          <Button asChild variant="onDark" size="pill" className="mt-5 sm:mt-6">
             <Link to="/giving">{t("home.giveNow")}</Link>
           </Button>
         </Reveal>
-        <Reveal delay={100} className="rounded-3xl bg-secondary p-8 sm:p-10">
-          <HeartHandshake className="size-8 text-brand" aria-hidden="true" />
-          <h2 className="mt-4 text-3xl font-semibold">{t("home.prayerTitle")}</h2>
+        <Reveal delay={100} className="rounded-3xl bg-secondary p-6 sm:p-10">
+          <HeartHandshake className="size-7 text-brand sm:size-8" aria-hidden="true" />
+          <h2 className="mt-4 text-2xl font-semibold sm:text-3xl">{t("home.prayerTitle")}</h2>
           <p className="mt-2 text-muted-foreground">{t("home.prayerText")}</p>
-          <Button asChild size="pill" className="mt-6">
+          <Button asChild size="pill" className="mt-5 sm:mt-6">
             <Link to="/prayer">{t("home.prayerCta")}</Link>
           </Button>
         </Reveal>
       </section>
 
-      <section className="container-page pb-20">
+      <section className="container-page pb-16 sm:pb-20">
         <SectionHeading title={t("home.announcements")} />
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="mt-6 grid gap-3 sm:mt-8 sm:gap-4 md:grid-cols-2">
           {announcements.length === 0 ? (
             <div className="md:col-span-2">
               <EmptyState icon={<Megaphone />} text={t("empty.announcements")} />
