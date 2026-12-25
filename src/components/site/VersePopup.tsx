@@ -5,11 +5,7 @@ import { POPUP_VERSES } from "@/data/verses";
 
 type VerseLang = "ao" | "am";
 
-// Dismissal stores a timestamp; the pop-up stays hidden for six hours after
-// Aameen/dismiss, then returns on its own. Bump the version after redesigns.
-const UNTIL_KEY = "verse-popup-dismissed-until-v7";
 const LAST_KEY = "verse-popup-last";
-const DISMISS_MS = 6 * 60 * 60 * 1000;
 
 /** The pop-up presents the scripture in the church's two local languages. */
 const LANG_LABEL: Record<VerseLang, string> = {
@@ -19,34 +15,15 @@ const LANG_LABEL: Record<VerseLang, string> = {
 
 const AMEN: Record<VerseLang, string> = { ao: "Aameen", am: "አሜን" };
 
-const DISMISS_TODAY: Record<VerseLang, string> = {
-  ao: "Har'aa malee hin mul'isi",
-  am: "ዛሬ እንዳይታይ",
-};
-
-function dismissedUntil(): number {
-  try {
-    const raw = localStorage.getItem(UNTIL_KEY);
-    const value = raw == null ? 0 : Number(raw);
-    return Number.isFinite(value) ? value : 0;
-  } catch {
-    return 0;
-  }
-}
-
 /** Daily Verse pop-up: a random stored verse, offline, in Afaan Oromoo and Amharic. */
 export function VersePopup() {
   const { lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
 
-  // Opens shortly after the site loads unless dismissed recently (six hours).
-  // Adding ?verse=1 to the URL forces it open regardless, for instant testing.
+  // Opens shortly after the site loads or refreshes, picking a fresh random
+  // verse while avoiding repeating the previous one.
   useEffect(() => {
-    const forced =
-      typeof window !== "undefined" && new URLSearchParams(window.location.search).has("verse");
-    if (!forced && dismissedUntil() > Date.now()) return;
-
     let lastIndex: number | null = null;
     try {
       const raw = localStorage.getItem(LAST_KEY);
@@ -92,15 +69,8 @@ export function VersePopup() {
   const order: VerseLang[] = lang === "am" ? ["am", "ao"] : ["ao", "am"];
   const shown = order.filter((code) => verse.text[code].trim() !== "");
 
-  function close(forSixHours: boolean) {
+  function close() {
     setOpen(false);
-    if (forSixHours) {
-      try {
-        localStorage.setItem(UNTIL_KEY, String(Date.now() + DISMISS_MS));
-      } catch {
-        // Ignore: re-showing later is harmless.
-      }
-    }
   }
 
   return (
@@ -109,7 +79,7 @@ export function VersePopup() {
       role="dialog"
       aria-modal="true"
       aria-label={verse.ref[footerLang]}
-      onClick={() => close(false)}
+      onClick={close}
     >
       {/* Mobile: bottom sheet. Desktop: centered card. Default theme colors only. */}
       <div
@@ -131,7 +101,7 @@ export function VersePopup() {
           </div>
           <button
             type="button"
-            onClick={() => close(false)}
+            onClick={close}
             aria-label="Close"
             className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
@@ -160,17 +130,10 @@ export function VersePopup() {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/50 px-6 py-3 pb-safe">
+        <div className="flex items-center justify-end border-t bg-muted/50 px-6 py-3 pb-safe">
           <button
             type="button"
-            onClick={() => close(true)}
-            className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
-          >
-            {DISMISS_TODAY[footerLang] ?? DISMISS_TODAY.ao}
-          </button>
-          <button
-            type="button"
-            onClick={() => close(true)}
+            onClick={close}
             className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground shadow-md transition-transform hover:scale-[1.03]"
           >
             {AMEN[footerLang] ?? AMEN.ao}

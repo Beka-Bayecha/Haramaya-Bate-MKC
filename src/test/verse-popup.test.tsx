@@ -23,8 +23,8 @@ describe("VersePopup", () => {
     }
   });
 
-  it("renders both Afaan Oromoo and Amharic verses on default English UI and stays closed when dismissed", () => {
-    render(
+  it("shows both Afaan Oromoo and Amharic verses on open and again after a refresh", () => {
+    const first = render(
       <I18nProvider initialLang="en">
         <VersePopup />
       </I18nProvider>,
@@ -38,12 +38,28 @@ describe("VersePopup", () => {
     expect(screen.getByText("Afaan Oromoo")).toBeInTheDocument();
     expect(screen.getByText("አማርኛ")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aameen" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1000);
     });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    // Simulates a full page refresh / reopen
+    first.unmount();
+    render(
+      <I18nProvider initialLang="en">
+        <VersePopup />
+      </I18nProvider>,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByText("Afaan Oromoo")).toBeInTheDocument();
+    expect(screen.getByText("አማርኛ")).toBeInTheDocument();
   });
 });
