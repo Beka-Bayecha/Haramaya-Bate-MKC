@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { BookOpen, X } from "lucide-react";
 import { useI18n } from "@/i18n";
-import { POPUP_VERSES, type VerseLang } from "@/data/verses";
+import { getPopupVerses } from "@/lib/scripture.functions";
+
+type VerseLang = "en" | "ao" | "am";
+
+interface ScriptureVerse {
+  ref: { en: string; ao: string; am: string };
+  text: { en: string; ao: string; am: string };
+}
 
 const TODAY_KEY = "verse-popup-dismissed";
 const LAST_KEY = "verse-popup-last";
@@ -23,16 +31,35 @@ const DISMISS_TODAY: Record<VerseLang, string> = {
   am: "ዛሬ እንዳይታይ",
 };
 
+const SOURCES: Record<VerseLang, string> = {
+  en: "King James Version · Public Domain",
+  ao: "Macaafa Qulqulluu",
+  am: "የ2000 ዓ.ም. የአማርኛ መጽሐፍ ቅዱስ",
+};
+
 function todayStamp(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** Welcome scripture pop-up: one random verse of the fixed 20, in all three languages. */
+/** Welcome scripture pop-up: exact Bible text for one random verse of 20, in all three languages. */
 export function VersePopup() {
   const { lang } = useI18n();
-  const [verseIndex, setVerseIndex] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<ScriptureVerse | null>(null);
 
+  // Scripture is fetched once per session and cached; it always comes from the
+  // exact KJV / am2000 / oromiffa sources on the server.
+  const scripture = useQuery({
+    queryKey: ["popup-verses"],
+    queryFn: () => getPopupVerses(),
+    staleTime: 6 * 60 * 60 * 1000,
+    retry: 1,
+  });
+
+  // Decide whether to show the pop-up: once scripture data is ready, unless the
+  // visitor already dismissed it today. The verse is random per open.
   useEffect(() => {
+    if (!scripture.data || scripture.data.length === 0 || open) return;
     let storedToday: string | null = null;
     try {
       storedToday = localStorage.getItem(TODAY_KEY);
@@ -41,7 +68,6 @@ export function VersePopup() {
     }
     if (storedToday === todayStamp()) return;
 
-    // Pick a random verse, different from the last one shown.
     let lastIndex: number | null = null;
     try {
       const raw = localStorage.getItem(LAST_KEY);
@@ -49,23 +75,25 @@ export function VersePopup() {
     } catch {
       lastIndex = null;
     }
-    let pick = Math.floor(Math.random() * POPUP_VERSES.length);
-    if (POPUP_VERSES.length > 1 && pick === lastIndex) {
-      pick = (pick + 1 + Math.floor(Math.random() * (POPUP_VERSES.length - 1))) % POPUP_VERSES.length;
+    const total = scripture.data.length;
+    let index = Math.floor(Math.random() * total);
+    if (total > 1 && index === lastIndex) {
+      index = (index + 1 + Math.floor(Math.random() * (total - 1))) % total;
     }
     try {
-      localStorage.setItem(LAST_KEY, String(pick));
+      localStorage.setItem(LAST_KEY, String(index));
     } catch {
       // Ignore storage failures; the verse still shows.
     }
-    const timer = window.setTimeout(() => setVerseIndex(pick), 500);
+    setPicked(scripture.data[index] ?? null);
+    const timer = window.setTimeout(() => setOpen(true), 500);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [scripture.data, open]);
 
   useEffect(() => {
-    if (verseIndex == null) return;
+    if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setVerseIndex(null);
+      if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -73,16 +101,18 @@ export function VersePopup() {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [verseIndex]);
+  }, [open]);
 
-  if (verseIndex == null) return null;
+  if (!open || !picked) return null;
 
-  const verse = POPUP_VERSES[verseIndex];
+  const verse = picked;
+  const uiLang = lang as VerseLang;
   const order: VerseLang[] =
     lang === "am" ? ["am", "en", "ao"] : lang === "ao" ? ["ao", "en", "am"] : ["en", "ao", "am"];
+  const blocks = order.filter((code) => verse.text[code].trim() !== "");
 
   function close(forRestOfDay: boolean) {
-    setVerseIndex(null);
+    setOpen(false);
     if (forRestOfDay) {
       try {
         localStorage.setItem(TODAY_KEY, todayStamp());
@@ -111,39 +141,47 @@ export function VersePopup() {
             <BookOpen className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-sm font-bold leading-tight">
-              {verse.ref.en} · {verse.ref.am}
-            </p>
+            <p className="truncate font-display text-sm font-bold leading-tight">{verse.ref.en}</p>
             <p className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
-              {verse.ref.ao}
+              {verse.ref.am}
             </p>
           </div>
           <button
             type="button"
             onClick={() => close(false)}
-            aria-label={CLOSE[lang as VerseLang] ?? CLOSE.en}
+            aria-label={CLOSE[uiLang] ?? CLOSE.en}
             className="grid size-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-secondary"
           >
             <X className="size-4" />
           </button>
         </div>
 
-        {/* Verse bodies: all three languages, visitor's language first */}
+        {/* Verse bodies: every language that resolved, visitor's language first */}
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
-          {order.map((code, i) => (
-            <section
-              key={code}
-              className="hero-in space-y-1.5"
-              style={{ ["--hero-delay" as string]: `${160 + i * 140}ms` }}
-            >
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
-                {LANG_LABEL[code]}
-              </p>
-              <p className="font-display text-base leading-relaxed sm:text-lg">{verse.text[code]}</p>
-              <p className="text-xs text-muted-foreground">{verse.ref[code]}</p>
-              {i < order.length - 1 && <div className="mt-2 border-t border-dashed" />}
-            </section>
-          ))}
+          {blocks.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Scripture text is unavailable right now.
+            </p>
+          ) : (
+            blocks.map((code, i) => (
+              <section
+                key={code}
+                className="hero-in space-y-1.5"
+                style={{ ["--hero-delay" as string]: `${160 + i * 140}ms` }}
+              >
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand">
+                  {LANG_LABEL[code]}
+                </p>
+                <p className="font-display text-base leading-relaxed sm:text-lg">
+                  {verse.text[code]}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {verse.ref[code]} · {SOURCES[code]}
+                </p>
+                {i < blocks.length - 1 && <div className="mt-2 border-t border-dashed" />}
+              </section>
+            ))
+          )}
         </div>
 
         {/* Footer */}
@@ -153,14 +191,14 @@ export function VersePopup() {
             onClick={() => close(true)}
             className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            {DISMISS_TODAY[lang as VerseLang] ?? DISMISS_TODAY.en}
+            {DISMISS_TODAY[uiLang] ?? DISMISS_TODAY.en}
           </button>
           <button
             type="button"
             onClick={() => close(false)}
             className="rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white transition-transform hover:scale-[1.02]"
           >
-            {AMEN[lang as VerseLang] ?? AMEN.en}
+            {AMEN[uiLang] ?? AMEN.en}
           </button>
         </div>
       </div>
