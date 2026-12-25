@@ -5,10 +5,11 @@ import { POPUP_VERSES } from "@/data/verses";
 
 type VerseLang = "ao" | "am";
 
-// Versioned so a deploy that changes the pop-up can show it once again even for
-// visitors who dismissed the previous version earlier the same day.
-const TODAY_KEY = "verse-popup-dismissed-v5";
+// Dismissal stores a timestamp; the pop-up stays hidden for six hours after
+// Aameen/dismiss, then returns on its own. Bump the version after redesigns.
+const UNTIL_KEY = "verse-popup-dismissed-until-v7";
 const LAST_KEY = "verse-popup-last";
+const DISMISS_MS = 6 * 60 * 60 * 1000;
 
 /** The pop-up presents the scripture in the church's two local languages. */
 const LANG_LABEL: Record<VerseLang, string> = {
@@ -23,8 +24,14 @@ const DISMISS_TODAY: Record<VerseLang, string> = {
   am: "ዛሬ እንዳይታይ",
 };
 
-function todayStamp(): string {
-  return new Date().toISOString().slice(0, 10);
+function dismissedUntil(): number {
+  try {
+    const raw = localStorage.getItem(UNTIL_KEY);
+    const value = raw == null ? 0 : Number(raw);
+    return Number.isFinite(value) ? value : 0;
+  } catch {
+    return 0;
+  }
 }
 
 /** Daily Verse pop-up: a random stored verse, offline, in Afaan Oromoo and Amharic. */
@@ -33,17 +40,12 @@ export function VersePopup() {
   const [open, setOpen] = useState(false);
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
 
-  // Opens shortly after the site loads unless dismissed earlier today. The verse
-  // changes on every open and avoids repeating the previously shown one.
+  // Opens shortly after the site loads unless dismissed recently (six hours).
+  // Adding ?verse=1 to the URL forces it open regardless, for instant testing.
   useEffect(() => {
-    if (open) return;
-    let storedToday: string | null = null;
-    try {
-      storedToday = localStorage.getItem(TODAY_KEY);
-    } catch {
-      // Private mode: show the pop-up for this visit only.
-    }
-    if (storedToday === todayStamp()) return;
+    const forced =
+      typeof window !== "undefined" && new URLSearchParams(window.location.search).has("verse");
+    if (!forced && dismissedUntil() > Date.now()) return;
 
     let lastIndex: number | null = null;
     try {
@@ -65,7 +67,7 @@ export function VersePopup() {
     setPickedIndex(index);
     const timer = window.setTimeout(() => setOpen(true), 500);
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -85,21 +87,16 @@ export function VersePopup() {
   const verse = POPUP_VERSES[pickedIndex] ?? null;
   if (!verse) return null;
 
-  // One verse per open. The UI language wins when it is one of the two local
-  // languages; with any other UI language (e.g. English), consecutive opens
-  // alternate between Afaan Oromoo and Amharic so both are seen over time.
-  const preferred: VerseLang | null = lang === "am" ? "am" : lang === "ao" ? "ao" : null;
-  const langCode: VerseLang =
-    preferred ?? ((pickedIndex ?? 0) % 2 === 0 ? "ao" : "am");
-  const shown: VerseLang[] = verse.text[langCode].trim()
-    ? [langCode]
-    : (["ao", "am"] as VerseLang[]).filter((code) => verse.text[code].trim() !== "");
+  // Always show both local languages (visitor's language first, Amharic always visible).
+  const footerLang: VerseLang = lang === "am" ? "am" : "ao";
+  const order: VerseLang[] = lang === "am" ? ["am", "ao"] : ["ao", "am"];
+  const shown = order.filter((code) => verse.text[code].trim() !== "");
 
-  function close(forRestOfDay: boolean) {
+  function close(forSixHours: boolean) {
     setOpen(false);
-    if (forRestOfDay) {
+    if (forSixHours) {
       try {
-        localStorage.setItem(TODAY_KEY, todayStamp());
+        localStorage.setItem(UNTIL_KEY, String(Date.now() + DISMISS_MS));
       } catch {
         // Ignore: re-showing later is harmless.
       }
@@ -111,7 +108,7 @@ export function VersePopup() {
       className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={verse.ref[langCode]}
+      aria-label={verse.ref[footerLang]}
       onClick={() => close(false)}
     >
       {/* Mobile: bottom sheet. Desktop: centered card. Default theme colors only. */}
@@ -142,10 +139,14 @@ export function VersePopup() {
           </button>
         </div>
 
-        {/* The verse, in the visitor's language */}
-        <div className="flex-1 overflow-y-auto px-6 pb-5 pt-2">
-          {shown.map((code) => (
-            <section key={code} className="hero-in space-y-1.5" style={{ ["--hero-delay" as string]: "180ms" }}>
+        {/* Verse bodies: both Afaan Oromoo and Amharic */}
+        <div className="flex-1 space-y-5 overflow-y-auto px-6 pb-5 pt-2">
+          {shown.map((code, i) => (
+            <section
+              key={code}
+              className="hero-in space-y-1.5"
+              style={{ ["--hero-delay" as string]: `${180 + i * 140}ms` }}
+            >
               <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand ring-1 ring-border">
                 {LANG_LABEL[code]}
               </span>
@@ -153,6 +154,7 @@ export function VersePopup() {
                 {verse.text[code]}
               </p>
               <p className="text-xs font-medium text-muted-foreground">{verse.ref[code]}</p>
+              {i < shown.length - 1 && <div className="mt-3 border-t border-dashed" />}
             </section>
           ))}
         </div>
@@ -164,14 +166,14 @@ export function VersePopup() {
             onClick={() => close(true)}
             className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            {DISMISS_TODAY[langCode] ?? DISMISS_TODAY.ao}
+            {DISMISS_TODAY[footerLang] ?? DISMISS_TODAY.ao}
           </button>
           <button
             type="button"
             onClick={() => close(true)}
             className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground shadow-md transition-transform hover:scale-[1.03]"
           >
-            {AMEN[langCode] ?? AMEN.ao}
+            {AMEN[footerLang] ?? AMEN.ao}
           </button>
         </div>
       </div>

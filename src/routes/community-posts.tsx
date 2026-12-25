@@ -328,16 +328,18 @@ function Page() {
       .from("post_reactions")
       .select("post_id,emoji")
       .eq("user_id", member.id)
-      .then(({ data, error }) => {
-        if (error) {
-          console.error("Could not load member reactions", error);
-          return;
-        }
-        const map: Record<string, string> = {};
-        for (const row of data ?? []) map[row.post_id] = row.emoji;
-        setMyReactions(map);
-      })
-      .catch((err) => console.error("Could not load member reactions", err));
+      .then(
+        ({ data, error }) => {
+          if (error) {
+            console.error("Could not load member reactions", error);
+            return;
+          }
+          const map: Record<string, string> = {};
+          for (const row of data ?? []) map[row.post_id] = row.emoji;
+          setMyReactions(map);
+        },
+        (err) => console.error("Could not load member reactions", err),
+      );
   }, [member]);
 
   const commentsByPost = useMemo(() => {

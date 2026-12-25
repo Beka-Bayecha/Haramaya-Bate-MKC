@@ -69,7 +69,9 @@ function Page() {
 
                   {/* Always-visible title bar */}
                   <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent px-3 pb-2 pt-6">
-                    <p className="truncate text-xs font-medium text-white sm:text-sm">{field(g, "title")}</p>
+                    <p className="truncate text-xs font-medium text-white sm:text-sm">
+                      {field(g, "title")}
+                    </p>
                   </figcaption>
                 </figure>
               </Reveal>
@@ -101,7 +103,10 @@ function Page() {
           {photos.length > 1 && (
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); prev(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                prev();
+              }}
               aria-label="Previous"
               className="absolute left-2 top-1/2 -translate-y-1/2 grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-4 sm:size-10"
             >
@@ -145,7 +150,10 @@ function Page() {
           {photos.length > 1 && (
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); next(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                next();
+              }}
               aria-label="Next"
               className="absolute right-2 top-1/2 -translate-y-1/2 grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-4 sm:size-10"
             >

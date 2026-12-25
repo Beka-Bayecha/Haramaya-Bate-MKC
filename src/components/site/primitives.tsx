@@ -122,7 +122,9 @@ export function PageHeader({
       <div className="container-page relative py-12 sm:py-16 md:py-20">
         {eyebrow && <p className="eyebrow text-sky">{eyebrow}</p>}
         <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl md:text-5xl">{title}</h1>
-        {subtitle && <p className="mt-3 max-w-2xl text-base text-navy-muted sm:text-lg">{subtitle}</p>}
+        {subtitle && (
+          <p className="mt-3 max-w-2xl text-base text-navy-muted sm:text-lg">{subtitle}</p>
+        )}
       </div>
     </section>
   );

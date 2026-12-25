@@ -32,7 +32,10 @@ function Page() {
             {sermons.map((s) => {
               const imageUrl = resolveChurchImageUrl(s.image_url);
               return (
-                <article key={s.id} className="rounded-2xl border bg-card p-5 shadow-soft sm:rounded-3xl sm:p-6">
+                <article
+                  key={s.id}
+                  className="rounded-2xl border bg-card p-5 shadow-soft sm:rounded-3xl sm:p-6"
+                >
                   {imageUrl && (
                     <img
                       src={imageUrl}
@@ -49,7 +52,9 @@ function Page() {
                   {s.bible_reference && (
                     <p className="mt-1.5 text-sm font-medium">{s.bible_reference}</p>
                   )}
-                  <p className="mt-2 text-sm text-muted-foreground line-clamp-3">{field(s, "description")}</p>
+                  <p className="mt-2 text-sm text-muted-foreground line-clamp-3">
+                    {field(s, "description")}
+                  </p>
                   {s.audio_url && (
                     <audio controls preload="none" className="mt-4 w-full">
                       <source src={s.audio_url} />

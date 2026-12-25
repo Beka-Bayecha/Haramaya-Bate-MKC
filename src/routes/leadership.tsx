@@ -47,9 +47,13 @@ function Page() {
                   )}
 
                   <div className="flex flex-1 flex-col gap-1.5 p-3 sm:gap-2 sm:p-5">
-                    <h2 className="text-sm font-semibold leading-snug sm:text-lg">{field(l, "title")}</h2>
+                    <h2 className="text-sm font-semibold leading-snug sm:text-lg">
+                      {field(l, "title")}
+                    </h2>
                     {field(l, "role") && (
-                      <p className="text-xs font-medium text-brand sm:text-sm">{field(l, "role")}</p>
+                      <p className="text-xs font-medium text-brand sm:text-sm">
+                        {field(l, "role")}
+                      </p>
                     )}
                     {field(l, "description") && (
                       <p className="mt-0.5 hidden text-sm leading-relaxed text-muted-foreground sm:block line-clamp-3">

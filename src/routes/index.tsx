@@ -254,7 +254,9 @@ function Index() {
         <div className="container-page flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-xl">
             <p className="eyebrow text-sky">{t("home.liveEyebrow")}</p>
-            <h2 className="mt-2 text-2xl font-semibold sm:text-3xl lg:text-4xl">{t("home.liveTitle")}</h2>
+            <h2 className="mt-2 text-2xl font-semibold sm:text-3xl lg:text-4xl">
+              {t("home.liveTitle")}
+            </h2>
             <p className="mt-3 text-navy-muted">{t("home.liveText")}</p>
           </div>
           <Button asChild variant="onDark" size="pillLg">

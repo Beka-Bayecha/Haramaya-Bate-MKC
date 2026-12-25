@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createPublicClient } from "./public-client.server";
 
-const safe = <T>(p: Promise<{ data: T | null; error: unknown }>): Promise<{ data: T | null; error: unknown }> =>
-  p.then(
+const safe = <T>(
+  p: PromiseLike<{ data: T | null; error: unknown }>,
+): Promise<{ data: T | null; error: unknown }> =>
+  Promise.resolve(p).then(
     (r) => r,
     (e) => ({ data: null, error: e }),
   );
@@ -86,7 +88,10 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
   ];
   for (const [name, result] of optional) {
     if (result.error) {
-      console.warn(`getPublicData: ${name} unavailable (run migrations or check RLS)`, result.error);
+      console.warn(
+        `getPublicData: ${name} unavailable (run migrations or check RLS)`,
+        result.error,
+      );
     }
   }
 
@@ -144,14 +149,15 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
       published: boolean;
     }>,
     reactions,
-    comments: (commentRows.data as Array<{
-      id: string;
-      post_id: string;
-      author: string;
-      body: string;
-      created_at: string;
-      parent_comment_id: string | null;
-      is_admin_reply: boolean;
-    }> | null) ?? [],
+    comments:
+      (commentRows.data as Array<{
+        id: string;
+        post_id: string;
+        author: string;
+        body: string;
+        created_at: string;
+        parent_comment_id: string | null;
+        is_admin_reply: boolean;
+      }> | null) ?? [],
   };
 });

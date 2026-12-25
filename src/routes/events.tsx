@@ -32,7 +32,10 @@ function Page() {
             {events.map((e) => {
               const imageUrl = resolveChurchImageUrl(e.image_url);
               return (
-                <article key={e.id} className="rounded-2xl border bg-card p-5 shadow-soft sm:rounded-3xl sm:p-6">
+                <article
+                  key={e.id}
+                  className="rounded-2xl border bg-card p-5 shadow-soft sm:rounded-3xl sm:p-6"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-brand">
                       {formatDate(e.starts_at)}
@@ -47,7 +50,9 @@ function Page() {
                   </div>
                   <h2 className="mt-2 text-lg font-semibold sm:text-xl">{field(e, "title")}</h2>
                   {e.location && <p className="mt-1 text-sm text-muted-foreground">{e.location}</p>}
-                  <p className="mt-2 text-sm text-muted-foreground line-clamp-3">{field(e, "description")}</p>
+                  <p className="mt-2 text-sm text-muted-foreground line-clamp-3">
+                    {field(e, "description")}
+                  </p>
                   {imageUrl && (
                     <img
                       src={imageUrl}

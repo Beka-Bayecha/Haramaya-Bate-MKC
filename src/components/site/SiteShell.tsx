@@ -103,7 +103,9 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("dark", next);
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {}
+    } catch {
+      // Private mode: the choice lasts for this visit only.
+    }
     setDark(next);
   };
   return (
@@ -126,7 +128,11 @@ export function LanguageSelect() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-9 gap-1 rounded-full px-2.5 text-xs font-bold uppercase sm:px-3 sm:text-sm">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-9 gap-1 rounded-full px-2.5 text-xs font-bold uppercase sm:px-3 sm:text-sm"
+        >
           <Globe className="size-3.5" aria-hidden="true" />
           <span className="sr-only">{t("nav.language")}: </span>
           <span>{lang}</span>
@@ -288,7 +294,12 @@ function Header() {
               {/* Scrollable nav body */}
               <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t("nav.menu")}>
                 <div className="space-y-0.5">
-                  <Link to="/" onClick={close} activeOptions={{ exact: true }} className={mobileNavLink}>
+                  <Link
+                    to="/"
+                    onClick={close}
+                    activeOptions={{ exact: true }}
+                    className={mobileNavLink}
+                  >
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
                       <Home className="size-4" />
                     </span>
@@ -309,12 +320,29 @@ function Header() {
                 </p>
                 <div className="space-y-0.5">
                   {[
-                    { to: "/community-posts" as const, label: "nav.communityPosts" as TKey, icon: MessageCircle, color: "bg-purple-500/10 text-purple-500" },
-                    { to: "/announcements" as const, label: "nav.announcements" as TKey, icon: Bell, color: "bg-orange-500/10 text-orange-500" },
-                    { to: "/weekly-program" as const, label: "nav.weeklyProgram" as TKey, icon: CalendarDays, color: "bg-green-500/10 text-green-500" },
+                    {
+                      to: "/community-posts" as const,
+                      label: "nav.communityPosts" as TKey,
+                      icon: MessageCircle,
+                      color: "bg-purple-500/10 text-purple-500",
+                    },
+                    {
+                      to: "/announcements" as const,
+                      label: "nav.announcements" as TKey,
+                      icon: Bell,
+                      color: "bg-orange-500/10 text-orange-500",
+                    },
+                    {
+                      to: "/weekly-program" as const,
+                      label: "nav.weeklyProgram" as TKey,
+                      icon: CalendarDays,
+                      color: "bg-green-500/10 text-green-500",
+                    },
                   ].map(({ to, label, icon: Icon, color }) => (
                     <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}>
+                      <span
+                        className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}
+                      >
                         <Icon className="size-4" />
                       </span>
                       <span className="flex-1">{t(label)}</span>
@@ -328,15 +356,47 @@ function Header() {
                 </p>
                 <div className="space-y-0.5">
                   {[
-                    { to: "/ministries" as const, label: "nav.ministries" as TKey, icon: HandHeart, color: "bg-pink-500/10 text-pink-500" },
-                    { to: "/sermons" as const, label: "nav.sermons" as TKey, icon: Mic2, color: "bg-indigo-500/10 text-indigo-500" },
-                    { to: "/events" as const, label: "nav.events" as TKey, icon: CalendarDays, color: "bg-cyan-500/10 text-cyan-500" },
-                    { to: "/gallery" as const, label: "nav.gallery" as TKey, icon: Images, color: "bg-amber-500/10 text-amber-500" },
-                    { to: "/giving" as const, label: "nav.giving" as TKey, icon: BookOpen, color: "bg-emerald-500/10 text-emerald-500" },
-                    { to: "/contact" as const, label: "nav.contact" as TKey, icon: Mail, color: "bg-sky-500/10 text-sky-500" },
+                    {
+                      to: "/ministries" as const,
+                      label: "nav.ministries" as TKey,
+                      icon: HandHeart,
+                      color: "bg-pink-500/10 text-pink-500",
+                    },
+                    {
+                      to: "/sermons" as const,
+                      label: "nav.sermons" as TKey,
+                      icon: Mic2,
+                      color: "bg-indigo-500/10 text-indigo-500",
+                    },
+                    {
+                      to: "/events" as const,
+                      label: "nav.events" as TKey,
+                      icon: CalendarDays,
+                      color: "bg-cyan-500/10 text-cyan-500",
+                    },
+                    {
+                      to: "/gallery" as const,
+                      label: "nav.gallery" as TKey,
+                      icon: Images,
+                      color: "bg-amber-500/10 text-amber-500",
+                    },
+                    {
+                      to: "/giving" as const,
+                      label: "nav.giving" as TKey,
+                      icon: BookOpen,
+                      color: "bg-emerald-500/10 text-emerald-500",
+                    },
+                    {
+                      to: "/contact" as const,
+                      label: "nav.contact" as TKey,
+                      icon: Mail,
+                      color: "bg-sky-500/10 text-sky-500",
+                    },
                   ].map(({ to, label, icon: Icon, color }) => (
                     <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}>
+                      <span
+                        className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}
+                      >
                         <Icon className="size-4" />
                       </span>
                       <span className="flex-1">{t(label)}</span>
@@ -418,10 +478,12 @@ function MobileBottomNav() {
                 active ? "text-brand" : "text-muted-foreground",
               )}
             >
-              <span className={cn(
-                "grid size-7 place-items-center rounded-xl transition-colors",
-                active ? "bg-brand/10" : "",
-              )}>
+              <span
+                className={cn(
+                  "grid size-7 place-items-center rounded-xl transition-colors",
+                  active ? "bg-brand/10" : "",
+                )}
+              >
                 <Icon className="size-4" />
               </span>
               {t(label)}
@@ -480,11 +542,21 @@ function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {ABOUT_LINKS.map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className={footerLink}>{t(item.label)}</Link>
+                <Link to={item.to} className={footerLink}>
+                  {t(item.label)}
+                </Link>
               </li>
             ))}
-            <li><Link to="/ministries" className={footerLink}>{t("nav.ministries")}</Link></li>
-            <li><Link to="/admin" className={footerLink}>{t("footer.admin")}</Link></li>
+            <li>
+              <Link to="/ministries" className={footerLink}>
+                {t("nav.ministries")}
+              </Link>
+            </li>
+            <li>
+              <Link to="/admin" className={footerLink}>
+                {t("footer.admin")}
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -505,7 +577,9 @@ function Footer() {
               ] as const
             ).map((item) => (
               <li key={item.to}>
-                <Link to={item.to} className={footerLink}>{t(item.label)}</Link>
+                <Link to={item.to} className={footerLink}>
+                  {t(item.label)}
+                </Link>
               </li>
             ))}
           </ul>
@@ -523,7 +597,9 @@ function Footer() {
             <li className="flex gap-3">
               <Phone className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               {phone ? (
-                <a href={`tel:${phone.replace(/\s+/g, "")}`} className="hover:text-navy-foreground">{phone}</a>
+                <a href={`tel:${phone.replace(/\s+/g, "")}`} className="hover:text-navy-foreground">
+                  {phone}
+                </a>
               ) : (
                 <span>{t("common.notProvided")}</span>
               )}
@@ -531,7 +607,9 @@ function Footer() {
             <li className="flex gap-3">
               <Mail className="mt-0.5 size-4 shrink-0 text-sky" aria-hidden="true" />
               {email ? (
-                <a href={`mailto:${email}`} className="break-all hover:text-navy-foreground">{email}</a>
+                <a href={`mailto:${email}`} className="break-all hover:text-navy-foreground">
+                  {email}
+                </a>
               ) : (
                 <span>{t("common.notProvided")}</span>
               )}
