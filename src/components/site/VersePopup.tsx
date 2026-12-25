@@ -86,8 +86,10 @@ export function VersePopup() {
   if (!verse) return null;
 
   const uiLang: VerseLang = lang === "am" ? "am" : "ao";
-  const order: VerseLang[] = uiLang === "am" ? ["am", "ao"] : ["ao", "am"];
-  const blocks = order.filter((code) => verse.text[code].trim() !== "");
+  // One verse per open: the visitor's current language, with the other as backup.
+  const shown: VerseLang[] = verse.text[uiLang].trim()
+    ? [uiLang]
+    : (["ao", "am"] as VerseLang[]).filter((code) => verse.text[code].trim() !== "");
 
   function close(forRestOfDay: boolean) {
     setOpen(false);
@@ -136,14 +138,10 @@ export function VersePopup() {
           </button>
         </div>
 
-        {/* Verse bodies: both local languages, visitor's language first */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 pb-5 pt-2">
-          {blocks.map((code, i) => (
-            <section
-              key={code}
-              className="hero-in space-y-1.5"
-              style={{ ["--hero-delay" as string]: `${180 + i * 180}ms` }}
-            >
+        {/* The verse, in the visitor's language */}
+        <div className="flex-1 overflow-y-auto px-6 pb-5 pt-2">
+          {shown.map((code) => (
+            <section key={code} className="hero-in space-y-1.5" style={{ ["--hero-delay" as string]: "180ms" }}>
               <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-brand ring-1 ring-border">
                 {LANG_LABEL[code]}
               </span>
@@ -151,7 +149,6 @@ export function VersePopup() {
                 {verse.text[code]}
               </p>
               <p className="text-xs font-medium text-muted-foreground">{verse.ref[code]}</p>
-              {i < blocks.length - 1 && <div className="mt-3 border-t border-dashed" />}
             </section>
           ))}
         </div>
