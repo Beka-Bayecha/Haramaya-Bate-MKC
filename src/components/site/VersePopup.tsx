@@ -33,8 +33,8 @@ const DISMISS_TODAY: Record<VerseLang, string> = {
 
 const SOURCES: Record<VerseLang, string> = {
   en: "King James Version · Public Domain",
-  ao: "Macaafa Qulqulluu",
-  am: "የ2000 ዓ.ም. የአማርኛ መጽሐፍ ቅዱስ",
+  ao: "Macaafa Qulqulluu (MacQul)",
+  am: "አዲሱ መደበኛ ትርጉም (NASV)",
 };
 
 function todayStamp(): string {
