@@ -297,15 +297,24 @@ function Page() {
   // Track the signed-in member (reactions and comments require an account).
   useEffect(() => {
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (active) setMember(memberFromSessionUser(data.session?.user));
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setMember(memberFromSessionUser(session?.user));
-    });
+    let unsubscribe: (() => void) | undefined;
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active) setMember(memberFromSessionUser(data.session?.user));
+      })
+      .catch((err) => console.error("Could not restore member session", err));
+    try {
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (active) setMember(memberFromSessionUser(session?.user));
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    } catch (err) {
+      console.error("Could not watch auth state", err);
+    }
     return () => {
       active = false;
-      data.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, []);
 
@@ -327,7 +336,8 @@ function Page() {
         const map: Record<string, string> = {};
         for (const row of data ?? []) map[row.post_id] = row.emoji;
         setMyReactions(map);
-      });
+      })
+      .catch((err) => console.error("Could not load member reactions", err));
   }, [member]);
 
   const commentsByPost = useMemo(() => {
