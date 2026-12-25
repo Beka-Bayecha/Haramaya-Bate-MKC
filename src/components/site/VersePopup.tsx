@@ -23,11 +23,6 @@ const DISMISS_TODAY: Record<VerseLang, string> = {
   am: "ዛሬ እንዳይታይ",
 };
 
-const SOURCES: Record<VerseLang, string> = {
-  ao: "Macaafa Qulqulluu (MacQul)",
-  am: "አዲሱ መደበኛ ትርጉም (NASV)",
-};
-
 function todayStamp(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -172,9 +167,6 @@ export function VersePopup() {
               </span>
               <p className="font-display text-lg leading-relaxed text-navy-foreground sm:text-xl">
                 {verse.text[code]}
-              </p>
-              <p className="text-xs text-navy-muted">
-                {verse.ref[code]} · {SOURCES[code]}
               </p>
               {i < blocks.length - 1 && (
                 <div className="mt-3 border-t border-dashed border-navy-foreground/15" />
