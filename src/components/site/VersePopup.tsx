@@ -75,7 +75,7 @@ export function VersePopup() {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 p-3.5 pb-5 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={verse.ref[footerLang]}
@@ -137,7 +137,7 @@ export function VersePopup() {
         </div>
 
         {/* Compact Footer */}
-        <div className="flex items-center justify-end border-t border-border/60 bg-muted/40 px-4 py-2.5 pb-safe sm:px-5 sm:py-3">
+        <div className="flex items-center justify-end border-t border-border/60 bg-muted/40 px-4 py-2.5 sm:px-5 sm:py-3">
           <button
             type="button"
             onClick={close}
