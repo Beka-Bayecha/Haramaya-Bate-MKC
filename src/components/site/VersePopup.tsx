@@ -85,10 +85,14 @@ export function VersePopup() {
   const verse = POPUP_VERSES[pickedIndex] ?? null;
   if (!verse) return null;
 
-  const uiLang: VerseLang = lang === "am" ? "am" : "ao";
-  // One verse per open: the visitor's current language, with the other as backup.
-  const shown: VerseLang[] = verse.text[uiLang].trim()
-    ? [uiLang]
+  // One verse per open. The UI language wins when it is one of the two local
+  // languages; with any other UI language (e.g. English), consecutive opens
+  // alternate between Afaan Oromoo and Amharic so both are seen over time.
+  const preferred: VerseLang | null = lang === "am" ? "am" : lang === "ao" ? "ao" : null;
+  const langCode: VerseLang =
+    preferred ?? ((pickedIndex ?? 0) % 2 === 0 ? "ao" : "am");
+  const shown: VerseLang[] = verse.text[langCode].trim()
+    ? [langCode]
     : (["ao", "am"] as VerseLang[]).filter((code) => verse.text[code].trim() !== "");
 
   function close(forRestOfDay: boolean) {
@@ -107,7 +111,7 @@ export function VersePopup() {
       className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={verse.ref[uiLang]}
+      aria-label={verse.ref[langCode]}
       onClick={() => close(false)}
     >
       {/* Mobile: bottom sheet. Desktop: centered card. Default theme colors only. */}
@@ -160,14 +164,14 @@ export function VersePopup() {
             onClick={() => close(true)}
             className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            {DISMISS_TODAY[uiLang] ?? DISMISS_TODAY.ao}
+            {DISMISS_TODAY[langCode] ?? DISMISS_TODAY.ao}
           </button>
           <button
             type="button"
             onClick={() => close(true)}
             className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground shadow-md transition-transform hover:scale-[1.03]"
           >
-            {AMEN[uiLang] ?? AMEN.ao}
+            {AMEN[langCode] ?? AMEN.ao}
           </button>
         </div>
       </div>
