@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { CSSProperties } from "react";
 import {
   ArrowRight,
   CalendarDays,
+  ChevronDown,
   Clock,
   HandCoins,
   HeartHandshake,
@@ -25,6 +27,12 @@ function Index() {
   const { t, field, formatDate } = useI18n();
   const { c, ministries, events, sermons, announcements } = useSite();
   const now = Date.now();
+  // Hero entrance timing: deterministic delays keep SSR and client markup identical.
+  const heroTitle = c("hero_title") || t("home.heroTitle");
+  const heroTitleWords = heroTitle.split(/\s+/).filter(Boolean).slice(0, 14);
+  const subtitleDelay = 120 + heroTitleWords.length * 70 + 140;
+  const buttonDelay = subtitleDelay + 160;
+  const d = (ms: number) => ({ "--hero-delay": `${ms}ms` }) as CSSProperties;
   const upcoming = events
     .filter((e) => (dateParts(e.starts_at)?.ms ?? 0) >= now - 86_400_000)
     .slice(0, 3);
@@ -52,25 +60,70 @@ function Index() {
           <source src="/videos/hero-background.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/70 via-navy/80 to-navy sm:bg-gradient-to-r sm:from-navy sm:via-navy/80 sm:to-navy/20" />
-        <div className="container-page w-full py-16 sm:py-32 lg:py-40">
-          <p className="eyebrow text-sky">{t("home.eyebrow")}</p>
-          <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
-            {c("hero_title") || t("home.heroTitle")}
+        <div className="container-page relative z-10 w-full py-16 sm:py-32 lg:py-40">
+          {/* Badge-style eyebrow */}
+          <span
+            style={d(0)}
+            className="hero-in inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-sky backdrop-blur-sm sm:text-xs"
+          >
+            <span className="live-dot" aria-hidden="true" />
+            {t("home.eyebrow")}
+          </span>
+
+          {/* Headline: word-by-word rise with gradient sheen */}
+          <h1 className="mt-5 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] sm:mt-6 sm:text-6xl lg:text-7xl">
+            {heroTitleWords.map((word, i) => (
+              <span
+                key={`${word}-${i}`}
+                style={d(120 + i * 70)}
+                className="hero-in inline-block bg-gradient-to-r from-white via-white to-sky bg-clip-text text-transparent"
+              >
+                {word}
+                {i < heroTitleWords.length - 1 ? " " : ""}
+              </span>
+            ))}
           </h1>
-          <p className="mt-4 max-w-xl text-base text-navy-muted sm:text-lg">
+
+          {/* Subtitle */}
+          <p
+            style={d(subtitleDelay)}
+            className="hero-in mt-5 max-w-xl text-base leading-relaxed text-navy-muted sm:mt-6 sm:text-lg"
+          >
             {c("hero_subtitle") || t("home.heroSubtitle")}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild variant="onDark" size="pillLg" className="text-sm sm:text-base">
-              <Link to="/contact">{t("home.ctaVisit")}</Link>
-            </Button>
-            <Button asChild variant="outlineOnDark" size="pillLg" className="text-sm sm:text-base">
-              <Link to="/live">
-                <span className="live-dot" aria-hidden="true" /> {t("home.ctaWatch")}
-              </Link>
-            </Button>
+
+          {/* CTAs */}
+          <div className="mt-8 flex flex-wrap gap-3 sm:mt-9">
+            <span style={d(buttonDelay)} className="hero-in inline-flex">
+              <Button asChild variant="onDark" size="pillLg" className="text-sm sm:text-base">
+                <Link to="/contact">
+                  {t("home.ctaVisit")} <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+            </span>
+            <span style={d(buttonDelay + 160)} className="hero-in inline-flex">
+              <Button
+                asChild
+                variant="outlineOnDark"
+                size="pillLg"
+                className="text-sm sm:text-base"
+              >
+                <Link to="/live">
+                  <span className="live-dot" aria-hidden="true" /> {t("home.ctaWatch")}
+                </Link>
+              </Button>
+            </span>
           </div>
         </div>
+
+        {/* Scroll cue */}
+        <span
+          style={d(1000)}
+          className="hero-in absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-navy-muted sm:flex"
+          aria-hidden="true"
+        >
+          <ChevronDown className="motion-safe:animate-bounce size-5" />
+        </span>
       </section>
 
       <section className="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center">
