@@ -2,15 +2,16 @@
  * Scripture verses shown in the welcome (Daily Verse) pop-up.
  *
  * Exactly 20 verses stored locally so the pop-up works fully offline; one is
- * picked at random on every app open. Each entry carries its reference in
- * Afaan Oromoo (localized headings from the MacQul pages) and in Amharic,
- * plus the exact verse text in both languages:
+ * picked at random on every app open. References and verse text for both local
+ * languages are localized — nothing English is displayed:
  *   - Afaan Oromoo: bible.com version 3202 — MacQul, Macaafa Qulqulluu
+ *       localized reference headings and verse text harvested verbatim
  *       https://www.bible.com/versions/3202-macqul-macaafa-qulqulluu-afaan-oromoo
  *   - Amharic: bible.com version 3198 — አማ05, አዲሱ መደበኛ ትርጉም (NASV)
+ *       localized reference headings and verse text harvested verbatim
  *       https://www.bible.com/versions/3198
- * The English text/reference is kept for completeness but the pop-up displays
- * only the two local languages. To change a verse, edit its entry below.
+ * The English entry/fields are kept only as unused backup. To change a verse,
+ * edit its entry below — nothing else needs to change.
  */
 export interface PopupVerse {
   ref: { en: string; ao: string; am: string };
@@ -21,7 +22,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "John 3:16",
                     "ao":  "WANGEELA YOHANNIS 3:16",
-                    "am":  "á‹¨á‹®áˆáŠ•áˆµ á‹ˆáŠ•áŒŒáˆ 3:16"
+                    "am":  "የዮሐንስ ወንጌል 3:16"
                 },
         "text":  {
                      "en":  "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
@@ -33,7 +34,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Psalms 23:1",
                     "ao":  "MACAAFA FAARFANNAA 23:1",
-                    "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 23:1"
+                    "am":  "መጽሐፈ መዝሙር 23:1"
                 },
         "text":  {
                      "en":  "The LORD is my shepherd; I shall not want.",
@@ -45,7 +46,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Proverbs 3:5-6",
                     "ao":  "Macaafa Fakkeenyaa 3:5-6",
-                    "am":  "áˆ˜áŒ½áˆáˆ áˆáˆ³áˆŒ 3:5-6"
+                    "am":  "መጽሐፈ ምሳሌ 3:5-6"
                 },
         "text":  {
                      "en":  "Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.",
@@ -57,7 +58,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Isaiah 41:10",
                     "ao":  "Macaafa Isaayaas Raajichaa 41:10",
-                    "am":  "á‰µáŠ•á‰¢á‰° áŠ¢áˆ³á‹­á‹«áˆµ 41:10"
+                    "am":  "ትንቢተ ኢሳይያስ 41:10"
                 },
         "text":  {
                      "en":  "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.",
@@ -69,7 +70,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Philippians 4:13",
                     "ao":  "GARA WARRA FILIPHISIIYUS 4:13",
-                    "am":  "áŠáˆáŒµáˆµá‹©áˆµ 4:13"
+                    "am":  "ወደ ፊልጵስዩስ ሰዎች 4:13"
                 },
         "text":  {
                      "en":  "I can do all things through Christ which strengtheneth me.",
@@ -81,7 +82,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Romans 8:28",
                     "ao":  "GARA WARRA ROOMAA 8:28",
-                    "am":  "áˆ®áˆœ 8:28"
+                    "am":  "ወደ ሮም ሰዎች 8:28"
                 },
         "text":  {
                      "en":  "And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",
@@ -93,7 +94,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Joshua 1:9",
                     "ao":  "Macaafa Iyaasuu 1:9",
-                    "am":  "áŠ¢á‹«áˆ± 1:9"
+                    "am":  "መጽሐፈ ኢያሱ 1:9"
                 },
         "text":  {
                      "en":  "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",
@@ -105,7 +106,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Matthew 11:28",
                     "ao":  "WANGEELA MAATEWOS 11:28",
-                    "am":  "á‹¨áˆ›á‰´á‹Žáˆµ á‹ˆáŠ•áŒŒáˆ 11:28"
+                    "am":  "የማቴዎስ ወንጌል 11:28"
                 },
         "text":  {
                      "en":  "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
@@ -117,7 +118,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Psalms 46:1",
                     "ao":  "MACAAFA FAARFANNAA 46:1",
-                    "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 46:1"
+                    "am":  "መጽሐፈ መዝሙር 46:1"
                 },
         "text":  {
                      "en":  "God is our refuge and strength, a very present help in trouble.",
@@ -129,7 +130,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Jeremiah 29:11",
                     "ao":  "Macaafa Ermiyaas Raajichaa 29:11",
-                    "am":  "á‰µáŠ•á‰¢á‰° áŠ¤áˆ­áˆá‹«áˆµ 29:11"
+                    "am":  "ትንቢተ ኤርምያስ 29:11"
                 },
         "text":  {
                      "en":  "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",
@@ -141,7 +142,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Philippians 4:6-7",
                     "ao":  "GARA WARRA FILIPHISIIYUS 4:6-7",
-                    "am":  "áŠáˆáŒµáˆµá‹©áˆµ 4:6-7"
+                    "am":  "ወደ ፊልጵስዩስ ሰዎች 4:6-7"
                 },
         "text":  {
                      "en":  "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.",
@@ -153,7 +154,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Psalms 119:105",
                     "ao":  "MACAAFA FAARFANNAA 119:105",
-                    "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 119:105"
+                    "am":  "መጽሐፈ መዝሙር 119:105"
                 },
         "text":  {
                      "en":  "Thy word is a lamp unto my feet, and a light unto my path.",
@@ -165,7 +166,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Isaiah 40:31",
                     "ao":  "Macaafa Isaayaas Raajichaa 40:31",
-                    "am":  "á‰µáŠ•á‰¢á‰° áŠ¢áˆ³á‹­á‹«áˆµ 40:31"
+                    "am":  "ትንቢተ ኢሳይያስ 40:31"
                 },
         "text":  {
                      "en":  "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",
@@ -177,7 +178,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "2 Corinthians 5:17",
                     "ao":  "2 GARA WARRA QORONTOS 5:17",
-                    "am":  "2áŠ› á‹ˆá‹° á‰†áˆ®áŠ•á‰¶áˆµ áˆ°á‹Žá‰½ 5:17"
+                    "am":  "2 ወደ ቆሮንቶስ ሰዎች 5:17"
                 },
         "text":  {
                      "en":  "Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.",
@@ -189,7 +190,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Galatians 2:20",
                     "ao":  "Gara Warra Galaatiyaa 2:20",
-                    "am":  "á‹ˆá‹° áŒˆáˆ‹á‰µá‹« áˆ°á‹Žá‰½ 2:20"
+                    "am":  "ወደ ገላትያ ሰዎች 2:20"
                 },
         "text":  {
                      "en":  "I am crucified with Christ: nevertheless I live; yet not I, but Christ liveth in me: and the life which I now live in the flesh I live by the faith of the Son of God, who loved me, and gave himself for me.",
@@ -201,7 +202,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Psalms 27:1",
                     "ao":  "MACAAFA FAARFANNAA 27:1",
-                    "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 27:1"
+                    "am":  "መጽሐፈ መዝሙር 27:1"
                 },
         "text":  {
                      "en":  "The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?",
@@ -213,7 +214,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Hebrews 11:1",
                     "ao":  "GARA IBROOTAA 11:1",
-                    "am":  "á‹ˆá‹° á‹•á‰¥áˆ«á‹á‹«áŠ• 11:1"
+                    "am":  "ወደ ዕብራውያን የተላከ መልእክት 11:1"
                 },
         "text":  {
                      "en":  "Now faith is the substance of things hoped for, the evidence of things not seen.",
@@ -225,7 +226,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Romans 12:2",
                     "ao":  "GARA WARRA ROOMAA 12:2",
-                    "am":  "áˆ®áˆœ 12:2"
+                    "am":  "ወደ ሮም ሰዎች 12:2"
                 },
         "text":  {
                      "en":  "And be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God.",
@@ -237,7 +238,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Matthew 6:33",
                     "ao":  "WANGEELA MAATEWOS 6:33",
-                    "am":  "á‹¨áˆ›á‰´á‹Žáˆµ á‹ˆáŠ•áŒŒáˆ 6:33"
+                    "am":  "የማቴዎስ ወንጌል 6:33"
                 },
         "text":  {
                      "en":  "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",
@@ -249,7 +250,7 @@ export const POPUP_VERSES: PopupVerse[] = [
         "ref":  {
                     "en":  "Lamentations 3:22-23",
                     "ao":  "Faaruu Ermiyaas 3:22-23",
-                    "am":  "áˆ°á‰†á‰ƒá‹ áŠ¤áˆ­áˆá‹«áˆµ 3:22-23"
+                    "am":  "ሰቈቃወ ኤርምያስ 3:22-23"
                 },
         "text":  {
                      "en":  "It is of the LORD’S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.",
