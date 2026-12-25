@@ -38,7 +38,7 @@ describe("VersePopup", () => {
     expect(screen.getByText("Afaan Oromoo")).toBeInTheDocument();
     expect(screen.getByText("አማርኛ")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Aameen" }));
+    fireEvent.click(screen.getByRole("button", { name: "AMEEN!" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     act(() => {

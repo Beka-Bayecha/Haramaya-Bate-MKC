@@ -13,7 +13,7 @@ const LANG_LABEL: Record<VerseLang, string> = {
   am: "አማርኛ",
 };
 
-const AMEN: Record<VerseLang, string> = { ao: "Aameen", am: "አሜን" };
+const AMEN: Record<VerseLang, string> = { ao: "AMEEN!", am: "አሜን" };
 
 /** Daily Verse pop-up: a random stored verse, offline, in Afaan Oromoo and Amharic. */
 export function VersePopup() {
