@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Sparkles, X } from "lucide-react";
+import { BookOpen, X } from "lucide-react";
 import { useI18n } from "@/i18n";
 import { POPUP_VERSES } from "@/data/verses";
 
@@ -124,10 +124,6 @@ export function VersePopup() {
           <div className="min-w-0 flex-1">
             <p className="font-display text-base font-bold leading-tight tracking-tight">
               Daily Verse
-            </p>
-            <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-              <Sparkles className="size-3 text-brand" aria-hidden="true" />
-              Afaan Oromoo · አማርኛ
             </p>
           </div>
           <button
