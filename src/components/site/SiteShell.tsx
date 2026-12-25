@@ -31,6 +31,7 @@ import { LANGS, type Lang } from "@/lib/prefs";
 import { useSite } from "@/hooks/use-site";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { VersePopup } from "@/components/site/VersePopup";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -560,6 +561,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main className="flex-1 pb-16 lg:pb-0">{children}</main>
       <Footer />
       <MobileBottomNav />
+      <VersePopup />
     </div>
   );
 }
