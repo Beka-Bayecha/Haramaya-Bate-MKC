@@ -135,14 +135,10 @@ export function VersePopup() {
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand to-sky text-white shadow-lg shadow-brand/30">
             <BookOpen className="size-5" aria-hidden="true" />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-sm font-bold leading-tight">
-              {verse.ref[order[0] ?? "ao"]}
-            </p>
-            <p className="truncate text-[11px] font-medium uppercase tracking-[0.18em] text-sky">
-              {verse.ref[order[1] ?? "am"]}
-            </p>
-          </div>
+          <span className="min-w-0 flex-1 text-[11px] font-bold uppercase tracking-[0.22em] text-sky">
+            <Sparkles className="mr-1.5 inline size-3.5 align-[-2px]" aria-hidden="true" />
+            {LANG_LABEL[uiLang]}
+          </span>
           <button
             type="button"
             onClick={() => close(false)}
