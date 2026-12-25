@@ -1,18 +1,16 @@
 /**
- * Scripture verses shown in the welcome pop-up.
+ * Scripture verses shown in the welcome (Daily Verse) pop-up.
  *
- * Exactly 20 verses, each in all three site languages, stored locally so the
- * pop-up works fully offline with no runtime fetching. One verse is picked at
- * random on every app open.
- *
- * The texts below were harvested verbatim once from the exact translations the
- * church selected and are reproduced unchanged:
+ * Exactly 20 verses stored locally so the pop-up works fully offline; one is
+ * picked at random on every app open. Each entry carries its reference in
+ * Afaan Oromoo (localized headings from the MacQul pages) and in Amharic,
+ * plus the exact verse text in both languages:
  *   - Afaan Oromoo: bible.com version 3202 — MacQul, Macaafa Qulqulluu
  *       https://www.bible.com/versions/3202-macqul-macaafa-qulqulluu-afaan-oromoo
  *   - Amharic: bible.com version 3198 — አማ05, አዲሱ መደበኛ ትርጉም (NASV)
  *       https://www.bible.com/versions/3198
- *   - English: bible-api.com, King James Version (public domain)
- * To change a verse, edit the matching entry below — nothing else needs to change.
+ * The English text/reference is kept for completeness but the pop-up displays
+ * only the two local languages. To change a verse, edit its entry below.
  */
 export interface PopupVerse {
   ref: { en: string; ao: string; am: string };
@@ -22,7 +20,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "John 3:16",
-                    "ao":  "John 3:16",
+                    "ao":  "WANGEELA YOHANNIS 3:16",
                     "am":  "á‹¨á‹®áˆáŠ•áˆµ á‹ˆáŠ•áŒŒáˆ 3:16"
                 },
         "text":  {
@@ -34,7 +32,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Psalms 23:1",
-                    "ao":  "Psalms 23:1",
+                    "ao":  "MACAAFA FAARFANNAA 23:1",
                     "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 23:1"
                 },
         "text":  {
@@ -46,7 +44,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Proverbs 3:5-6",
-                    "ao":  "Proverbs 3:5-6",
+                    "ao":  "Macaafa Fakkeenyaa 3:5-6",
                     "am":  "áˆ˜áŒ½áˆáˆ áˆáˆ³áˆŒ 3:5-6"
                 },
         "text":  {
@@ -58,7 +56,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Isaiah 41:10",
-                    "ao":  "Isaiah 41:10",
+                    "ao":  "Macaafa Isaayaas Raajichaa 41:10",
                     "am":  "á‰µáŠ•á‰¢á‰° áŠ¢áˆ³á‹­á‹«áˆµ 41:10"
                 },
         "text":  {
@@ -70,7 +68,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Philippians 4:13",
-                    "ao":  "Philippians 4:13",
+                    "ao":  "GARA WARRA FILIPHISIIYUS 4:13",
                     "am":  "áŠáˆáŒµáˆµá‹©áˆµ 4:13"
                 },
         "text":  {
@@ -82,7 +80,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Romans 8:28",
-                    "ao":  "Romans 8:28",
+                    "ao":  "GARA WARRA ROOMAA 8:28",
                     "am":  "áˆ®áˆœ 8:28"
                 },
         "text":  {
@@ -94,7 +92,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Joshua 1:9",
-                    "ao":  "Joshua 1:9",
+                    "ao":  "Macaafa Iyaasuu 1:9",
                     "am":  "áŠ¢á‹«áˆ± 1:9"
                 },
         "text":  {
@@ -106,7 +104,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Matthew 11:28",
-                    "ao":  "Matthew 11:28",
+                    "ao":  "WANGEELA MAATEWOS 11:28",
                     "am":  "á‹¨áˆ›á‰´á‹Žáˆµ á‹ˆáŠ•áŒŒáˆ 11:28"
                 },
         "text":  {
@@ -118,7 +116,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Psalms 46:1",
-                    "ao":  "Psalms 46:1",
+                    "ao":  "MACAAFA FAARFANNAA 46:1",
                     "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 46:1"
                 },
         "text":  {
@@ -130,7 +128,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Jeremiah 29:11",
-                    "ao":  "Jeremiah 29:11",
+                    "ao":  "Macaafa Ermiyaas Raajichaa 29:11",
                     "am":  "á‰µáŠ•á‰¢á‰° áŠ¤áˆ­áˆá‹«áˆµ 29:11"
                 },
         "text":  {
@@ -142,7 +140,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Philippians 4:6-7",
-                    "ao":  "Philippians 4:6-7",
+                    "ao":  "GARA WARRA FILIPHISIIYUS 4:6-7",
                     "am":  "áŠáˆáŒµáˆµá‹©áˆµ 4:6-7"
                 },
         "text":  {
@@ -154,7 +152,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Psalms 119:105",
-                    "ao":  "Psalms 119:105",
+                    "ao":  "MACAAFA FAARFANNAA 119:105",
                     "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 119:105"
                 },
         "text":  {
@@ -166,7 +164,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Isaiah 40:31",
-                    "ao":  "Isaiah 40:31",
+                    "ao":  "Macaafa Isaayaas Raajichaa 40:31",
                     "am":  "á‰µáŠ•á‰¢á‰° áŠ¢áˆ³á‹­á‹«áˆµ 40:31"
                 },
         "text":  {
@@ -178,7 +176,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "2 Corinthians 5:17",
-                    "ao":  "2 Corinthians 5:17",
+                    "ao":  "2 GARA WARRA QORONTOS 5:17",
                     "am":  "2áŠ› á‹ˆá‹° á‰†áˆ®áŠ•á‰¶áˆµ áˆ°á‹Žá‰½ 5:17"
                 },
         "text":  {
@@ -190,7 +188,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Galatians 2:20",
-                    "ao":  "Galatians 2:20",
+                    "ao":  "Gara Warra Galaatiyaa 2:20",
                     "am":  "á‹ˆá‹° áŒˆáˆ‹á‰µá‹« áˆ°á‹Žá‰½ 2:20"
                 },
         "text":  {
@@ -202,7 +200,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Psalms 27:1",
-                    "ao":  "Psalms 27:1",
+                    "ao":  "MACAAFA FAARFANNAA 27:1",
                     "am":  "áˆ˜á‹áˆ™áˆ¨ á‹³á‹Šá‰µ 27:1"
                 },
         "text":  {
@@ -214,7 +212,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Hebrews 11:1",
-                    "ao":  "Hebrews 11:1",
+                    "ao":  "GARA IBROOTAA 11:1",
                     "am":  "á‹ˆá‹° á‹•á‰¥áˆ«á‹á‹«áŠ• 11:1"
                 },
         "text":  {
@@ -226,7 +224,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Romans 12:2",
-                    "ao":  "Romans 12:2",
+                    "ao":  "GARA WARRA ROOMAA 12:2",
                     "am":  "áˆ®áˆœ 12:2"
                 },
         "text":  {
@@ -238,7 +236,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Matthew 6:33",
-                    "ao":  "Matthew 6:33",
+                    "ao":  "WANGEELA MAATEWOS 6:33",
                     "am":  "á‹¨áˆ›á‰´á‹Žáˆµ á‹ˆáŠ•áŒŒáˆ 6:33"
                 },
         "text":  {
@@ -250,7 +248,7 @@ export const POPUP_VERSES: PopupVerse[] = [
     {
         "ref":  {
                     "en":  "Lamentations 3:22-23",
-                    "ao":  "Lamentations 3:22-23",
+                    "ao":  "Faaruu Ermiyaas 3:22-23",
                     "am":  "áˆ°á‰†á‰ƒá‹ áŠ¤áˆ­áˆá‹«áˆµ 3:22-23"
                 },
         "text":  {

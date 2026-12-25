@@ -532,3 +532,25 @@
 @utility hero-badge-glow {
   animation: hero-badge-glow 2.6s ease-out infinite;
 }
+
+/* Mobile sheet entrance for the Daily Verse pop-up card. */
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@utility sheet-rise {
+  animation: sheet-rise 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-rise {
+    animation: none;
+  }
+}
