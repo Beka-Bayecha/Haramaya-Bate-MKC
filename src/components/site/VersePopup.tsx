@@ -7,7 +7,7 @@ type VerseLang = "ao" | "am";
 
 // Versioned so a deploy that changes the pop-up can show it once again even for
 // visitors who dismissed the previous version earlier the same day.
-const TODAY_KEY = "verse-popup-dismissed-v4";
+const TODAY_KEY = "verse-popup-dismissed-v5";
 const LAST_KEY = "verse-popup-last";
 
 /** The pop-up presents the scripture in the church's two local languages. */
@@ -164,7 +164,7 @@ export function VersePopup() {
           </button>
           <button
             type="button"
-            onClick={() => close(false)}
+            onClick={() => close(true)}
             className="rounded-full bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground shadow-md transition-transform hover:scale-[1.03]"
           >
             {AMEN[uiLang] ?? AMEN.ao}
