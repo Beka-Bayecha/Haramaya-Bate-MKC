@@ -23,8 +23,9 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
     weeklyPrograms,
     liveSessions,
   ] = await Promise.all([
-    // site_content is required — no catch here so we can detect the error below
-    sb.from("site_content").select("key,value_en,value_om,value_am"),
+    // site_content is wrapped too: even a full Supabase outage degrades to an
+    // empty-content render instead of the error page.
+    safe(sb.from("site_content").select("key,value_en,value_om,value_am")),
     // All other tables are optional — an error returns empty arrays, not a crash
     safe(sb.from("ministries").select("*").order("sort_order").order("created_at")),
     safe(sb.from("leaders").select("*").order("sort_order").order("created_at")),
@@ -72,6 +73,7 @@ export const getPublicData = createServerFn({ method: "GET" }).handler(async () 
 
   // Log warnings for any optional tables that failed (unapplied migrations, RLS, etc.)
   const optional: Array<[string, { data: unknown; error: unknown }]> = [
+    ["site_content", content],
     ["ministries", ministries],
     ["leaders", leaders],
     ["sermons", sermons],

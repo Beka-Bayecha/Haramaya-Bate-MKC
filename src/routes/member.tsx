@@ -62,11 +62,16 @@ function Page() {
 
   useEffect(() => {
     let active = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      setMember(memberFromSessionUser(data.session?.user));
-      setChecking(false);
-    });
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        setMember(memberFromSessionUser(data.session?.user));
+      })
+      .catch((err) => console.error("Could not restore member session", err))
+      .finally(() => {
+        if (active) setChecking(false);
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       setMember(memberFromSessionUser(session?.user));

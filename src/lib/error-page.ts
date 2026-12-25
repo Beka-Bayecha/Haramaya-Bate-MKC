@@ -3,13 +3,25 @@ import { en, type TKey } from "@/i18n/en";
 import { ao } from "@/i18n/ao";
 import type { Lang } from "@/lib/prefs";
 
-export function renderErrorPage(lang: Lang = "en"): string {
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function renderErrorPage(lang: Lang = "en", detail?: string): string {
   const dict = { en, ao, am }[lang] ?? en;
   const t = (key: TKey) => dict[key];
   const title = t("common.errorTitle");
   const description = t("common.errorText");
   const tryAgain = t("common.tryAgain");
   const backHome = t("common.backHome");
+  const detailHtml = detail
+    ? `<details style="margin-top:1.25rem;text-align:left"><summary style="cursor:pointer;font-size:.8rem;color:#6b7280">Technical details</summary><pre style="white-space:pre-wrap;word-break:break-word;font-size:.7rem;color:#6b7280;max-height:16rem;overflow:auto">${escapeHtml(detail)}</pre></details>`
+    : "";
   return `<!doctype html>
 <html lang="${lang}">
   <head>
@@ -35,6 +47,7 @@ export function renderErrorPage(lang: Lang = "en"): string {
         <button class="primary" onclick="location.reload()">${tryAgain}</button>
         <a class="secondary" href="/">${backHome}</a>
       </div>
+      ${detailHtml}
     </div>
   </body>
 </html>`;
