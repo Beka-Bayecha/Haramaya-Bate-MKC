@@ -479,3 +479,17 @@
     transition: none;
   }
 }
+
+/* Full-screen hero that adapts to mobile browser toolbars.
+   100vh overflows on iOS Safari (the URL bar shrinks the visual viewport);
+   100svh tracks the smallest stable viewport. Older WebViews ignore svh and
+   keep the vh declaration above it. */
+@utility hero-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Respects the iOS home indicator / Android gesture bar. */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

@@ -38,7 +38,7 @@ function Index() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-navy text-navy-foreground">
+      <section className="hero-screen relative isolate flex items-center overflow-hidden bg-navy text-navy-foreground">
         <video
           autoPlay
           loop
@@ -52,7 +52,7 @@ function Index() {
           <source src="/videos/hero-background.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/70 via-navy/80 to-navy sm:bg-gradient-to-r sm:from-navy sm:via-navy/80 sm:to-navy/20" />
-        <div className="container-page py-20 sm:py-32 lg:py-40">
+        <div className="container-page w-full py-16 sm:py-32 lg:py-40">
           <p className="eyebrow text-sky">{t("home.eyebrow")}</p>
           <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight sm:text-5xl lg:text-6xl">
             {c("hero_title") || t("home.heroTitle")}
