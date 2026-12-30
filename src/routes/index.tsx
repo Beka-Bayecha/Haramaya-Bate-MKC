@@ -77,8 +77,8 @@ function Index() {
 
           {/* Welcome + Church name headline */}
           <h1
-            className={`mt-4 flex max-w-3xl flex-wrap justify-center gap-x-[0.26em] text-balance text-[2rem] font-bold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] sm:mt-6 sm:text-5xl lg:text-6xl ${
-              lang === "am" ? "leading-[1.28]" : "leading-[1.12]"
+            className={`mt-4 flex max-w-4xl flex-wrap justify-center gap-x-[0.26em] text-balance text-[1.7rem] font-bold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] sm:mt-6 sm:text-4xl lg:text-[3.35rem] ${
+              lang === "am" ? "leading-[1.3]" : "leading-[1.15]"
             }`}
           >
             {heroTitleWords.map((word, i) => (

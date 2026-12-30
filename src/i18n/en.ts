@@ -48,8 +48,8 @@ export const en = {
   "common.copied": "Copied",
   "common.translationUnavailable": "Translation not available yet.",
 
-  "home.eyebrow": "Masarata Kristoos Church",
-  "home.heroTitle": "Welcome to Haramaya Bate MKC",
+  "home.eyebrow": "Worship · Word · Community",
+  "home.heroTitle": "Welcome to Haramaya Bate Masarata Kristoos Church (MKC)",
   "home.heroSubtitle": "A place of faith, hope, and love in Jesus Christ.",
   "home.ctaVisit": "Plan your visit",
   "home.ctaWatch": "Watch live",

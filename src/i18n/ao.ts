@@ -50,8 +50,8 @@ export const ao: Dict = {
   "common.copied": "Garagalfameera",
   "common.translationUnavailable": "Hiikni isaa ammaaf hin argamu.",
 
-  "home.eyebrow": "Waldaa Masarata Kiristoos",
-  "home.heroTitle": "Baga gara Waldaa MKC Haramayaa Baatetti nagaan dhuftan",
+  "home.eyebrow": "Waaqeffannaa · Dubbii · Tokkummaa",
+  "home.heroTitle": "Baga Gara Waldaa Masarata Kristoos (MKC) Haramayaa Baatee Nagaan Dhuftan",
   "home.heroSubtitle": "Bakka amantii, abdii fi jaalala Yesuus Kiristoos.",
   "home.ctaVisit": "Nu daawwadhaa",
   "home.ctaWatch": "Kallattiin daawwadhaa",

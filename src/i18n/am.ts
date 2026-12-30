@@ -50,8 +50,8 @@ export const am: Dict = {
   "common.copied": "ተቀድቷል",
   "common.translationUnavailable": "ትርጉሙ እስካሁን አልተዘጋጀም።",
 
-  "home.eyebrow": "መሠረተ ክርስቶስ ቤተ ክርስቲያን",
-  "home.heroTitle": "እንኳን ወደ ሐረማያ ባቴ MKC ቤተ ክርስቲያን በደህና መጡ",
+  "home.eyebrow": "አምልኮ · ቃል · ኅብረት",
+  "home.heroTitle": "እንኳን ወደ ሐረማያ ባቴ መሠረተ ክርስቶስ ቤተ ክርስቲያን (MKC) በደህና መጡ",
   "home.heroSubtitle": "በኢየሱስ ክርስቶስ የእምነት፣ የተስፋና የፍቅር ስፍራ።",
   "home.ctaVisit": "ይጎብኙን",
   "home.ctaWatch": "በቀጥታ ይመልከቱ",
