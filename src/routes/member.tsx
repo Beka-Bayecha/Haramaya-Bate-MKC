@@ -169,7 +169,7 @@ function Page() {
   const tagline = c("church_tagline");
 
   return (
-    <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-navy text-navy-foreground">
+    <main className="relative min-h-screen overflow-hidden bg-navy text-navy-foreground">
       {/* Decorative background */}
       <div
         aria-hidden="true"
@@ -184,7 +184,7 @@ function Page() {
         className="pointer-events-none absolute -right-40 -top-24 size-[24rem] rounded-full border border-navy-foreground/10"
       />
 
-      <div className="container-page relative grid items-center gap-12 py-16 lg:grid-cols-[1.05fr_minmax(26rem,0.95fr)] lg:py-24">
+      <div className="container-page relative grid items-center gap-12 pt-24 pb-16 lg:grid-cols-[1.05fr_minmax(26rem,0.95fr)] lg:pt-32 lg:pb-24">
         {/* Left: brand + benefit highlights */}
         <section className="space-y-8">
           <div className="flex items-center gap-4">

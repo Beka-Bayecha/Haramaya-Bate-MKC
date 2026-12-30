@@ -67,7 +67,12 @@ export function Logo({ onDark }: { onDark?: boolean }) {
   const { c } = useSite();
   return (
     <Link to="/" className="group flex min-w-0 items-center gap-2.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-transparent ring-1 ring-border transition-transform group-hover:scale-105">
+      <span
+        className={cn(
+          "grid size-9 shrink-0 place-items-center rounded-full bg-transparent ring-1 transition-transform group-hover:scale-105",
+          onDark ? "ring-white/25" : "ring-border",
+        )}
+      >
         <img src="/MKC Logo.png" alt="" width={36} height={36} className="size-9 object-contain" />
       </span>
       <span className="min-w-0 leading-tight">
@@ -92,7 +97,7 @@ export function Logo({ onDark }: { onDark?: boolean }) {
   );
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ onDark }: { onDark?: boolean }) {
   const { t } = useI18n();
   const [dark, setDark] = useState(false);
   useEffect(() => {
@@ -112,7 +117,10 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="size-9 rounded-full"
+      className={cn(
+        "size-9 rounded-full",
+        onDark && "text-white/90 hover:bg-white/10 hover:text-white",
+      )}
       onClick={toggle}
       aria-label={t(dark ? "nav.themeToLight" : "nav.themeToDark")}
     >
@@ -122,7 +130,7 @@ export function ThemeToggle() {
   );
 }
 
-export function LanguageSelect() {
+export function LanguageSelect({ onDark }: { onDark?: boolean }) {
   const { lang, setLang, t } = useI18n();
   const router = useRouter();
   return (
@@ -131,7 +139,10 @@ export function LanguageSelect() {
         <Button
           variant="ghost"
           size="sm"
-          className="h-9 gap-1 rounded-full px-2.5 text-xs font-bold uppercase sm:px-3 sm:text-sm"
+          className={cn(
+            "h-9 gap-1 rounded-full px-2.5 text-xs font-bold uppercase sm:px-3 sm:text-sm",
+            onDark && "text-white/90 hover:bg-white/10 hover:text-white",
+          )}
         >
           <Globe className="size-3.5" aria-hidden="true" />
           <span className="sr-only">{t("nav.language")}: </span>
@@ -171,15 +182,39 @@ function LiveButton({ className, onClick }: { className?: string; onClick?: () =
   );
 }
 
-const navLink =
+const navLinkLight =
   "rounded-full px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground data-[status=active]:text-brand";
+const navLinkDark =
+  "rounded-full px-3.5 py-2 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white data-[status=active]:text-sky";
+
+const DARK_HERO_ROUTES = new Set([
+  "/",
+  "/about",
+  "/announcements",
+  "/community-posts",
+  "/contact",
+  "/events",
+  "/gallery",
+  "/giving",
+  "/leadership",
+  "/live",
+  "/member",
+  "/ministries",
+  "/prayer",
+  "/sermons",
+  "/statement-of-faith",
+  "/vision-mission",
+  "/weekly-program",
+]);
 
 function NavDropdown({
   label,
   items,
+  onDark,
 }: {
   label: string;
   items: ReadonlyArray<{ to: string; label: TKey }>;
+  onDark?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -187,8 +222,11 @@ function NavDropdown({
       <button
         type="button"
         className={cn(
-          navLink,
-          "flex items-center gap-1 select-none cursor-default group-hover:bg-secondary group-hover:text-foreground",
+          onDark ? navLinkDark : navLinkLight,
+          "flex items-center gap-1 select-none cursor-default",
+          onDark
+            ? "group-hover:bg-white/10 group-hover:text-white"
+            : "group-hover:bg-secondary group-hover:text-foreground",
         )}
         tabIndex={0}
       >
@@ -218,16 +256,36 @@ function NavDropdown({
 function Header() {
   const { t } = useI18n();
   const { c } = useSite();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const close = () => setOpen(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const hasDarkHero = DARK_HERO_ROUTES.has(pathname.replace(/\/+$/, "") || "/");
+  const onDark = hasDarkHero && !scrolled;
+  const navLink = onDark ? navLinkDark : navLinkLight;
 
   const mobileNavLink =
     "flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-medium transition-colors hover:bg-secondary active:bg-secondary data-[status=active]:bg-brand/10 data-[status=active]:text-brand";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300",
+        scrolled
+          ? "border-border/60 bg-background/85 backdrop-blur-xl"
+          : "border-transparent bg-transparent",
+      )}
+    >
       <div className="container-page flex h-14 items-center gap-2 sm:h-16 sm:gap-3">
-        <Logo />
+        <Logo onDark={onDark} />
 
         {/* Desktop nav */}
         <nav aria-label={t("nav.menu")} className="ml-auto hidden items-center gap-0.5 lg:flex">
@@ -237,20 +295,23 @@ function Header() {
           <Link to="/leadership" className={navLink}>
             {t("nav.leadership")}
           </Link>
-          <NavDropdown label={t("nav.community")} items={COMMUNITY_LINKS} />
-          <NavDropdown label={t("nav.more")} items={MORE_LINKS} />
-          <NavDropdown label={t("nav.about")} items={ABOUT_LINKS} />
+          <NavDropdown label={t("nav.community")} items={COMMUNITY_LINKS} onDark={onDark} />
+          <NavDropdown label={t("nav.more")} items={MORE_LINKS} onDark={onDark} />
+          <NavDropdown label={t("nav.about")} items={ABOUT_LINKS} onDark={onDark} />
         </nav>
 
         {/* Right controls */}
         <div className="ml-auto flex items-center gap-0.5 lg:ml-3">
-          <LanguageSelect />
-          <ThemeToggle />
+          <LanguageSelect onDark={onDark} />
+          <ThemeToggle onDark={onDark} />
           <Button
             asChild
             variant="ghost"
             size="icon"
-            className="hidden size-9 rounded-full sm:grid"
+            className={cn(
+              "hidden size-9 rounded-full sm:grid",
+              onDark && "text-white/90 hover:bg-white/10 hover:text-white",
+            )}
             aria-label={t("member.title")}
           >
             <Link to="/member">
@@ -265,7 +326,10 @@ function Header() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-9 rounded-full lg:hidden"
+                className={cn(
+                  "size-9 rounded-full lg:hidden",
+                  onDark && "text-white/90 hover:bg-white/10 hover:text-white",
+                )}
                 aria-label={t("nav.openMenu")}
               >
                 <Menu className="size-5" />

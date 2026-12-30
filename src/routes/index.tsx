@@ -60,7 +60,7 @@ function Index() {
           <source src="/videos/hero-background.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/70 via-navy/80 to-navy sm:bg-gradient-to-r sm:from-navy sm:via-navy/80 sm:to-navy/20" />
-        <div className="container-page relative z-10 w-full py-16 sm:py-32 lg:py-40">
+        <div className="container-page relative z-10 w-full pt-24 pb-16 sm:py-32 lg:py-40">
           {/* Badge-style eyebrow */}
           <span
             style={d(0)}

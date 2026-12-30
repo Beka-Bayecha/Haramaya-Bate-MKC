@@ -46,7 +46,7 @@ function Page() {
           aria-hidden="true"
           className="pointer-events-none absolute -right-8 -top-16 size-[20rem] rounded-full border border-navy-foreground/10"
         />
-        <div className="container-page relative py-16 sm:py-20">
+        <div className="container-page relative pt-24 pb-16 sm:pt-28 sm:pb-20">
           <p className="eyebrow text-sky">{t("home.liveEyebrow")}</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-semibold sm:text-5xl">{t("live.title")}</h1>
           <p className="mt-4 max-w-2xl text-lg text-navy-muted">{t("live.subtitle")}</p>

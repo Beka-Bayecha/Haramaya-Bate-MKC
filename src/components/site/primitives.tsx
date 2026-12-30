@@ -119,7 +119,7 @@ export function PageHeader({
         aria-hidden="true"
         className="pointer-events-none absolute -right-8 -top-16 size-[20rem] rounded-full border border-navy-foreground/10"
       />
-      <div className="container-page relative py-12 sm:py-16 md:py-20">
+      <div className="container-page relative pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-20">
         {eyebrow && <p className="eyebrow text-sky">{eyebrow}</p>}
         <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl md:text-5xl">{title}</h1>
         {subtitle && (
@@ -170,7 +170,7 @@ export function RouteError({ reset }: ErrorComponentProps) {
   const router = useRouter();
   const { t } = useI18n();
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4">
+    <div className="flex min-h-[70vh] items-center justify-center px-4 pt-24 pb-12">
       <div className="max-w-md text-center">
         <h1 className="text-2xl font-semibold">{t("common.errorTitle")}</h1>
         <p className="mt-2 text-muted-foreground">{t("common.errorText")}</p>
@@ -192,7 +192,7 @@ export function RouteError({ reset }: ErrorComponentProps) {
 export function RouteNotFound() {
   const { t } = useI18n();
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4">
+    <div className="flex min-h-[70vh] items-center justify-center px-4 pt-24 pb-12">
       <div className="max-w-md text-center">
         <p className="eyebrow">404</p>
         <h1 className="mt-2 text-3xl font-semibold">{t("common.notFoundTitle")}</h1>

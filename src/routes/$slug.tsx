@@ -17,7 +17,7 @@ function PublicContentPage() {
 
   if (!page) {
     return (
-      <main className="container-page flex min-h-[55vh] flex-col items-center justify-center py-20 text-center">
+      <main className="container-page flex min-h-[65vh] flex-col items-center justify-center pt-28 pb-20 text-center">
         <h1 className="font-display text-4xl font-semibold">Page not found</h1>
         <Button asChild className="mt-6">
           <Link to="/">Return home</Link>
@@ -31,7 +31,7 @@ function PublicContentPage() {
   const body = page[`body_${dbLang}`] || page.body_en;
 
   return (
-    <main className="container-page min-h-[55vh] py-16 sm:py-24">
+    <main className="container-page min-h-[65vh] pt-28 pb-16 sm:pt-32 sm:pb-24">
       <article className="mx-auto max-w-3xl">
         <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
         <div className="prose prose-slate mt-8 max-w-none whitespace-pre-wrap leading-8 dark:prose-invert">
