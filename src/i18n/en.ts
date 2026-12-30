@@ -48,10 +48,9 @@ export const en = {
   "common.copied": "Copied",
   "common.translationUnavailable": "Translation not available yet.",
 
-  "home.eyebrow": "Welcome",
-  "home.heroTitle": "Welcome to Harayama Bate MKC Church",
-  "home.heroSubtitle":
-    "A family of believers gathered to worship God, grow in His Word and serve our community.",
+  "home.eyebrow": "Masarata Kristoos Church",
+  "home.heroTitle": "Welcome to Haramaya Bate MKC",
+  "home.heroSubtitle": "A place of faith, hope, and love in Jesus Christ.",
   "home.ctaVisit": "Plan your visit",
   "home.ctaWatch": "Watch live",
   "home.welcomeEyebrow": "Our church",

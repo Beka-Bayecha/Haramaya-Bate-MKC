@@ -24,14 +24,18 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { t, field, formatDate } = useI18n();
+  const { t, lang, field, formatDate } = useI18n();
   const { c, ministries, events, sermons, announcements } = useSite();
   const now = Date.now();
   // Hero entrance timing: deterministic delays keep SSR and client markup identical.
   const heroTitle = c("hero_title") || t("home.heroTitle");
   const heroTitleWords = heroTitle.split(/\s+/).filter(Boolean).slice(0, 14);
-  const subtitleDelay = 120 + heroTitleWords.length * 70 + 140;
-  const buttonDelay = subtitleDelay + 160;
+  const subtitleDelay = 100 + heroTitleWords.length * 60 + 100;
+  const buttonDelay = subtitleDelay + 110;
+  const serviceSummary = c("service_times")
+    .split("\n")
+    .map((line) => line.trim())
+    .find(Boolean);
   const d = (ms: number) => ({ "--hero-delay": `${ms}ms` }) as CSSProperties;
   const upcoming = events
     .filter((e) => (dateParts(e.starts_at)?.ms ?? 0) >= now - 86_400_000)
@@ -46,67 +50,75 @@ function Index() {
 
   return (
     <>
-      <section className="hero-screen relative isolate flex items-center overflow-hidden bg-navy text-navy-foreground">
+      <section className="hero-screen relative isolate flex flex-col justify-center overflow-hidden bg-navy text-navy-foreground">
         <video
           autoPlay
           loop
           muted
           playsInline
-          preload="metadata"
+          preload="auto"
           poster="/images/hero-worship.jpg"
           aria-hidden="true"
-          className="hero-zoom absolute inset-0 -z-10 size-full object-cover"
+          className="absolute inset-0 -z-10 size-full object-cover object-center"
         >
           <source src="/videos/hero-background.mp4" type="video/mp4" />
         </video>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/70 via-navy/80 to-navy sm:bg-gradient-to-r sm:from-navy sm:via-navy/80 sm:to-navy/20" />
-        <div className="container-page relative z-10 w-full pt-24 pb-16 sm:py-32 lg:py-40">
-          {/* Badge-style eyebrow */}
+        {/* Light cinematic scrim keeps the full background video clearly visible while preserving text contrast */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/35 via-navy/20 to-navy/65" />
+        <div className="container-page relative z-10 flex w-full flex-col items-center pt-20 pb-20 text-center sm:pt-32 sm:pb-24">
+          {/* Eyebrow pill */}
           <span
             style={d(0)}
-            className="hero-in inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-sky backdrop-blur-sm sm:text-xs"
+            className="hero-in inline-flex items-center gap-2 rounded-full border border-white/25 bg-navy/40 px-3.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-sky shadow-sm backdrop-blur-md sm:px-4 sm:py-1.5 sm:text-xs"
           >
             <span className="live-dot" aria-hidden="true" />
             {t("home.eyebrow")}
           </span>
 
-          {/* Headline: word-by-word rise with gradient sheen */}
-          <h1 className="mt-5 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] sm:mt-6 sm:text-6xl lg:text-7xl">
+          {/* Welcome + Church name headline */}
+          <h1
+            className={`mt-4 flex max-w-3xl flex-wrap justify-center gap-x-[0.26em] text-balance text-[2rem] font-bold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)] sm:mt-6 sm:text-5xl lg:text-6xl ${
+              lang === "am" ? "leading-[1.28]" : "leading-[1.12]"
+            }`}
+          >
             {heroTitleWords.map((word, i) => (
-              <span
-                key={`${word}-${i}`}
-                style={d(120 + i * 70)}
-                className="hero-in inline-block bg-gradient-to-r from-white via-white to-sky bg-clip-text text-transparent"
-              >
+              <span key={`${word}-${i}`} style={d(90 + i * 60)} className="hero-in inline-block">
                 {word}
-                {i < heroTitleWords.length - 1 ? " " : ""}
               </span>
             ))}
           </h1>
 
-          {/* Subtitle */}
+          {/* Concise subtitle */}
           <p
             style={d(subtitleDelay)}
-            className="hero-in mt-5 max-w-xl text-base leading-relaxed text-navy-muted sm:mt-6 sm:text-lg"
+            className="hero-in mt-3.5 max-w-md text-sm font-medium leading-relaxed text-white/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:mt-5 sm:max-w-xl sm:text-lg"
           >
             {c("hero_subtitle") || t("home.heroSubtitle")}
           </p>
 
-          {/* CTAs */}
-          <div className="mt-8 flex flex-wrap gap-3 sm:mt-9">
-            <span style={d(buttonDelay)} className="hero-in inline-flex">
-              <Button asChild variant="onDark" size="pillLg" className="text-sm sm:text-base">
+          {/* CTAs: clean full-width stack on mobile, inline pill pair on tablet+ */}
+          <div className="mt-7 flex w-full max-w-[19rem] flex-col gap-2.5 sm:mt-9 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:justify-center sm:gap-3">
+            <span style={d(buttonDelay)} className="hero-in flex w-full sm:inline-flex sm:w-auto">
+              <Button
+                asChild
+                variant="onDark"
+                size="pillLg"
+                className="w-full text-sm shadow-lg shadow-black/25 sm:w-auto sm:text-base"
+              >
                 <Link to="/contact">
                   {t("home.ctaVisit")} <ArrowRight className="size-4" />
                 </Link>
               </Button>
             </span>
-            <span style={d(buttonDelay + 160)} className="hero-in inline-flex">
+            <span
+              style={d(buttonDelay + 120)}
+              className="hero-in flex w-full sm:inline-flex sm:w-auto"
+            >
               <Button
                 asChild
                 variant="outlineOnDark"
                 size="pillLg"
-                className="text-sm sm:text-base"
+                className="w-full border-white/35 bg-navy/35 text-sm shadow-lg shadow-black/20 backdrop-blur-md sm:w-auto sm:text-base"
               >
                 <Link to="/live">
                   <span className="live-dot" aria-hidden="true" /> {t("home.ctaWatch")}
@@ -114,12 +126,32 @@ function Index() {
               </Button>
             </span>
           </div>
+
+          {/* Compact frosted-glass quick info chips */}
+          <div
+            style={d(buttonDelay + 220)}
+            className="hero-in mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-10 sm:gap-2.5"
+          >
+            {serviceSummary && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-navy/40 px-3.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs">
+                <Clock className="size-3 text-sky sm:size-3.5" aria-hidden="true" />
+                {serviceSummary}
+              </span>
+            )}
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-navy/40 px-3.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md transition-colors hover:bg-navy/60 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs"
+            >
+              <MapPin className="size-3 text-sky sm:size-3.5" aria-hidden="true" />
+              {t("contact.locationFallback")}
+            </Link>
+          </div>
         </div>
 
         {/* Scroll cue */}
         <span
-          style={d(1000)}
-          className="hero-in absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-navy-muted sm:flex"
+          style={d(900)}
+          className="hero-in absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-white/75 sm:flex"
           aria-hidden="true"
         >
           <ChevronDown className="motion-safe:animate-bounce size-5" />
