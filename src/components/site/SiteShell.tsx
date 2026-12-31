@@ -23,6 +23,7 @@ import {
   Send,
   Sun,
   Users,
+  X,
   Youtube,
 } from "lucide-react";
 import { useI18n } from "@/i18n";
@@ -38,7 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const ABOUT_LINKS = [
   { to: "/about", label: "nav.aboutChurch" },
@@ -273,7 +274,9 @@ function Header() {
   const navLink = onDark ? navLinkDark : navLinkLight;
 
   const mobileNavLink =
-    "flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-medium transition-colors hover:bg-secondary active:bg-secondary data-[status=active]:bg-brand/10 data-[status=active]:text-brand";
+    "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/85 transition-all hover:bg-white/10 hover:text-white active:scale-[0.99] data-[status=active]:bg-white/15 data-[status=active]:text-sky";
+  const mobileTileLink =
+    "flex flex-col items-start gap-2 rounded-2xl border border-white/10 bg-white/5 p-3 text-xs font-semibold text-white/85 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-[0.98] data-[status=active]:border-sky/40 data-[status=active]:bg-sky/15 data-[status=active]:text-sky";
 
   return (
     <header
@@ -338,167 +341,181 @@ function Header() {
 
             <SheetContent
               side="right"
-              className="flex w-[min(22rem,96vw)] flex-col gap-0 overflow-hidden p-0"
+              hideCloseButton
+              overlayClassName="bg-black/35 backdrop-blur-[3px]"
+              className="flex w-[min(21.5rem,90vw)] flex-col gap-0 overflow-hidden border-l border-white/15 bg-navy/88 p-0 text-white shadow-[-24px_0_64px_-16px_rgba(0,0,0,0.55)] backdrop-blur-2xl"
             >
+              {/* Subtle ambient glows matching the hero and Daily Verse card */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-sky/20 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-20 -left-16 size-48 rounded-full bg-primary/25 blur-3xl"
+              />
+
               {/* Drawer header */}
-              <div className="flex items-center gap-3 border-b bg-gradient-to-r from-brand/5 to-sky/5 px-5 py-4">
-                <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl ring-1 ring-border">
-                  <img src="/MKC Logo.png" alt="" className="size-full object-contain" />
+              <div className="relative flex items-center gap-3 border-b border-white/12 px-4 py-4">
+                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white/10 ring-1 ring-white/25">
+                  <img src="/MKC Logo.png" alt="" className="size-9 object-contain" />
                 </span>
-                <div className="min-w-0">
-                  <SheetTitle className="truncate text-sm font-bold leading-tight">
+                <div className="min-w-0 flex-1">
+                  <SheetTitle className="truncate font-display text-sm font-semibold leading-tight text-white">
                     {c("church_name") || "Haramaya Bate MKC"}
                   </SheetTitle>
-                  <p className="truncate text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.14em] text-sky/90">
                     {c("church_tagline")}
                   </p>
                 </div>
+                <SheetClose
+                  aria-label={t("common.close")}
+                  className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/15 bg-white/10 text-white/80 transition-all hover:bg-white/20 hover:text-white active:scale-95"
+                >
+                  <X className="size-4" />
+                </SheetClose>
               </div>
 
               {/* Scrollable nav body */}
-              <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t("nav.menu")}>
-                <div className="space-y-0.5">
+              <nav
+                className="relative flex-1 overflow-y-auto px-3.5 py-4"
+                aria-label={t("nav.menu")}
+              >
+                {/* Primary links */}
+                <div className="space-y-1 rounded-2xl border border-white/10 bg-white/5 p-1.5">
                   <Link
                     to="/"
                     onClick={close}
                     activeOptions={{ exact: true }}
                     className={mobileNavLink}
                   >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/10 text-sky">
                       <Home className="size-4" />
                     </span>
                     <span className="flex-1">{t("nav.home")}</span>
-                    <ChevronRight className="size-4 text-muted-foreground/40" />
+                    <ChevronRight className="size-4 text-white/35" />
                   </Link>
                   <Link to="/leadership" onClick={close} className={mobileNavLink}>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sky/10 text-sky">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/10 text-sky">
                       <Users className="size-4" />
                     </span>
                     <span className="flex-1">{t("nav.leadership")}</span>
-                    <ChevronRight className="size-4 text-muted-foreground/40" />
+                    <ChevronRight className="size-4 text-white/35" />
                   </Link>
                 </div>
 
-                <p className="mt-5 mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                {/* Community section */}
+                <p className="mt-5 mb-2 px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sky/80">
                   {t("nav.community")}
                 </p>
-                <div className="space-y-0.5">
+                <div className="space-y-1 rounded-2xl border border-white/10 bg-white/5 p-1.5">
                   {[
                     {
                       to: "/community-posts" as const,
                       label: "nav.communityPosts" as TKey,
                       icon: MessageCircle,
-                      color: "bg-purple-500/10 text-purple-500",
                     },
                     {
                       to: "/announcements" as const,
                       label: "nav.announcements" as TKey,
                       icon: Bell,
-                      color: "bg-orange-500/10 text-orange-500",
                     },
                     {
                       to: "/weekly-program" as const,
                       label: "nav.weeklyProgram" as TKey,
                       icon: CalendarDays,
-                      color: "bg-green-500/10 text-green-500",
                     },
-                  ].map(({ to, label, icon: Icon, color }) => (
+                  ].map(({ to, label, icon: Icon }) => (
                     <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span
-                        className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}
-                      >
+                      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/10 text-white/90">
                         <Icon className="size-4" />
                       </span>
                       <span className="flex-1">{t(label)}</span>
-                      <ChevronRight className="size-4 text-muted-foreground/40" />
+                      <ChevronRight className="size-4 text-white/35" />
                     </Link>
                   ))}
                 </div>
 
-                <p className="mt-5 mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                {/* Explore grid */}
+                <p className="mt-5 mb-2 px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sky/80">
                   {t("nav.more")}
                 </p>
-                <div className="space-y-0.5">
+                <div className="grid grid-cols-2 gap-2">
                   {[
                     {
                       to: "/ministries" as const,
                       label: "nav.ministries" as TKey,
                       icon: HandHeart,
-                      color: "bg-pink-500/10 text-pink-500",
                     },
                     {
                       to: "/sermons" as const,
                       label: "nav.sermons" as TKey,
                       icon: Mic2,
-                      color: "bg-indigo-500/10 text-indigo-500",
                     },
                     {
                       to: "/events" as const,
                       label: "nav.events" as TKey,
                       icon: CalendarDays,
-                      color: "bg-cyan-500/10 text-cyan-500",
                     },
                     {
                       to: "/gallery" as const,
                       label: "nav.gallery" as TKey,
                       icon: Images,
-                      color: "bg-amber-500/10 text-amber-500",
                     },
                     {
                       to: "/giving" as const,
                       label: "nav.giving" as TKey,
                       icon: BookOpen,
-                      color: "bg-emerald-500/10 text-emerald-500",
                     },
                     {
                       to: "/contact" as const,
                       label: "nav.contact" as TKey,
                       icon: Mail,
-                      color: "bg-sky-500/10 text-sky-500",
                     },
-                  ].map(({ to, label, icon: Icon, color }) => (
-                    <Link key={to} to={to} onClick={close} className={mobileNavLink}>
-                      <span
-                        className={`grid size-9 shrink-0 place-items-center rounded-xl ${color}`}
-                      >
+                  ].map(({ to, label, icon: Icon }) => (
+                    <Link key={to} to={to} onClick={close} className={mobileTileLink}>
+                      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/10 text-sky">
                         <Icon className="size-4" />
                       </span>
-                      <span className="flex-1">{t(label)}</span>
-                      <ChevronRight className="size-4 text-muted-foreground/40" />
+                      <span className="truncate">{t(label)}</span>
                     </Link>
                   ))}
                 </div>
 
-                <p className="mt-5 mb-2 px-4 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                {/* About section */}
+                <p className="mt-5 mb-2 px-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sky/80">
                   {t("nav.about")}
                 </p>
-                <div className="space-y-0.5">
+                <div className="space-y-1 rounded-2xl border border-white/10 bg-white/5 p-1.5">
                   {ABOUT_LINKS.map((item) => (
                     <Link key={item.to} to={item.to} onClick={close} className={mobileNavLink}>
-                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/10 text-white/80">
                         <ChevronRight className="size-4" />
                       </span>
                       <span className="flex-1">{t(item.label)}</span>
-                      <ChevronRight className="size-4 text-muted-foreground/40" />
+                      <ChevronRight className="size-4 text-white/35" />
                     </Link>
                   ))}
                   <Link to="/prayer" onClick={close} className={mobileNavLink}>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white/10 text-sky">
                       <BookOpen className="size-4" />
                     </span>
                     <span className="flex-1">{t("nav.prayer")}</span>
-                    <ChevronRight className="size-4 text-muted-foreground/40" />
+                    <ChevronRight className="size-4 text-white/35" />
                   </Link>
                 </div>
               </nav>
 
-              {/* Bottom action bar */}
-              <div className="shrink-0 space-y-2 border-t bg-muted/40 px-4 py-4">
-                <LiveButton className="w-full" onClick={close} />
+              {/* Bottom action dock */}
+              <div className="relative shrink-0 space-y-2 border-t border-white/12 bg-black/20 px-4 pt-3.5 pb-4 pb-safe">
+                <LiveButton
+                  className="h-10 w-full bg-gradient-to-r from-white via-white to-sky/90 text-navy shadow-[0_8px_24px_-6px_rgba(255,255,255,0.3)] hover:bg-white/95"
+                  onClick={close}
+                />
                 <Link
                   to="/member"
                   onClick={close}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-full border text-sm font-semibold transition-colors hover:bg-secondary"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 text-sm font-semibold text-white/90 transition-all hover:bg-white/20 hover:text-white active:scale-[0.99]"
                 >
                   <Users className="size-4" aria-hidden="true" />
                   {t("member.title")}
